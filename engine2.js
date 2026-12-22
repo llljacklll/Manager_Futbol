@@ -1761,6 +1761,25 @@ function evolucionMedia(j) {
 // ============================================================
 // ARRANQUE DE TEMPORADA E INICIO DE PARTIDA
 // ============================================================
+function caducarOfertasRecibidas() {
+  if (!Array.isArray(JG.ofertasRecibidas)) return;
+  const clubId = JG.clubUsuario;
+  for (const of of JG.ofertasRecibidas) {
+    if (of.estado === "pendiente") {
+      const j = JG.jugadores && JG.jugadores[of.jugador];
+      if ((of.expira != null && JG.dia > of.expira) || !j || j.clubId !== clubId) {
+        of.estado = "caducada";
+      }
+    }
+    if (of.tipo === "cesion" && !of.resuelta) {
+      const j = JG.jugadores && JG.jugadores[of.jugador];
+      if (!j || j.clubId !== clubId || j.cedidoA != null || (of.dia != null && JG.dia - of.dia > 30)) {
+        of.resuelta = true;
+      }
+    }
+  }
+}
+
 function iniciarTemporada() {
   JG.dia = 1;
   JG.resultados = [];
@@ -1801,6 +1820,7 @@ function iniciarTemporada() {
   JG.supercopaPendiente = false;
   JG.transferencias = JG.transferencias || [];
   JG.ofertasRecibidas = JG.ofertasRecibidas || [];
+  caducarOfertasRecibidas();
   JG._mediaEstrellas = null;   // recalcular estrellas
   JG.noticias.push({ dia: JG.dia, temporada: JG.temporada, titulo: "Empieza la temporada " + nombreTemporada(JG.temporada),
     texto: "Nuevos calendarios con jornadas en fechas aleatorias, mercado abierto hasta el día 30 y Copa del Rey en el horizonte." });

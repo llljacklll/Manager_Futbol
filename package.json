@@ -1,0 +1,13 @@
+{
+  "name": "manager-futbol-espana",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Manager de fútbol español (L1/L2/1ª-2ª RFEF). Motor SUBBUTEO v4.x",
+  "scripts": {
+    "ci": "bash tools/ci.sh",
+    "test": "bash tools/ci.sh",
+    "verificar": "node tools/verificarModulos.js",
+    "serve": "python3 -m http.server 8000"
+  },
+  "engines": { "node": ">=16" }
+}

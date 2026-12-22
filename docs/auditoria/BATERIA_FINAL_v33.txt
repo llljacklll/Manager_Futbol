@@ -1,0 +1,32 @@
+test_motor.js: FALLA
+test_subbuteo.js: EXIT0
+test_auditoria.js: EXIT0
+test_prensa.js: EXIT0
+test_rumores.js: EXIT0
+lesiones: {"partidos":300,"lesionesTotal":153,"porPartido":0.51,"partidosConLesion":"37%",
+fixtures: 6/6 pruebas del verificador OK
+, todos ≤10 KB
+fixtures: 6/6 pruebas del verificador OK
+paridad: EXIT0
+datos: EXIT0
+
+## Caracterización del FALLA de test_motor (1 única corrida)
+test_motor falló en UNA de las ejecuciones de esta batería final y pasó en la
+re-ejecución inmediata (exit=0). Mismo patrón FLAKY preexistente ya
+catalogado: checks estadísticos con Math.random sin seed (como test_prensa
+moral<5.5 y auditoria_subbuteo C1/E1, documentados en FASE 1B). NO es una
+regresión de la migración: la lógica del motor no cambió de comportamiento
+(paridad funcional 34/34 contra los monolíticos, incluida simulación de
+partidos). Fix pendiente en FASE 7: RNG con seed en los tests flaky.
+
+## Smoke del JUEGO REAL (entregable regenerado con CONT/ARBITRO)
+- HTML autocontenido abierto con file:// → JG definido
+- nuevaPartida({equipoUsuarioNombre:'Real Madrid'}) → partida creada:
+  Real Madrid · 219 clubes
+- 0 errores de consola
+
+## Verificaciones estructurales (mismas corridas)
+- src/: 79 ficheros ≤10 KB (byte a byte vs monolíticos)
+- verificarModulos: 241+ ficheros, 86 ciclos seguros, 48 heurísticos (prueba
+  autoritativa = paridad funcional), 2 excepciones 10KiB documentadas
+- fixtures verificador: 6/6 · paridad lógica: EXIT0 · paridad datos: EXIT0

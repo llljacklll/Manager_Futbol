@@ -1,0 +1,707 @@
+{
+ "total": 70,
+ "identificados": 70,
+ "fantasmas": [],
+ "simbolos": [
+  {
+   "simbolo": "ANCHURAS",
+   "tipo": "const",
+   "es_constante_datos": true,
+   "origen_monolitico": null,
+   "origen_actual": "es/es/futbol/tactica.00.js:160",
+   "viva_en_es": true,
+   "historica": false,
+   "destino_f1": "futbol/constantesTacticas.js"
+  },
+  {
+   "simbolo": "APELLIDOS",
+   "tipo": "const",
+   "es_constante_datos": true,
+   "origen_monolitico": null,
+   "origen_actual": "es/es/core/engine.00.js:58",
+   "viva_en_es": true,
+   "historica": false,
+   "destino_f1": "core/constantes.js"
+  },
+  {
+   "simbolo": "CONT",
+   "tipo": "const",
+   "es_constante_datos": true,
+   "origen_monolitico": null,
+   "origen_actual": "es/es/core/engine.00.js:19",
+   "viva_en_es": true,
+   "historica": false,
+   "destino_f1": "core/estadoGlobal.js"
+  },
+  {
+   "simbolo": "DIAS_ANIO",
+   "tipo": "const",
+   "es_constante_datos": true,
+   "origen_monolitico": null,
+   "origen_actual": "es/es/core/engine.01.js:51",
+   "viva_en_es": true,
+   "historica": false,
+   "destino_f1": "core/constantes.js"
+  },
+  {
+   "simbolo": "DIAS_TEMPORADA",
+   "tipo": "const",
+   "es_constante_datos": true,
+   "origen_monolitico": null,
+   "origen_actual": "es/es/temporada/engine2.08.js:141",
+   "viva_en_es": true,
+   "historica": false,
+   "destino_f1": "core/constantes.js"
+  },
+  {
+   "simbolo": "ESTILOS_JUEGO",
+   "tipo": "const",
+   "es_constante_datos": true,
+   "origen_monolitico": null,
+   "origen_actual": "es/es/futbol/tactica.00.js:164",
+   "viva_en_es": true,
+   "historica": false,
+   "destino_f1": "futbol/constantesTacticas.js"
+  },
+  {
+   "simbolo": "FORMACIONES_DATA",
+   "tipo": "const",
+   "es_constante_datos": true,
+   "origen_monolitico": null,
+   "origen_actual": "es/es/futbol/tactica.00.js:44",
+   "viva_en_es": true,
+   "historica": false,
+   "destino_f1": "futbol/formaciones.js"
+  },
+  {
+   "simbolo": "JG",
+   "tipo": "const",
+   "es_constante_datos": true,
+   "origen_monolitico": null,
+   "origen_actual": "es/es/core/engine.00.js:17",
+   "viva_en_es": true,
+   "historica": false,
+   "destino_f1": "core/estadoGlobal.js"
+  },
+  {
+   "simbolo": "LINEAS_DEF",
+   "tipo": "const",
+   "es_constante_datos": true,
+   "origen_monolitico": null,
+   "origen_actual": "es/es/futbol/tactica.00.js:158",
+   "viva_en_es": true,
+   "historica": false,
+   "destino_f1": "futbol/constantesTacticas.js"
+  },
+  {
+   "simbolo": "MENTALIDADES_V3",
+   "tipo": "const",
+   "es_constante_datos": true,
+   "origen_monolitico": null,
+   "origen_actual": "es/es/futbol/tactica.00.js:154",
+   "viva_en_es": true,
+   "historica": false,
+   "destino_f1": "futbol/constantesTacticas.js"
+  },
+  {
+   "simbolo": "NIVEL_TXT",
+   "tipo": "const",
+   "es_constante_datos": true,
+   "origen_monolitico": null,
+   "origen_actual": "es/es/futbol/tactica.00.js:166",
+   "viva_en_es": true,
+   "historica": false,
+   "destino_f1": "futbol/constantesTacticas.js"
+  },
+  {
+   "simbolo": "NOMBRES",
+   "tipo": "const",
+   "es_constante_datos": true,
+   "origen_monolitico": null,
+   "origen_actual": "es/es/core/engine.00.js:56",
+   "viva_en_es": true,
+   "historica": false,
+   "destino_f1": "core/constantes.js"
+  },
+  {
+   "simbolo": "PALETA",
+   "tipo": "const",
+   "es_constante_datos": true,
+   "origen_monolitico": null,
+   "origen_actual": "es/es/core/engine.01.js:167",
+   "viva_en_es": true,
+   "historica": false,
+   "destino_f1": "core/constantes.js"
+  },
+  {
+   "simbolo": "PERSONALIDADES",
+   "tipo": "const",
+   "es_constante_datos": true,
+   "origen_monolitico": null,
+   "origen_actual": "es/es/cantera/desarrollo.00.js:26",
+   "viva_en_es": true,
+   "historica": false,
+   "destino_f1": "core/jugadoresComunes.js"
+  },
+  {
+   "simbolo": "PESOS_MEDIA",
+   "tipo": "const",
+   "es_constante_datos": true,
+   "origen_monolitico": null,
+   "origen_actual": "es/es/core/engine.00.js:90",
+   "viva_en_es": true,
+   "historica": false,
+   "destino_f1": "core/constantes.js"
+  },
+  {
+   "simbolo": "POSICIONES",
+   "tipo": "const",
+   "es_constante_datos": true,
+   "origen_monolitico": null,
+   "origen_actual": "es/es/core/engine.00.js:69",
+   "viva_en_es": true,
+   "historica": false,
+   "destino_f1": "core/constantes.js"
+  },
+  {
+   "simbolo": "POS_AFIN",
+   "tipo": "const",
+   "es_constante_datos": true,
+   "origen_monolitico": null,
+   "origen_actual": "es/es/core/engine.00.js:80",
+   "viva_en_es": true,
+   "historica": false,
+   "destino_f1": "core/constantes.js"
+  },
+  {
+   "simbolo": "POS_LINEA",
+   "tipo": "const",
+   "es_constante_datos": true,
+   "origen_monolitico": null,
+   "origen_actual": "es/es/core/engine.00.js:71",
+   "viva_en_es": true,
+   "historica": false,
+   "destino_f1": "core/constantes.js"
+  },
+  {
+   "simbolo": "POS_NOMBRE",
+   "tipo": "const",
+   "es_constante_datos": true,
+   "origen_monolitico": null,
+   "origen_actual": "es/es/core/engine.00.js:73",
+   "viva_en_es": true,
+   "historica": false,
+   "destino_f1": "core/constantes.js"
+  },
+  {
+   "simbolo": "PRESIONES_V3",
+   "tipo": "const",
+   "es_constante_datos": true,
+   "origen_monolitico": null,
+   "origen_actual": "es/es/futbol/tactica.00.js:156",
+   "viva_en_es": true,
+   "historica": false,
+   "destino_f1": "futbol/constantesTacticas.js"
+  },
+  {
+   "simbolo": "RITMOS",
+   "tipo": "const",
+   "es_constante_datos": true,
+   "origen_monolitico": null,
+   "origen_actual": "es/es/futbol/tactica.00.js:162",
+   "viva_en_es": true,
+   "historica": false,
+   "destino_f1": "futbol/constantesTacticas.js"
+  },
+  {
+   "simbolo": "ROLES_TACTICOS",
+   "tipo": "const",
+   "es_constante_datos": true,
+   "origen_monolitico": null,
+   "origen_actual": "es/es/futbol/tactica.00.js:18",
+   "viva_en_es": true,
+   "historica": false,
+   "destino_f1": "futbol/constantesTacticas.js"
+  },
+  {
+   "simbolo": "ROL_AFIN",
+   "tipo": "const",
+   "es_constante_datos": true,
+   "origen_monolitico": null,
+   "origen_actual": "es/es/futbol/tactica.00.js:34",
+   "viva_en_es": true,
+   "historica": false,
+   "destino_f1": "futbol/constantesTacticas.js"
+  },
+  {
+   "simbolo": "ROL_POS",
+   "tipo": "const",
+   "es_constante_datos": true,
+   "origen_monolitico": null,
+   "origen_actual": "es/es/futbol/tactica.00.js:27",
+   "viva_en_es": true,
+   "historica": false,
+   "destino_f1": "futbol/constantesTacticas.js"
+  },
+  {
+   "simbolo": "TIPOS_LESION",
+   "tipo": "const",
+   "es_constante_datos": true,
+   "origen_monolitico": null,
+   "origen_actual": "es/es/core/engine.01.js:27",
+   "viva_en_es": true,
+   "historica": false,
+   "destino_f1": "core/constantes.js"
+  },
+  {
+   "simbolo": "alineacion",
+   "tipo": "function",
+   "es_constante_datos": false,
+   "origen_monolitico": "engine2.js:124",
+   "origen_actual": "es/es/temporada/engine2.01.js:8",
+   "viva_en_es": true,
+   "historica": false,
+   "destino_f1": "futbol/alineaciones.js"
+  },
+  {
+   "simbolo": "attrsDesdeMedia",
+   "tipo": "function",
+   "es_constante_datos": false,
+   "origen_monolitico": "engine.js:87",
+   "origen_actual": "es/es/core/engine.00.js:109",
+   "viva_en_es": true,
+   "historica": false,
+   "destino_f1": "core/utilidades.js"
+  },
+  {
+   "simbolo": "clamp",
+   "tipo": "function",
+   "es_constante_datos": false,
+   "origen_monolitico": "engine.js:21",
+   "origen_actual": "es/es/core/engine.00.js:29",
+   "viva_en_es": true,
+   "historica": false,
+   "destino_f1": "core/utilidades.js"
+  },
+  {
+   "simbolo": "clasificacion",
+   "tipo": "function",
+   "es_constante_datos": false,
+   "origen_monolitico": "engine2.js:1298",
+   "origen_actual": "es/es/temporada/engine2.08.js:143",
+   "viva_en_es": true,
+   "historica": false,
+   "destino_f1": "core/consultas.js"
+  },
+  {
+   "simbolo": "clausulaPorDefecto",
+   "tipo": "function",
+   "es_constante_datos": false,
+   "origen_monolitico": "engine.js:313",
+   "origen_actual": "es/es/core/engine.01.js:206",
+   "viva_en_es": true,
+   "historica": false,
+   "destino_f1": "core/clubes.js"
+  },
+  {
+   "simbolo": "clubUsuario",
+   "tipo": "function",
+   "es_constante_datos": false,
+   "origen_monolitico": "ui.js:48",
+   "origen_actual": "es/es/interfaz/ui.00.js:64",
+   "viva_en_es": true,
+   "historica": false,
+   "destino_f1": "core/consultas.js"
+  },
+  {
+   "simbolo": "coloresClub",
+   "tipo": "function",
+   "es_constante_datos": false,
+   "origen_monolitico": "engine.js:282",
+   "origen_actual": "es/es/core/engine.01.js:173",
+   "viva_en_es": true,
+   "historica": false,
+   "destino_f1": "core/clubes.js"
+  },
+  {
+   "simbolo": "completarAlineacion",
+   "tipo": "function",
+   "es_constante_datos": false,
+   "origen_monolitico": "engine2.js:244",
+   "origen_actual": "es/es/temporada/engine2.01.js:129",
+   "viva_en_es": true,
+   "historica": false,
+   "destino_f1": "futbol/alineaciones.js"
+  },
+  {
+   "simbolo": "descPersonalidad",
+   "tipo": "function",
+   "es_constante_datos": false,
+   "origen_monolitico": "desarrollo.js:38",
+   "origen_actual": "es/es/cantera/desarrollo.00.js:40",
+   "viva_en_es": true,
+   "historica": false,
+   "destino_f1": "core/jugadoresComunes.js"
+  },
+  {
+   "simbolo": "disponible",
+   "tipo": "function",
+   "es_constante_datos": false,
+   "origen_monolitico": "engine.js:225",
+   "origen_actual": "es/es/core/engine.01.js:112",
+   "viva_en_es": true,
+   "historica": false,
+   "destino_f1": "core/jugadores.js"
+  },
+  {
+   "simbolo": "enVentanaFichajes",
+   "tipo": "function",
+   "es_constante_datos": false,
+   "origen_monolitico": "engine2.js:801",
+   "origen_actual": "es/es/temporada/engine2.05.js:80",
+   "viva_en_es": true,
+   "historica": false,
+   "destino_f1": "core/consultas.js"
+  },
+  {
+   "simbolo": "estrellasRelativas",
+   "tipo": "function",
+   "es_constante_datos": false,
+   "origen_monolitico": "engine.js:541",
+   "origen_actual": "es/es/core/engine.04.js:8",
+   "viva_en_es": true,
+   "historica": false,
+   "destino_f1": "futbol/alineaciones.js"
+  },
+  {
+   "simbolo": "factorPosicion",
+   "tipo": "function",
+   "es_constante_datos": false,
+   "origen_monolitico": "engine2.js:272",
+   "origen_actual": "es/es/temporada/engine2.01.js:158",
+   "viva_en_es": true,
+   "historica": false,
+   "destino_f1": "futbol/alineaciones.js"
+  },
+  {
+   "simbolo": "fechaTexto",
+   "tipo": "function",
+   "es_constante_datos": false,
+   "origen_monolitico": "engine.js:30",
+   "origen_actual": "es/es/core/engine.00.js:41",
+   "viva_en_es": true,
+   "historica": false,
+   "destino_f1": "core/utilidades.js"
+  },
+  {
+   "simbolo": "fmtM",
+   "tipo": "function",
+   "es_constante_datos": false,
+   "origen_monolitico": "engine.js:22",
+   "origen_actual": "es/es/core/engine.00.js:31",
+   "viva_en_es": true,
+   "historica": false,
+   "destino_f1": "core/utilidades.js"
+  },
+  {
+   "simbolo": "fmtNum",
+   "tipo": "function",
+   "es_constante_datos": false,
+   "origen_monolitico": "engine.js:29",
+   "origen_actual": "es/es/core/engine.00.js:39",
+   "viva_en_es": true,
+   "historica": false,
+   "destino_f1": "core/utilidades.js"
+  },
+  {
+   "simbolo": "fuerzaOnce",
+   "tipo": "function",
+   "es_constante_datos": false,
+   "origen_monolitico": "engine2.js:283",
+   "origen_actual": "es/es/temporada/engine2.01.js:170",
+   "viva_en_es": true,
+   "historica": false,
+   "destino_f1": "futbol/alineaciones.js"
+  },
+  {
+   "simbolo": "grlActual",
+   "tipo": "function",
+   "es_constante_datos": false,
+   "origen_monolitico": "desarrollo.js:92",
+   "origen_actual": "es/es/cantera/desarrollo.00.js:96",
+   "viva_en_es": true,
+   "historica": false,
+   "destino_f1": "core/jugadoresComunes.js"
+  },
+  {
+   "simbolo": "grlBase",
+   "tipo": "function",
+   "es_constante_datos": false,
+   "origen_monolitico": "desarrollo.js:87",
+   "origen_actual": "es/es/futbol/comunes.js:6",
+   "viva_en_es": true,
+   "historica": false,
+   "destino_f1": "core/jugadoresComunes.js"
+  },
+  {
+   "simbolo": "grlEfectivo",
+   "tipo": "function",
+   "es_constante_datos": false,
+   "origen_monolitico": "desarrollo.js:96",
+   "origen_actual": "es/es/cantera/desarrollo.00.js:101",
+   "viva_en_es": true,
+   "historica": false,
+   "destino_f1": "core/jugadoresComunes.js"
+  },
+  {
+   "simbolo": "huecosDelClub",
+   "tipo": "function",
+   "es_constante_datos": false,
+   "origen_monolitico": "engine2.js:114",
+   "origen_actual": "es/es/temporada/engine2.00.js:123",
+   "viva_en_es": true,
+   "historica": false,
+   "destino_f1": "futbol/alineaciones.js"
+  },
+  {
+   "simbolo": "huecosFormacionValidos",
+   "tipo": "function",
+   "es_constante_datos": false,
+   "origen_monolitico": "tactica.js:125",
+   "origen_actual": "es/es/futbol/tactica.00.js:133",
+   "viva_en_es": true,
+   "historica": false,
+   "destino_f1": "futbol/huecosFormacion.js"
+  },
+  {
+   "simbolo": "mediaDesdeAtributos",
+   "tipo": "function",
+   "es_constante_datos": false,
+   "origen_monolitico": "engine.js:82",
+   "origen_actual": "es/es/core/engine.00.js:103",
+   "viva_en_es": true,
+   "historica": false,
+   "destino_f1": "core/utilidades.js"
+  },
+  {
+   "simbolo": "mediaEfectiva",
+   "tipo": "function",
+   "es_constante_datos": false,
+   "origen_monolitico": "engine.js:219",
+   "origen_actual": "es/es/core/engine.01.js:105",
+   "viva_en_es": true,
+   "historica": false,
+   "destino_f1": "core/jugadores.js"
+  },
+  {
+   "simbolo": "minDesdeUltimoPartido",
+   "tipo": "function",
+   "es_constante_datos": false,
+   "origen_monolitico": "engine2.js:2393",
+   "origen_actual": "es/es/temporada/engine2.17.js:139",
+   "viva_en_es": true,
+   "historica": false,
+   "destino_f1": "core/consultas.js"
+  },
+  {
+   "simbolo": "moralPct",
+   "tipo": "function",
+   "es_constante_datos": false,
+   "origen_monolitico": "desarrollo.js:163",
+   "origen_actual": "es/es/futbol/comunes.js:12",
+   "viva_en_es": true,
+   "historica": false,
+   "destino_f1": "core/jugadoresComunes.js"
+  },
+  {
+   "simbolo": "nivelDe",
+   "tipo": "function",
+   "es_constante_datos": false,
+   "origen_monolitico": "tactica.js:152",
+   "origen_actual": "es/es/futbol/tactica.00.js:169",
+   "viva_en_es": true,
+   "historica": false,
+   "destino_f1": "futbol/normalizarTactica.js"
+  },
+  {
+   "simbolo": "nivelInstalacionBase",
+   "tipo": "function",
+   "es_constante_datos": false,
+   "origen_monolitico": "engine.js:269",
+   "origen_actual": "es/es/core/engine.01.js:158",
+   "viva_en_es": true,
+   "historica": false,
+   "destino_f1": "core/clubes.js"
+  },
+  {
+   "simbolo": "nombreAleatorio",
+   "tipo": "function",
+   "es_constante_datos": false,
+   "origen_monolitico": "engine.js:45",
+   "origen_actual": "es/es/core/engine.00.js:60",
+   "viva_en_es": true,
+   "historica": false,
+   "destino_f1": "core/utilidades.js"
+  },
+  {
+   "simbolo": "nombreTemporada",
+   "tipo": "function",
+   "es_constante_datos": false,
+   "origen_monolitico": "engine.js:38",
+   "origen_actual": "es/es/core/engine.00.js:50",
+   "viva_en_es": true,
+   "historica": false,
+   "destino_f1": "core/utilidades.js"
+  },
+  {
+   "simbolo": "normalizarTacticaV3",
+   "tipo": "function",
+   "es_constante_datos": false,
+   "origen_monolitico": "tactica.js:157",
+   "origen_actual": "es/es/futbol/tactica.01.js:6",
+   "viva_en_es": true,
+   "historica": false,
+   "destino_f1": "futbol/normalizarTactica.js"
+  },
+  {
+   "simbolo": "nuevoClub",
+   "tipo": "function",
+   "es_constante_datos": false,
+   "origen_monolitico": "engine.js:229",
+   "origen_actual": "es/es/core/engine.01.js:117",
+   "viva_en_es": true,
+   "historica": false,
+   "destino_f1": "core/clubes.js"
+  },
+  {
+   "simbolo": "nuevoJugador",
+   "tipo": "function",
+   "es_constante_datos": false,
+   "origen_monolitico": "engine.js:169",
+   "origen_actual": "es/es/core/engine.01.js:53",
+   "viva_en_es": true,
+   "historica": false,
+   "destino_f1": "core/jugadores.js"
+  },
+  {
+   "simbolo": "obtenerHuecosFormacion",
+   "tipo": "function",
+   "es_constante_datos": false,
+   "origen_monolitico": "tactica.js:117",
+   "origen_actual": "es/es/futbol/tactica.00.js:124",
+   "viva_en_es": true,
+   "historica": false,
+   "destino_f1": "futbol/huecosFormacion.js"
+  },
+  {
+   "simbolo": "personalidadDe",
+   "tipo": "function",
+   "es_constante_datos": false,
+   "origen_monolitico": "desarrollo.js:32",
+   "origen_actual": "es/es/futbol/comunes.js:17",
+   "viva_en_es": true,
+   "historica": false,
+   "destino_f1": "core/jugadoresComunes.js"
+  },
+  {
+   "simbolo": "pick",
+   "tipo": "function",
+   "es_constante_datos": false,
+   "origen_monolitico": "engine.js:20",
+   "origen_actual": "es/es/core/engine.00.js:27",
+   "viva_en_es": true,
+   "historica": false,
+   "destino_f1": "core/utilidades.js"
+  },
+  {
+   "simbolo": "posDeHueco",
+   "tipo": "function",
+   "es_constante_datos": false,
+   "origen_monolitico": "tactica.js:140",
+   "origen_actual": "es/es/futbol/tactica.00.js:149",
+   "viva_en_es": true,
+   "historica": false,
+   "destino_f1": "futbol/huecosFormacion.js"
+  },
+  {
+   "simbolo": "posicionesDe",
+   "tipo": "function",
+   "es_constante_datos": false,
+   "origen_monolitico": "engine.js:216",
+   "origen_actual": "es/es/core/engine.01.js:101",
+   "viva_en_es": true,
+   "historica": false,
+   "destino_f1": "core/jugadores.js"
+  },
+  {
+   "simbolo": "rellenarPlantilla",
+   "tipo": "function",
+   "es_constante_datos": false,
+   "origen_monolitico": "engine.js:564",
+   "origen_actual": "es/es/core/engine.04.js:32",
+   "viva_en_es": true,
+   "historica": false,
+   "destino_f1": "core/generarMundo.js"
+  },
+  {
+   "simbolo": "rnd",
+   "tipo": "function",
+   "es_constante_datos": false,
+   "origen_monolitico": "engine.js:18",
+   "origen_actual": "es/es/core/engine.00.js:23",
+   "viva_en_es": true,
+   "historica": false,
+   "destino_f1": "core/utilidades.js"
+  },
+  {
+   "simbolo": "rndInt",
+   "tipo": "function",
+   "es_constante_datos": false,
+   "origen_monolitico": "engine.js:19",
+   "origen_actual": "es/es/core/engine.00.js:25",
+   "viva_en_es": true,
+   "historica": false,
+   "destino_f1": "core/utilidades.js"
+  },
+  {
+   "simbolo": "sortearLesion",
+   "tipo": "function",
+   "es_constante_datos": false,
+   "origen_monolitico": "engine.js:155",
+   "origen_actual": "es/es/core/engine.01.js:37",
+   "viva_en_es": true,
+   "historica": false,
+   "destino_f1": "core/jugadores.js"
+  },
+  {
+   "simbolo": "sueldoDesdeMedia",
+   "tipo": "function",
+   "es_constante_datos": false,
+   "origen_monolitico": "engine.js:128",
+   "origen_actual": "es/es/core/engine.01.js:8",
+   "viva_en_es": true,
+   "historica": false,
+   "destino_f1": "core/utilidades.js"
+  },
+  {
+   "simbolo": "valorDesdeMedia",
+   "tipo": "function",
+   "es_constante_datos": false,
+   "origen_monolitico": "engine.js:104",
+   "origen_actual": "es/es/core/engine.00.js:127",
+   "viva_en_es": true,
+   "historica": false,
+   "destino_f1": "core/utilidades.js"
+  },
+  {
+   "simbolo": "valorReal",
+   "tipo": "function",
+   "es_constante_datos": false,
+   "origen_monolitico": "engine2.js:792",
+   "origen_actual": "es/es/temporada/engine2.05.js:69",
+   "viva_en_es": true,
+   "historica": false,
+   "destino_f1": "core/consultas.js"
+  }
+ ]
+}

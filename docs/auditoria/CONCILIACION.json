@@ -1,0 +1,82 @@
+{
+  "aritmetica": {
+    "formula_326": "326 = 322 funciones compartidas con monolíticos + 4 funciones exclusivas de es/",
+    "formula_348": "348 = 326 + 22 funciones históricas de FASE0; el contador v1 no incluía los 41 handlers",
+    "formula_389": "389 = 326 + 41 handlers window + 22 funciones históricas",
+    "mapa_456": "456 filas = 389 entradas anteriores + 67 constantes top-level"
+  },
+  "cifras": {
+    "DATOS_FUNCIONES_v3": 389,
+    "FASE0_snapshot_fase0": 323,
+    "constantes_top_level": 67,
+    "funciones_definidas_en_es": 367,
+    "funciones_monoliticos_actuales": 363
+  },
+  "clasificacion": {
+    "desconocida": {
+      "def": "solo en DATOS_FUNCIONES v1 (errónea)",
+      "miembros": [],
+      "n": 0
+    },
+    "historica_fase0": {
+      "def": "eliminada del monolítico actual (v4.1/v3.3); solo existe en el snapshot FASE0",
+      "miembros": [
+        "actualizarRitmo",
+        "aplicarSanciones",
+        "asignarGoles",
+        "avanzarHastaPartidoUI",
+        "avanzarHastaPartidoUsuario",
+        "cesionPctTexto",
+        "compSiguienteAbajo",
+        "compSiguienteArriba",
+        "comprobarPromesas",
+        "fuerzaEqMotor",
+        "iaSustituciones",
+        "juegaEn",
+        "jugadorMasCercano",
+        "mediaEfectivaV2",
+        "onceTitular",
+        "posicionesTxt",
+        "rolJugadorMotor",
+        "rolPosicion",
+        "rumorActivoSobre",
+        "sortearLesionesDelMinuto",
+        "subirDelFilial",
+        "zonaDeY"
+      ],
+      "n": 22
+    },
+    "viva_mono_es": {
+      "def": "definida en monolítico actual Y presente en es/",
+      "desglose": "322 function + 41 window-handlers (definidos en ui.js como window.X = y convertidos a const X = en es/)",
+      "n": 363
+    },
+    "viva_solo_es": {
+      "def": "solo en es/ (nuevas v4.1 y andamiaje)",
+      "miembros": [
+        "$",
+        "arranque",
+        "infoAndamio",
+        "tamanoLibres"
+      ],
+      "n": 4
+    },
+    "viva_solo_mono": {
+      "def": "ALERTA: en monolítico pero ausente de es/",
+      "miembros": [],
+      "n": 0
+    }
+  },
+  "cuadre_definitivo": {
+    "323_FASE0": "snapshot fase 0: 301 vivas tras v4.1 + 22 eliminadas (obsoleta como cifra actual)",
+    "326_AUDITORIA_ES": "322 function (definidas en monolítico Y vivas en es/) + 4 solo-es ($, arranque, infoAndamio, tamanoLibres)",
+    "348_DF_v1": "326 + 22 históricas (los 41 handlers eran invisibles para v1)",
+    "389_DF_v3": "326 + 41 window-handlers (const-arrow en es/, invisibles al contador de 'function') + 22 históricas",
+    "456_filas_mapa": "389 entradas + 67 constantes top-level",
+    "desglose_viva_mono_es_363": "322 function + 41 window-handlers"
+  },
+  "handlers_window_ui_js": {
+    "n_solo_window": 41,
+    "nota": "los 46 window-arrow de ui.js; 5 son también function (doble vía). No son 'function' top-level: v1 no los contaba; v3 los incluye con origen_window_handler=true"
+  }
+}

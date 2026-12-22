@@ -1,0 +1,52 @@
+# =====================================================================
+# Manager_Futbol — .gitignore
+# =====================================================================
+
+# ---- Datos reales de terceros (Transfermarkt / Wikipedia / LaLiga / RFEF)
+#      NO se publican. Ver README_DATOS.md ----
+/data_real.js
+/plantillas27.js
+/plantillas_r1r2.js
+/libres_reales.js
+/src/datos/
+/src/core/data_real.*.js
+/es/datos/*
+!/es/datos/.gitkeep
+
+# Juego autocontenido: lleva los datos dentro (se ensambla en local)
+/manager-futbol-espana.html
+
+# ---- Scraper de Transfermarkt: caché y resultados ----
+/cache/
+/salida/
+debug_profile_*.html
+
+# ---- Partidas guardadas / copias de seguridad ----
+managerFE*.json
+partida*.json
+*.sav
+*.bak
+*.orig
+*.rej
+*~
+
+# ---- Node / Python ----
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+.env
+.env.*
+*.log
+
+# ---- Sistema / editores ----
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# ---- Dropbox (el repo vive en una carpeta sincronizada) ----
+.dropbox
+.dropbox.cache
+*conflicted copy*

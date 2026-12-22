@@ -1,0 +1,193 @@
+  // clubId pasa a ser el destino; cedidoDe guarda al dueño.
+  for (const j of cedidosFuera) {
+    const destino = Object.values(JG.clubes).find(c => c.nombre === j.cedidoA);
+    const dueño = JG.clubes[j.clubId];
+    if (dueño) dueño.plantilla = dueño.plantilla.filter(id => id !== j.id);
+    if (destino) {
+      j.cedidoA = destino.id;
+      j.cedidoDe = dueño ? dueño.id : null;
+      j.clubId = destino.id;          // juega (y cobra) en el destino
+      destino.plantilla.push(j.id);
+    } else {
+      j.cedidoAExterno = j.cedidoA;   // club fuera del juego
+      j.cedidoA = -1;                 // apartado: ni juega ni cobra aquí
+      j.cedidoDe = dueño ? dueño.id : null;
+      // sigue fuera de toda plantilla hasta fin de temporada
+    }
+  }
+  // resolver cedidos "D:" (cedidos que llegan): ya están en la plantilla del
+  // club donde juegan; quitarlos de la lista del propietario y registrar la
+  // propiedad en cedidoDe. Los "A:" ya resueltos tienen cedidoDe numérico
+  // (id del dueño) y no deben tocarse aquí.
+  for (const c of Object.values(JG.clubes)) {
+    for (const id of c.plantilla.slice()) {
+      const j = JG.jugadores[id];
+      if (!j || typeof j.cedidoDe !== "string" || !j.cedidoDe) continue;   // solo los "D:" sin resolver
+      const origen = Object.values(JG.clubes).find(x => x.nombre === j.cedidoDe && x.id !== c.id);
+      if (origen) {
+        origen.plantilla = origen.plantilla.filter(x => x !== id);
+        j.cedidoDe = origen.id;           // propiedad interna
+      } else {
+        j.cedidoDeExterno = j.cedidoDe;
+        j.cedidoDe = -2;                  // dueño externo
+      }
+    }
+  }
+  // Barcelona Atlètic: plantilla real
+  const barcaB = Object.values(JG.clubes).find(c => c.nombre === "Barcelona Atlètic");
+  if (barcaB) {
+    barcaB.plantilla = [];
+    barcaB.plantillaGenerada = false;
+    let dorsal = 1;
+    for (const [nombre, edad, pos, media, valorM] of PLANTILLA_BARCA_ATLETIC) {
+      const j = nuevoJugador({
+        nombre, edad, pos, media, valor: valorM,
+        sueldo: sueldoDesdeMedia(media, 4, false),
+        contrato: rndInt(1, 3) * DIAS_ANIO, clausula: 0,
+        clubId: barcaB.id, dorsal: dorsal++,
+      });
+      barcaB.plantilla.push(j.id);
+    }
+  }  // v2.8: 1ª y 2ª RFEF reales (Wikipedia ES 2026/27)
+  const R1_TODAS = (typeof PLANTILLAS_R1 !== "undefined") ? PLANTILLAS_R1 : {};
+  const R2_TODAS = (typeof PLANTILLAS_R2 !== "undefined") ? PLANTILLAS_R2 : {};
+  const cargarRealRFEF = (tabla, comps) => {
+    for (const nombreClub in tabla) {
+      const club = Object.values(JG.clubes).find(c => c.nombre === nombreClub && comps.includes(c.comp));
+      if (!club) continue;
+      for (const id of club.plantilla) {
+        const jv = JG.jugadores[id];
+        if (jv) jv.clubId = null;
+      }
+      club.plantilla = [];
+      club.plantillaGenerada = false;
+      let dorsal = 1;
+      for (const fila of tabla[nombreClub]) {
+        const [nombre, edad, pos, media, valorM] = fila;
+        const posAlt = Array.isArray(fila[5]) ? fila[5] : null;
+        const j = nuevoJugador({
+          nombre, edad, pos, media, posicionesAlt: posAlt,
+          valor: valorM,
+          sueldo: sueldoDesdeMedia(media, club.nivel, false),
+          contrato: rndInt(1, 4) * DIAS_ANIO + rndInt(0, 200),
+          clubId: club.id, dorsal: dorsal++,
+        });
+        club.plantilla.push(j.id);
+      }
+      // los filiales reconocen a sus canteranos
+      if (club.filialDe) {
+        const primero = JG.clubes[club.filialId] || Object.values(JG.clubes).find(x => x.nombre === club.filialDe);
+        for (const id of club.plantilla) JG.jugadores[id].canterano = true;
+      }
+
+    }
+  };
+  cargarRealRFEF(R1_TODAS, ["R1G1", "R1G2"]);
+  cargarRealRFEF(R2_TODAS, ["R2G1", "R2G2", "R2G3", "R2G4", "R2G5"]);
+  // v2.1: 2ª División real (pasada 1)
+  for (const nombreClub in L2_TODAS) {
+    const club = Object.values(JG.clubes).find(c => c.nombre === nombreClub && c.comp === "L2");
+    if (!club) continue;
+    // liberar jugadores procedurales anteriores y cargar la plantilla real.
+    // v2.8 auditoría: los cedidos procedentes de L1 (resueltos arriba con
+    // clubId = este club) DEBEN CONSERVARSE: no se liberan ni se duplican.
+    const cedidosEntrantes = club.plantilla.filter(id => {
+      const jv = JG.jugadores[id];
+      return jv && typeof jv.cedidoDe === "number" && jv.cedidoDe > 0 && jv.clubId === club.id;
+    });
+    for (const id of club.plantilla) {
+      if (cedidosEntrantes.includes(id)) continue;
+      const jv = JG.jugadores[id];
+      if (jv) jv.clubId = null;
+    }
+    club.plantilla = cedidosEntrantes.slice();
+    club.plantillaGenerada = false;
+    let dorsal = 1;
+    for (const fila of L2_TODAS[nombreClub]) {
+      const [nombre, edad, pos, media, valorM] = fila;
+      const posAlt = Array.isArray(fila[5]) ? fila[5] : null;
+      const j = nuevoJugador({
+        nombre, edad, pos, media, posicionesAlt: posAlt,
+        valor: valorM,
+        sueldo: sueldoDesdeMedia(media, 2, media >= 85),
+        contrato: rndInt(1, 4) * DIAS_ANIO + rndInt(0, 200),
+        clubId: club.id, dorsal: dorsal++,
+      });
+      club.plantilla.push(j.id);
+    }
+  }
+  // v2.8 auditoría: DEDUPLICACIÓN global de plantillas reales. Wikipedia
+  // lista a veces al mismo jugador en dos clubes (filial y primer equipo,
+  // páginas desactualizadas). Regla: se queda en el club de MENOR nivel
+  // numérico (donde realmente juega: filial/2ªRFEF); el club superior no
+  // conserva una copia del mismo nombre+edad.
+  const vistosDedup = {};
+  for (const c of Object.values(JG.clubes).sort((a, b) => a.nivel - b.nivel)) {
+    if (c.plantillaGenerada) continue;   // solo clubes con plantilla real
+    c.plantilla = c.plantilla.filter(id => {
+      const j = JG.jugadores[id];
+      if (!j) return false;
+      const k = j.nombre + "|" + j.edad;
+      if (vistosDedup[k] != null) {
+        // duplicado: el que se queda es el ya registrado (club inferior);
+        // este se aparta (agente libre interno, sin club)
+        j.clubId = null;
+        delete JG.jugadores[j.id];
+        return false;
+      }
+      vistosDedup[k] = c.id;
+      return true;
+    });
+  }
+  // v2.8 auditoría: tras la dedup, clubes con plantilla real demasiado corta
+  // (datos de Wikipedia incompletos o duplicados retirados) se rellenan
+  for (const c of Object.values(JG.clubes)) {
+    if (!c.plantillaGenerada && c.plantilla.length < 13) rellenarPlantilla(c, 16);
+  }
+}
+
+// ---------- estrellas relativas (feedback usuario) ----------
+// El club con menos media del juego = 0,5★ y el mejor = 5★, escala continua.
+function estrellasRelativas(club) {
+  if (!JG._mediaEstrellas) {
+    // cachear una vez por estado: media del once de todos los clubes
+    const medias = [];
+    for (const c of Object.values(JG.clubes)) {
+      const ids = alineacion(c).once;
+      if (ids.length === 11) {
+        medias.push(ids.reduce((s, id) => s + mediaEfectiva(JG.jugadores[id]), 0) / 11);
+      }
+    }
+    if (medias.length < 2) return 0;
+    JG._mediaEstrellas = { min: Math.min(...medias), max: Math.max(...medias) };
+  }
+  const { min, max } = JG._mediaEstrellas;
+  const ids = alineacion(club).once;
+  if (ids.length !== 11) return 0.5;
+  const media = ids.reduce((s, id) => s + mediaEfectiva(JG.jugadores[id]), 0) / 11;
+  const t = clamp((media - min) / Math.max(0.01, max - min), 0, 1);
+  return clamp(0.5 + t * 4.5, 0.5, 5);   // 0,5 a 5
+}
+
+// completa una plantilla corta (por cesiones reales) hasta n jugadores,
+// respetando la estructura por posiciones
+function rellenarPlantilla(club, n) {
+  const ideal = { POR: 2, LD: 2, DFC: 3, LI: 2, MCD: 1, MC: 2, MP: 1, EI: 2, ED: 2, DC: 2 };
+  let guard = 0;
+  while (club.plantilla.length < n && guard++ < 25) {
+    // posición más necesitada
+    let peorPos = "MC", peorGap = -99;
+    for (const pos of POSICIONES) {
+      const tengo = club.plantilla.filter(id => JG.jugadores[id] && JG.jugadores[id].pos === pos).length;
+      const gap = (ideal[pos] || 1) - tengo;
+      if (gap > peorGap) { peorGap = gap; peorPos = pos; }
+    }
+    const media = clamp(Math.round(club.fuerza + rnd(-8, 2)), 44, 88);
+    const j = nuevoJugador({
+      pos: peorPos, media, edad: rndInt(19, 33),
+      contrato: rndInt(1, 4) * DIAS_ANIO, clausula: 0, clubId: club.id,
+    });
+    j.sueldo = sueldoDesdeMedia(media, club.nivel, false);
+    club.plantilla.push(j.id);
+  }
+}

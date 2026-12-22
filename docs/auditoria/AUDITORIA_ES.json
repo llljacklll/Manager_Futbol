@@ -1,0 +1,4532 @@
+{
+ "app": {
+  "ficheros": {
+   "arranque.js": {
+    "bytes": 783,
+    "funciones": [
+     "arranque"
+    ],
+    "constantes": [],
+    "imports": [
+     "../interfaz/index.js"
+    ],
+    "exports": [
+     "arranque"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "expuestos.js": {
+    "bytes": 5058,
+    "funciones": [],
+    "constantes": [
+     "EXPUESTOS"
+    ],
+    "imports": [
+     "../interfaz/index.js",
+     "../interfaz/index.js"
+    ],
+    "exports": [
+     "EXPUESTOS"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "iniciarAplicacion.js": {
+    "bytes": 2370,
+    "funciones": [
+     "infoAndamio"
+    ],
+    "constantes": [
+     "FASE"
+    ],
+    "imports": [
+     "./arranque.js",
+     "../core/index.js",
+     "../datos/index.js",
+     "../futbol/index.js",
+     "../temporada/index.js",
+     "../temporada/index.js",
+     "../motor/index.js",
+     "../datos/index.js",
+     "../futbol/index.js",
+     "../motor/index.js",
+     "../cantera/index.js",
+     "../mundo/index.js",
+     "../fichajes/index.js",
+     "../prensa/index.js",
+     "../rumores/index.js",
+     "../core/index.js",
+     "../temporada/index.js",
+     "../interfaz/index.js"
+    ],
+    "exports": [
+     "FASE",
+     "infoAndamio"
+    ],
+    "exports_star": [
+     "./expuestos.js"
+    ],
+    "es_index": false
+   }
+  }
+ },
+ "cantera": {
+  "ficheros": {
+   "desarrollo.00.js": {
+    "bytes": 7873,
+    "funciones": [
+     "descPersonalidad",
+     "perfilDesarrollo",
+     "edadPico",
+     "velDesarrollo",
+     "potencialReal",
+     "potencialEstimado",
+     "grlActual",
+     "grlEfectivo",
+     "probMejoraAtributo",
+     "evolucionAtributosDiaria"
+    ],
+    "constantes": [
+     "PERSONALIDADES"
+    ],
+    "imports": [
+     "../interfaz/index.js",
+     "../core/index.js",
+     "../temporada/index.js",
+     "../futbol/comunes.js"
+    ],
+    "exports": [],
+    "exports_star": [],
+    "es_index": false
+   },
+   "desarrollo.01.js": {
+    "bytes": 3939,
+    "funciones": [
+     "indicadoresTrasPartido",
+     "indicadoresLesionDiaria",
+     "indicadoresSinJugar",
+     "recuperarEnergia"
+    ],
+    "constantes": [],
+    "imports": [
+     "../core/index.js",
+     "../futbol/comunes.js"
+    ],
+    "exports": [],
+    "exports_star": [],
+    "es_index": false
+   },
+   "index.js": {
+    "bytes": 207,
+    "funciones": [],
+    "constantes": [],
+    "imports": [],
+    "exports": [],
+    "exports_star": [
+     "./desarrollo.00.js",
+     "./desarrollo.01.js"
+    ],
+    "es_index": true
+   }
+  }
+ },
+ "core": {
+  "ficheros": {
+   "engine.00.js": {
+    "bytes": 8081,
+    "funciones": [
+     "rnd",
+     "rndInt",
+     "pick",
+     "clamp",
+     "fmtM",
+     "fmtNum",
+     "fechaTexto",
+     "nombreTemporada",
+     "nombreAleatorio",
+     "mediaDesdeAtributos",
+     "attrsDesdeMedia",
+     "valorDesdeMedia"
+    ],
+    "constantes": [
+     "JG",
+     "CONT",
+     "NOMBRES",
+     "APELLIDOS",
+     "POSICIONES",
+     "POS_LINEA",
+     "POS_NOMBRE",
+     "POS_AFIN",
+     "PESOS_MEDIA"
+    ],
+    "imports": [],
+    "exports": [],
+    "exports_star": [],
+    "es_index": false
+   },
+   "engine.01.js": {
+    "bytes": 8722,
+    "funciones": [
+     "sueldoDesdeMedia",
+     "sortearLesion",
+     "nuevoJugador",
+     "posicionesDe",
+     "mediaEfectiva",
+     "disponible",
+     "nuevoClub",
+     "nivelInstalacionBase",
+     "coloresClub",
+     "generarPlantilla",
+     "clausulaPorDefecto"
+    ],
+    "constantes": [
+     "TIPOS_LESION",
+     "DIAS_ANIO",
+     "PALETA"
+    ],
+    "imports": [
+     "./engine.00.js",
+     "../futbol/comunes.js",
+     "../datos/index.js"
+    ],
+    "exports": [],
+    "exports_star": [],
+    "es_index": false
+   },
+   "engine.02.js": {
+    "bytes": 1148,
+    "funciones": [
+     "generarCantera"
+    ],
+    "constantes": [],
+    "imports": [
+     "./engine.00.js",
+     "./engine.01.js"
+    ],
+    "exports": [],
+    "exports_star": [],
+    "es_index": false
+   },
+   "engine.03.js": {
+    "bytes": 9731,
+    "funciones": [
+     "cargarPlantillasReales"
+    ],
+    "constantes": [],
+    "imports": [
+     "./engine.00.js",
+     "./engine.01.js",
+     "./engine.04.js",
+     "../datos/index.js"
+    ],
+    "exports": [],
+    "exports_star": [],
+    "es_index": false
+   },
+   "engine.04.js": {
+    "bytes": 2268,
+    "funciones": [
+     "estrellasRelativas",
+     "rellenarPlantilla"
+    ],
+    "constantes": [],
+    "imports": [
+     "./engine.00.js",
+     "./engine.01.js",
+     "../temporada/index.js"
+    ],
+    "exports": [],
+    "exports_star": [],
+    "es_index": false
+   },
+   "index.js": {
+    "bytes": 214,
+    "funciones": [],
+    "constantes": [],
+    "imports": [],
+    "exports": [],
+    "exports_star": [
+     "./engine.00.js",
+     "./engine.01.js",
+     "./engine.02.js",
+     "./engine.03.js",
+     "./engine.04.js"
+    ],
+    "es_index": true
+   }
+  }
+ },
+ "datos": {
+  "ficheros": {
+   "PRIMERA_RFEF_G1.js": {
+    "bytes": 2238,
+    "funciones": [],
+    "constantes": [
+     "PRIMERA_RFEF_G1"
+    ],
+    "imports": [],
+    "exports": [
+     "PRIMERA_RFEF_G1"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "PRIMERA_RFEF_G2.js": {
+    "bytes": 2201,
+    "funciones": [],
+    "constantes": [
+     "PRIMERA_RFEF_G2"
+    ],
+    "imports": [],
+    "exports": [
+     "PRIMERA_RFEF_G2"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "SEGUNDA_RFEF_G1.js": {
+    "bytes": 2052,
+    "funciones": [],
+    "constantes": [
+     "SEGUNDA_RFEF_G1"
+    ],
+    "imports": [],
+    "exports": [
+     "SEGUNDA_RFEF_G1"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "SEGUNDA_RFEF_G2.js": {
+    "bytes": 2051,
+    "funciones": [],
+    "constantes": [
+     "SEGUNDA_RFEF_G2"
+    ],
+    "imports": [],
+    "exports": [
+     "SEGUNDA_RFEF_G2"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "SEGUNDA_RFEF_G3.js": {
+    "bytes": 2171,
+    "funciones": [],
+    "constantes": [
+     "SEGUNDA_RFEF_G3"
+    ],
+    "imports": [],
+    "exports": [
+     "SEGUNDA_RFEF_G3"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "SEGUNDA_RFEF_G4.js": {
+    "bytes": 2242,
+    "funciones": [],
+    "constantes": [
+     "SEGUNDA_RFEF_G4"
+    ],
+    "imports": [],
+    "exports": [
+     "SEGUNDA_RFEF_G4"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "SEGUNDA_RFEF_G5.js": {
+    "bytes": 2321,
+    "funciones": [],
+    "constantes": [
+     "SEGUNDA_RFEF_G5"
+    ],
+    "imports": [],
+    "exports": [
+     "SEGUNDA_RFEF_G5"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "competiciones.js": {
+    "bytes": 5484,
+    "funciones": [],
+    "constantes": [
+     "LA_LIGA",
+     "SEGUNDA_DIV",
+     "COMPETICIONES"
+    ],
+    "imports": [],
+    "exports": [
+     "LA_LIGA",
+     "SEGUNDA_DIV",
+     "COMPETICIONES"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "equiposPorComp.js": {
+    "bytes": 759,
+    "funciones": [],
+    "constantes": [
+     "EQUIPOS_POR_COMP"
+    ],
+    "imports": [
+     "./equipos_L1.js",
+     "./equipos_L2.js",
+     "./equipos_R1G1.js",
+     "./equipos_R1G2.js",
+     "./equipos_R2G1.js",
+     "./equipos_R2G2.js",
+     "./equipos_R2G3.js",
+     "./equipos_R2G4.js",
+     "./equipos_R2G5.js"
+    ],
+    "exports": [
+     "EQUIPOS_POR_COMP"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "equipos_L1.js": {
+    "bytes": 2221,
+    "funciones": [],
+    "constantes": [
+     "L1"
+    ],
+    "imports": [],
+    "exports": [
+     "L1"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "equipos_L2.js": {
+    "bytes": 2460,
+    "funciones": [],
+    "constantes": [
+     "L2"
+    ],
+    "imports": [],
+    "exports": [
+     "L2"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "equipos_R1G1.js": {
+    "bytes": 2223,
+    "funciones": [],
+    "constantes": [
+     "R1G1"
+    ],
+    "imports": [],
+    "exports": [
+     "R1G1"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "equipos_R1G2.js": {
+    "bytes": 2186,
+    "funciones": [],
+    "constantes": [
+     "R1G2"
+    ],
+    "imports": [],
+    "exports": [
+     "R1G2"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "equipos_R2G1.js": {
+    "bytes": 2037,
+    "funciones": [],
+    "constantes": [
+     "R2G1"
+    ],
+    "imports": [],
+    "exports": [
+     "R2G1"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "equipos_R2G2.js": {
+    "bytes": 2036,
+    "funciones": [],
+    "constantes": [
+     "R2G2"
+    ],
+    "imports": [],
+    "exports": [
+     "R2G2"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "equipos_R2G3.js": {
+    "bytes": 2156,
+    "funciones": [],
+    "constantes": [
+     "R2G3"
+    ],
+    "imports": [],
+    "exports": [
+     "R2G3"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "equipos_R2G4.js": {
+    "bytes": 2227,
+    "funciones": [],
+    "constantes": [
+     "R2G4"
+    ],
+    "imports": [],
+    "exports": [
+     "R2G4"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "equipos_R2G5.js": {
+    "bytes": 2306,
+    "funciones": [],
+    "constantes": [
+     "R2G5"
+    ],
+    "imports": [],
+    "exports": [
+     "R2G5"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "index.js": {
+    "bytes": 1163,
+    "funciones": [],
+    "constantes": [],
+    "imports": [],
+    "exports": [],
+    "exports_star": [],
+    "es_index": true
+   },
+   "libresReales.js": {
+    "bytes": 3177,
+    "funciones": [
+     "tamanoLibres"
+    ],
+    "constantes": [
+     "LIBRES_2026"
+    ],
+    "imports": [],
+    "exports": [
+     "LIBRES_2026",
+     "tamanoLibres"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillaBarcaAtletic.js": {
+    "bytes": 1761,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA_BARCA_ATLETIC"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA_BARCA_ATLETIC"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillaL1_Athletic_Club.js": {
+    "bytes": 1853,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillaL1_Atl_tico_de_Madrid.js": {
+    "bytes": 1695,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillaL1_CA_Osasuna.js": {
+    "bytes": 1763,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillaL1_Celta_de_Vigo.js": {
+    "bytes": 2041,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillaL1_Deportivo_Alav_s.js": {
+    "bytes": 1828,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillaL1_Elche_CF.js": {
+    "bytes": 1728,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillaL1_FC_Barcelona.js": {
+    "bytes": 2186,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillaL1_Getafe_CF.js": {
+    "bytes": 1839,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillaL1_Levante_UD.js": {
+    "bytes": 2000,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillaL1_M_laga_CF.js": {
+    "bytes": 1820,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillaL1_RCD_Espanyol.js": {
+    "bytes": 1990,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillaL1_RC_Deportivo.js": {
+    "bytes": 2003,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillaL1_Racing_de_Santander.js": {
+    "bytes": 1829,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillaL1_Rayo_Vallecano.js": {
+    "bytes": 1709,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillaL1_Real_Betis.js": {
+    "bytes": 1725,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillaL1_Real_Madrid.js": {
+    "bytes": 1623,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillaL1_Real_Sociedad.js": {
+    "bytes": 1702,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillaL1_Sevilla_FC.js": {
+    "bytes": 1930,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillaL1_Valencia_CF.js": {
+    "bytes": 1686,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillaL1_Villarreal_CF.js": {
+    "bytes": 1935,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillaL2_AD_Ceuta_FC.js": {
+    "bytes": 1259,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillaL2_Albacete_BP.js": {
+    "bytes": 1431,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillaL2_Burgos_CF.js": {
+    "bytes": 1509,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillaL2_CD_Castell_n.js": {
+    "bytes": 1591,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillaL2_CD_Eldense.js": {
+    "bytes": 1363,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillaL2_CD_Legan_s.js": {
+    "bytes": 1337,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillaL2_CD_Tenerife.js": {
+    "bytes": 1502,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillaL2_CE_Sabadell.js": {
+    "bytes": 1603,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillaL2_C_diz_CF.js": {
+    "bytes": 1335,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillaL2_C_rdoba_CF.js": {
+    "bytes": 1374,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillaL2_Celta_Fortuna.js": {
+    "bytes": 1333,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillaL2_FC_Andorra.js": {
+    "bytes": 1519,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillaL2_Girona_FC.js": {
+    "bytes": 1694,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillaL2_Granada_CF.js": {
+    "bytes": 1614,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillaL2_RCD_Mallorca.js": {
+    "bytes": 1428,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillaL2_Real_Oviedo.js": {
+    "bytes": 1288,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillaL2_Real_Sociedad_B.js": {
+    "bytes": 1325,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillaL2_Real_Sporting_de_Gij_n.js": {
+    "bytes": 1365,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillaL2_Real_Valladolid.js": {
+    "bytes": 1541,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillaL2_SD_Eibar.js": {
+    "bytes": 1509,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillaL2_UD_Almer_a.js": {
+    "bytes": 1594,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillaL2_UD_Las_Palmas.js": {
+    "bytes": 1764,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasL1.js": {
+    "bytes": 2342,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLAS_L1"
+    ],
+    "imports": [
+     "./plantillaL1_FC_Barcelona.js",
+     "./plantillaL1_Real_Madrid.js",
+     "./plantillaL1_Atl_tico_de_Madrid.js",
+     "./plantillaL1_Athletic_Club.js",
+     "./plantillaL1_Villarreal_CF.js",
+     "./plantillaL1_Real_Betis.js",
+     "./plantillaL1_Real_Sociedad.js",
+     "./plantillaL1_Sevilla_FC.js",
+     "./plantillaL1_Valencia_CF.js",
+     "./plantillaL1_Celta_de_Vigo.js",
+     "./plantillaL1_Rayo_Vallecano.js",
+     "./plantillaL1_CA_Osasuna.js",
+     "./plantillaL1_RCD_Espanyol.js",
+     "./plantillaL1_Getafe_CF.js",
+     "./plantillaL1_Deportivo_Alav_s.js",
+     "./plantillaL1_M_laga_CF.js",
+     "./plantillaL1_Elche_CF.js",
+     "./plantillaL1_RC_Deportivo.js",
+     "./plantillaL1_Levante_UD.js",
+     "./plantillaL1_Racing_de_Santander.js"
+    ],
+    "exports": [
+     "PLANTILLAS_L1"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasL2.js": {
+    "bytes": 2503,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLAS_L2"
+    ],
+    "imports": [
+     "./plantillaL2_Girona_FC.js",
+     "./plantillaL2_RCD_Mallorca.js",
+     "./plantillaL2_UD_Las_Palmas.js",
+     "./plantillaL2_UD_Almer_a.js",
+     "./plantillaL2_Granada_CF.js",
+     "./plantillaL2_CD_Tenerife.js",
+     "./plantillaL2_Real_Sporting_de_Gij_n.js",
+     "./plantillaL2_C_diz_CF.js",
+     "./plantillaL2_Real_Valladolid.js",
+     "./plantillaL2_CD_Castell_n.js",
+     "./plantillaL2_CD_Legan_s.js",
+     "./plantillaL2_C_rdoba_CF.js",
+     "./plantillaL2_SD_Eibar.js",
+     "./plantillaL2_Albacete_BP.js",
+     "./plantillaL2_Burgos_CF.js",
+     "./plantillaL2_FC_Andorra.js",
+     "./plantillaL2_CD_Eldense.js",
+     "./plantillaL2_CE_Sabadell.js",
+     "./plantillaL2_AD_Ceuta_FC.js",
+     "./plantillaL2_Real_Oviedo.js",
+     "./plantillaL2_Celta_Fortuna.js",
+     "./plantillaL2_Real_Sociedad_B.js"
+    ],
+    "exports": [
+     "PLANTILLAS_L2"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR1.js": {
+    "bytes": 4302,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLAS_R1"
+    ],
+    "imports": [
+     "./plantillasR1_guilas_FC.js",
+     "./plantillasR1_AD_Alcorc_n.js",
+     "./plantillasR1_Algeciras_CF.js",
+     "./plantillasR1_Antequera_CF.js",
+     "./plantillasR1_Atl_tico_Madrile_o.js",
+     "./plantillasR1_Barakaldo_CF.js",
+     "./plantillasR1_Bilbao_Athletic.js",
+     "./plantillasR1_CP_Cacere_o.js",
+     "./plantillasR1_FC_Cartagena.js",
+     "./plantillasR1_CD_Coria.js",
+     "./plantillasR1_Cultural_y_Deportiva_Leonesa.js",
+     "./plantillasR1_RC_Deportivo_Fabril.js",
+     "./plantillasR1_CE_Europa.js",
+     "./plantillasR1_CD_Extremadura.js",
+     "./plantillasR1_Gimn_stic_de_Tarragona.js",
+     "./plantillasR1_H_rcules_CF.js",
+     "./plantillasR1_SD_Huesca.js",
+     "./plantillasR1_UD_Ibiza.js",
+     "./plantillasR1_Real_Ja_n.js",
+     "./plantillasR1_Juventud_Torremolinos.js",
+     "./plantillasR1_UD_Logro_s.js",
+     "./plantillasR1_CD_Lugo.js",
+     "./plantillasR1_AD_M_rida.js",
+     "./plantillasR1_CD_Mirand_s.js",
+     "./plantillasR1_Real_Murcia.js",
+     "./plantillasR1_UD_Ourense.js",
+     "./plantillasR1_SD_Ponferradina.js",
+     "./plantillasR1_Pontevedra_CF.js",
+     "./plantillasR1_Racing_de_Ferrol.js",
+     "./plantillasR1_Rayo_Majadahonda.js",
+     "./plantillasR1_Real_Avil_s.js",
+     "./plantillasR1_Real_Madrid_Castilla.js",
+     "./plantillasR1_Real_Uni_n.js",
+     "./plantillasR1_CD_Teruel.js",
+     "./plantillasR1_Unionistas_de_Salamanca.js",
+     "./plantillasR1_Villarreal_B.js",
+     "./plantillasR1_Zamora_CF.js",
+     "./plantillasR1_Real_Zaragoza.js"
+    ],
+    "exports": [
+     "PLANTILLAS_R1"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR1_AD_Alcorc_n.js": {
+    "bytes": 1427,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR1_AD_M_rida.js": {
+    "bytes": 1547,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR1_Algeciras_CF.js": {
+    "bytes": 1430,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR1_Antequera_CF.js": {
+    "bytes": 1548,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR1_Atl_tico_Madrile_o.js": {
+    "bytes": 1441,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR1_Barakaldo_CF.js": {
+    "bytes": 1481,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR1_Bilbao_Athletic.js": {
+    "bytes": 1560,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR1_CD_Coria.js": {
+    "bytes": 1535,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR1_CD_Extremadura.js": {
+    "bytes": 1493,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR1_CD_Lugo.js": {
+    "bytes": 1532,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR1_CD_Mirand_s.js": {
+    "bytes": 1562,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR1_CD_Teruel.js": {
+    "bytes": 1342,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR1_CE_Europa.js": {
+    "bytes": 1421,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR1_CP_Cacere_o.js": {
+    "bytes": 1534,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR1_Cultural_y_Deportiva_Leonesa.js": {
+    "bytes": 1567,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR1_FC_Cartagena.js": {
+    "bytes": 1557,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR1_Gimn_stic_de_Tarragona.js": {
+    "bytes": 1565,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR1_H_rcules_CF.js": {
+    "bytes": 1552,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR1_Juventud_Torremolinos.js": {
+    "bytes": 1577,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR1_Pontevedra_CF.js": {
+    "bytes": 1475,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR1_RC_Deportivo_Fabril.js": {
+    "bytes": 1548,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR1_Racing_de_Ferrol.js": {
+    "bytes": 1546,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR1_Rayo_Majadahonda.js": {
+    "bytes": 1541,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR1_Real_Avil_s.js": {
+    "bytes": 1557,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR1_Real_Ja_n.js": {
+    "bytes": 1548,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR1_Real_Madrid_Castilla.js": {
+    "bytes": 1502,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR1_Real_Murcia.js": {
+    "bytes": 1539,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR1_Real_Uni_n.js": {
+    "bytes": 1488,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR1_Real_Zaragoza.js": {
+    "bytes": 1538,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR1_SD_Huesca.js": {
+    "bytes": 1546,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR1_SD_Ponferradina.js": {
+    "bytes": 1563,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR1_UD_Ibiza.js": {
+    "bytes": 1534,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR1_UD_Logro_s.js": {
+    "bytes": 1551,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR1_UD_Ourense.js": {
+    "bytes": 1491,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR1_Unionistas_de_Salamanca.js": {
+    "bytes": 1511,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR1_Villarreal_B.js": {
+    "bytes": 1557,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR1_Zamora_CF.js": {
+    "bytes": 1476,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR1_guilas_FC.js": {
+    "bytes": 1517,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR2.js": {
+    "bytes": 8527,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLAS_R2"
+    ],
+    "imports": [
+     "./plantillasR2_Deportivo_Alav_s_B.js",
+     "./plantillasR2_CD_Alcal.js",
+     "./plantillasR2_CD_Alcoyano.js",
+     "./plantillasR2_Amorebieta.js",
+     "./plantillasR2_Arosa_SC.js",
+     "./plantillasR2_Atl_tico_Antoniano.js",
+     "./plantillasR2_Atl_tico_Astorga.js",
+     "./plantillasR2_Atl_tico_Baleares.js",
+     "./plantillasR2_Atl_tico_Paso.js",
+     "./plantillasR2_Atl_tico_Sanluque_o.js",
+     "./plantillasR2_Atl_tico_Tordesillas.js",
+     "./plantillasR2_CD_vila.js",
+     "./plantillasR2_CD_Badajoz.js",
+     "./plantillasR2_Barbastro.js",
+     "./plantillasR2_Barcelona_Atl_tic.js",
+     "./plantillasR2_Basconia.js",
+     "./plantillasR2_Berganti_os.js",
+     "./plantillasR2_Betis_Deportivo.js",
+     "./plantillasR2_CF_Calamocha.js",
+     "./plantillasR2_CD_Calvo_Sotelo.js",
+     "./plantillasR2_CD_Castell_n_B.js",
+     "./plantillasR2_Ciudad_de_Lucena.js",
+     "./plantillasR2_Compostela.js",
+     "./plantillasR2_UD_Conquense.js",
+     "./plantillasR2_Coruxo_FC.js",
+     "./plantillasR2_Don_Benito.js",
+     "./plantillasR2_Deportivo_Ebro.js",
+     "./plantillasR2_SD_Eibar_B.js",
+     "./plantillasR2_Elche_Ilicitano.js",
+     "./plantillasR2_RCD_Espanyol_B.js",
+     "./plantillasR2_UD_Estepona.js",
+     "./plantillasR2_Gernika_Club.js",
+     "./plantillasR2_Getafe_B.js",
+     "./plantillasR2_Gimn_stica_Segoviana.js",
+     "./plantillasR2_Gimn_stica_Torrelavega.js",
+     "./plantillasR2_Girona_B.js",
+     "./plantillasR2_CD_Guadalajara.js",
+     "./plantillasR2_CF_Intercity.js",
+     "./plantillasR2_FC_La_Nuc_a.js",
+     "./plantillasR2_Las_Palmas_Atl_tico.js",
+     "./plantillasR2_Linares_Deportivo.js",
+     "./plantillasR2_Llanera.js",
+     "./plantillasR2_RCD_Mallorca_B.js",
+     "./plantillasR2_CE_Manresa.js",
+     "./plantillasR2_Marbella_FC.js",
+     "./plantillasR2_Marino_Luanco.js",
+     "./plantillasR2_La_Uni_n_Minera.js",
+     "./plantillasR2_Murcia_Imperial.js",
+     "./plantillasR2_AD_Navalcarnero.js",
+     "./plantillasR2_CD_Numancia.js",
+     "./plantillasR2_UE_Olot.js",
+     "./plantillasR2_Orihuela_CF.js",
+     "./plantillasR2_CA_Osasuna_B.js",
+     "./plantillasR2_UD_Ourense.js",
+     "./plantillasR2_Oviedo_Vetusta.js",
+     "./plantillasR2_Pe_a_Deportiva.js",
+     "./plantillasR2_CD_Poblense.js",
+     "./plantillasR2_Portugalete.js",
+     "./plantillasR2_Rayo_Cantabria.js",
+     "./plantillasR2_Recreativo_de_Huelva.js",
+     "./plantillasR2_Reus_FCR.js",
+     "./plantillasR2_Unionistas_de_Salamanca.js",
+     "./plantillasR2_SC_Puente_Genil.js",
+     "./plantillasR2_AD_San_Sebasti_n_de_los_Reyes.js",
+     "./plantillasR2_Sestao_River.js",
+     "./plantillasR2_Sevilla_Atl_tico.js",
+     "./plantillasR2_CF_Talavera_de_la_Reina.js",
+     "./plantillasR2_UD_Tamaraceite.js",
+     "./plantillasR2_CE_Terrassa.js",
+     "./plantillasR2_UCAM_Murcia.js",
+     "./plantillasR2_Utebo_FC.js",
+     "./plantillasR2_Valencia_Mestalla.js",
+     "./plantillasR2_Valladolid_Promesas.js",
+     "./plantillasR2_Xerez_Deportivo.js",
+     "./plantillasR2_Yeclano_Deportivo.js"
+    ],
+    "exports": [
+     "PLANTILLAS_R2"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR2_AD_Navalcarnero.js": {
+    "bytes": 1414,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR2_AD_San_Sebasti_n_de_los_Reyes.js": {
+    "bytes": 1534,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR2_Amorebieta.js": {
+    "bytes": 1339,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR2_Arosa_SC.js": {
+    "bytes": 1206,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR2_Atl_tico_Antoniano.js": {
+    "bytes": 1551,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR2_Atl_tico_Astorga.js": {
+    "bytes": 1449,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR2_Atl_tico_Baleares.js": {
+    "bytes": 1394,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR2_Atl_tico_Paso.js": {
+    "bytes": 1403,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR2_Atl_tico_Sanluque_o.js": {
+    "bytes": 1432,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR2_Atl_tico_Tordesillas.js": {
+    "bytes": 1743,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR2_Barbastro.js": {
+    "bytes": 1324,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR2_Barcelona_Atl_tic.js": {
+    "bytes": 1575,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR2_Basconia.js": {
+    "bytes": 1564,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR2_Berganti_os.js": {
+    "bytes": 1293,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR2_Betis_Deportivo.js": {
+    "bytes": 1572,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR2_CA_Osasuna_B.js": {
+    "bytes": 1550,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR2_CD_Alcal.js": {
+    "bytes": 1574,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR2_CD_Alcoyano.js": {
+    "bytes": 1334,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR2_CD_Badajoz.js": {
+    "bytes": 1497,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR2_CD_Calvo_Sotelo.js": {
+    "bytes": 1387,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR2_CD_Castell_n_B.js": {
+    "bytes": 1533,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR2_CD_Guadalajara.js": {
+    "bytes": 1554,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR2_CD_Numancia.js": {
+    "bytes": 1449,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR2_CD_Poblense.js": {
+    "bytes": 1534,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR2_CD_vila.js": {
+    "bytes": 1772,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR2_CE_Manresa.js": {
+    "bytes": 1531,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR2_CE_Terrassa.js": {
+    "bytes": 1532,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR2_CF_Calamocha.js": {
+    "bytes": 1427,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR2_CF_Intercity.js": {
+    "bytes": 1547,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR2_CF_Talavera_de_la_Reina.js": {
+    "bytes": 1505,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR2_Ciudad_de_Lucena.js": {
+    "bytes": 1301,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR2_Compostela.js": {
+    "bytes": 1536,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR2_Coruxo_FC.js": {
+    "bytes": 1334,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR2_Deportivo_Alav_s_B.js": {
+    "bytes": 1568,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR2_Deportivo_Ebro.js": {
+    "bytes": 1385,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR2_Don_Benito.js": {
+    "bytes": 1368,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR2_Elche_Ilicitano.js": {
+    "bytes": 1436,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR2_FC_La_Nuc_a.js": {
+    "bytes": 1482,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR2_Gernika_Club.js": {
+    "bytes": 319,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR2_Getafe_B.js": {
+    "bytes": 1565,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR2_Gimn_stica_Segoviana.js": {
+    "bytes": 1408,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR2_Gimn_stica_Torrelavega.js": {
+    "bytes": 1355,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR2_Girona_B.js": {
+    "bytes": 1548,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR2_La_Uni_n_Minera.js": {
+    "bytes": 1440,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR2_Las_Palmas_Atl_tico.js": {
+    "bytes": 1564,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR2_Linares_Deportivo.js": {
+    "bytes": 1547,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR2_Llanera.js": {
+    "bytes": 1330,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR2_Marbella_FC.js": {
+    "bytes": 1536,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR2_Marino_Luanco.js": {
+    "bytes": 1478,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR2_Murcia_Imperial.js": {
+    "bytes": 1572,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR2_Orihuela_CF.js": {
+    "bytes": 1268,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR2_Oviedo_Vetusta.js": {
+    "bytes": 1548,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR2_Pe_a_Deportiva.js": {
+    "bytes": 1434,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR2_Portugalete.js": {
+    "bytes": 1396,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR2_RCD_Espanyol_B.js": {
+    "bytes": 1535,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR2_RCD_Mallorca_B.js": {
+    "bytes": 1386,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR2_Rayo_Cantabria.js": {
+    "bytes": 1550,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR2_Recreativo_de_Huelva.js": {
+    "bytes": 1556,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR2_Reus_FCR.js": {
+    "bytes": 1590,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR2_SC_Puente_Genil.js": {
+    "bytes": 1383,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR2_SD_Eibar_B.js": {
+    "bytes": 1373,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR2_Sestao_River.js": {
+    "bytes": 1547,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR2_Sevilla_Atl_tico.js": {
+    "bytes": 1577,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR2_UCAM_Murcia.js": {
+    "bytes": 1441,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR2_UD_Conquense.js": {
+    "bytes": 1292,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR2_UD_Estepona.js": {
+    "bytes": 1444,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR2_UD_Ourense.js": {
+    "bytes": 1477,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR2_UD_Tamaraceite.js": {
+    "bytes": 1494,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR2_UE_Olot.js": {
+    "bytes": 1353,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR2_Unionistas_de_Salamanca.js": {
+    "bytes": 1782,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR2_Utebo_FC.js": {
+    "bytes": 1326,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR2_Valencia_Mestalla.js": {
+    "bytes": 1532,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR2_Valladolid_Promesas.js": {
+    "bytes": 1577,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR2_Xerez_Deportivo.js": {
+    "bytes": 1530,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   },
+   "plantillasR2_Yeclano_Deportivo.js": {
+    "bytes": 1408,
+    "funciones": [],
+    "constantes": [
+     "PLANTILLA"
+    ],
+    "imports": [],
+    "exports": [
+     "PLANTILLA"
+    ],
+    "exports_star": [],
+    "es_index": false
+   }
+  }
+ },
+ "fichajes": {
+  "ficheros": {
+   "index.js": {
+    "bytes": 174,
+    "funciones": [],
+    "constantes": [],
+    "imports": [],
+    "exports": [],
+    "exports_star": [
+     "./negociacion.00.js",
+     "./negociacion.01.js",
+     "./negociacion.02.js"
+    ],
+    "es_index": true
+   },
+   "negociacion.00.js": {
+    "bytes": 7496,
+    "funciones": [
+     "precioSolicitado",
+     "flexibilidadVendedor",
+     "sueldoPide",
+     "negDe",
+     "negEnCooldown",
+     "diasCooldown",
+     "negociarConClub"
+    ],
+    "constantes": [],
+    "imports": [
+     "../interfaz/index.js",
+     "../rumores/index.js",
+     "../core/index.js",
+     "../temporada/index.js",
+     "../futbol/comunes.js"
+    ],
+    "exports": [],
+    "exports_star": [],
+    "es_index": false
+   },
+   "negociacion.01.js": {
+    "bytes": 6415,
+    "funciones": [
+     "negociarContratoJugador",
+     "negociarLibre",
+     "iaOfertasCesiones"
+    ],
+    "constantes": [],
+    "imports": [
+     "../interfaz/index.js",
+     "./negociacion.00.js",
+     "../core/index.js",
+     "../temporada/index.js"
+    ],
+    "exports": [],
+    "exports_star": [],
+    "es_index": false
+   },
+   "negociacion.02.js": {
+    "bytes": 4441,
+    "funciones": [
+     "aceptarOfertaCesion",
+     "cederJugadorNegociado"
+    ],
+    "constantes": [],
+    "imports": [
+     "../interfaz/index.js",
+     "../core/index.js",
+     "../temporada/index.js"
+    ],
+    "exports": [],
+    "exports_star": [],
+    "es_index": false
+   }
+  }
+ },
+ "futbol": {
+  "ficheros": {
+   "comunes.js": {
+    "bytes": 811,
+    "funciones": [
+     "grlBase",
+     "moralPct",
+     "personalidadDe"
+    ],
+    "constantes": [],
+    "imports": [
+     "../core/index.js",
+     "../cantera/index.js"
+    ],
+    "exports": [],
+    "exports_star": [],
+    "es_index": false
+   },
+   "index.js": {
+    "bytes": 123,
+    "funciones": [],
+    "constantes": [],
+    "imports": [],
+    "exports": [],
+    "exports_star": [
+     "./tactica.00.js",
+     "./tactica.01.js"
+    ],
+    "es_index": true
+   },
+   "tactica.00.js": {
+    "bytes": 8007,
+    "funciones": [
+     "obtenerHuecosFormacion",
+     "huecosFormacionValidos",
+     "posDeHueco",
+     "nivelDe"
+    ],
+    "constantes": [
+     "ROLES_TACTICOS",
+     "ROL_POS",
+     "ROL_AFIN",
+     "FORMACIONES_DATA",
+     "MENTALIDADES_V3",
+     "PRESIONES_V3",
+     "LINEAS_DEF",
+     "ANCHURAS",
+     "RITMOS",
+     "ESTILOS_JUEGO",
+     "NIVEL_TXT"
+    ],
+    "imports": [],
+    "exports": [],
+    "exports_star": [],
+    "es_index": false
+   },
+   "tactica.01.js": {
+    "bytes": 1982,
+    "funciones": [
+     "normalizarTacticaV3"
+    ],
+    "constantes": [],
+    "imports": [
+     "./tactica.00.js"
+    ],
+    "exports": [],
+    "exports_star": [],
+    "es_index": false
+   }
+  }
+ },
+ "interfaz": {
+  "ficheros": {
+   "index.js": {
+    "bytes": 816,
+    "funciones": [],
+    "constantes": [],
+    "imports": [],
+    "exports": [],
+    "exports_star": [
+     "./ui.00.js",
+     "./ui.01.js",
+     "./ui.02.js",
+     "./ui.03.js",
+     "./ui.04.js",
+     "./ui.05.js",
+     "./ui.06.js",
+     "./ui.07.js",
+     "./ui.08.js",
+     "./ui.09.js",
+     "./ui.10.js",
+     "./ui.11.js",
+     "./ui.12.js",
+     "./ui.13.js",
+     "./ui.14.js",
+     "./ui.15.js",
+     "./ui.16.js",
+     "./ui.17.js",
+     "./ui.18.js",
+     "./ui.19.js",
+     "./ui.20.js",
+     "./ui.21.js",
+     "./ui.21.repro.js",
+     "./ui.22.js",
+     "./ui.23.js",
+     "./ui.24.js",
+     "./ui.25.js"
+    ],
+    "es_index": true
+   },
+   "ui.00.js": {
+    "bytes": 7134,
+    "funciones": [
+     "$",
+     "el",
+     "esc",
+     "medCls",
+     "estrellasHTML",
+     "clubUsuario",
+     "estClub",
+     "contratoTexto",
+     "etiquetaCesion",
+     "estadoJugador",
+     "pintarInicio",
+     "iniciarPartida",
+     "pintarMenu"
+    ],
+    "constantes": [
+     "UI",
+     "SCHEMA_V",
+     "PESTANAS"
+    ],
+    "imports": [
+     "./ui.01.js",
+     "./ui.17.js",
+     "../motor/index.js",
+     "../core/index.js",
+     "../temporada/index.js",
+     "../datos/index.js"
+    ],
+    "exports": [],
+    "exports_star": [],
+    "es_index": false
+   },
+   "ui.01.js": {
+    "bytes": 9387,
+    "funciones": [
+     "pintarTodo",
+     "vistaResumen"
+    ],
+    "constantes": [],
+    "imports": [
+     "./ui.00.js",
+     "./ui.02.js",
+     "./ui.03.js",
+     "./ui.04.js",
+     "./ui.07.js",
+     "./ui.09.js",
+     "./ui.10.js",
+     "./ui.12.js",
+     "./ui.13.js",
+     "./ui.14.js",
+     "./ui.15.js",
+     "./ui.16.js",
+     "./ui.17.js",
+     "./ui.19.js",
+     "./ui.22.js",
+     "./ui.23.js",
+     "./ui.24.js",
+     "../core/index.js",
+     "../temporada/index.js",
+     "../datos/index.js"
+    ],
+    "exports": [],
+    "exports_star": [],
+    "es_index": false
+   },
+   "ui.02.js": {
+    "bytes": 7155,
+    "funciones": [
+     "abrirPartido"
+    ],
+    "constantes": [],
+    "imports": [
+     "./ui.00.js",
+     "./ui.05.js",
+     "./ui.21.js",
+     "../core/index.js",
+     "../datos/index.js"
+    ],
+    "exports": [],
+    "exports_star": [],
+    "es_index": false
+   },
+   "ui.03.js": {
+    "bytes": 6709,
+    "funciones": [
+     "vistaPartidos"
+    ],
+    "constantes": [],
+    "imports": [
+     "./ui.00.js",
+     "./ui.01.js",
+     "./ui.02.js",
+     "./ui.22.js",
+     "../core/index.js",
+     "../temporada/index.js"
+    ],
+    "exports": [],
+    "exports_star": [],
+    "es_index": false
+   },
+   "ui.04.js": {
+    "bytes": 6740,
+    "funciones": [
+     "vistaPlantilla",
+     "moralTxt",
+     "pctTxt",
+     "formaTxt",
+     "tendencia",
+     "energiaTxt"
+    ],
+    "constantes": [],
+    "imports": [
+     "./ui.00.js",
+     "./ui.05.js",
+     "./ui.19.js",
+     "../core/index.js",
+     "../temporada/index.js",
+     "../futbol/comunes.js"
+    ],
+    "exports": [],
+    "exports_star": [],
+    "es_index": false
+   },
+   "ui.05.js": {
+    "bytes": 8191,
+    "funciones": [
+     "abrirFichaJugador",
+     "cerrarModal",
+     "msgFicha"
+    ],
+    "constantes": [
+     "toggleTransferible"
+    ],
+    "imports": [
+     "./ui.00.js",
+     "./ui.01.js",
+     "./ui.06.js",
+     "./ui.19.js",
+     "./ui.23.js",
+     "../cantera/index.js",
+     "../mundo/index.js",
+     "../core/index.js",
+     "../temporada/index.js",
+     "../futbol/comunes.js"
+    ],
+    "exports": [],
+    "exports_star": [],
+    "es_index": false
+   },
+   "ui.06.js": {
+    "bytes": 8897,
+    "funciones": [
+     "pintarRespuestaOferta",
+     "opcionesLista",
+     "sincronizarOnceV3"
+    ],
+    "constantes": [
+     "formRenovar",
+     "hacerRenovar",
+     "formCeder",
+     "hacerCesion",
+     "formOferta",
+     "hacerOferta",
+     "contraoferta"
+    ],
+    "imports": [
+     "./ui.00.js",
+     "./ui.01.js",
+     "./ui.05.js",
+     "../fichajes/index.js",
+     "../core/index.js",
+     "../temporada/index.js",
+     "../datos/index.js"
+    ],
+    "exports": [],
+    "exports_star": [],
+    "es_index": false
+   },
+   "ui.07.js": {
+    "bytes": 19660,
+    "funciones": [
+     "vistaTactica"
+    ],
+    "constantes": [],
+    "imports": [
+     "./ui.00.js",
+     "./ui.01.js",
+     "./ui.06.js",
+     "./ui.08.js",
+     "../futbol/index.js",
+     "../core/index.js",
+     "../temporada/index.js"
+    ],
+    "exports": [],
+    "exports_star": [],
+    "es_index": false
+   },
+   "ui.08.js": {
+    "bytes": 5156,
+    "funciones": [
+     "intercambiar",
+     "entrarAlOnce",
+     "habilitarDrag",
+     "soltarEnCampo",
+     "alertaTactica"
+    ],
+    "constantes": [
+     "guardarTacticaPersonalizada",
+     "toggleEditarTactica",
+     "cargarOnceGuardado",
+     "guardarOnceManual",
+     "borrarOnceManual"
+    ],
+    "imports": [
+     "./ui.00.js",
+     "./ui.01.js",
+     "./ui.06.js",
+     "./ui.10.js",
+     "../core/index.js",
+     "../temporada/index.js"
+    ],
+    "exports": [],
+    "exports_star": [],
+    "es_index": false
+   },
+   "ui.09.js": {
+    "bytes": 8984,
+    "funciones": [
+     "vistaCantera",
+     "informeOjeadoresHTML"
+    ],
+    "constantes": [
+     "buscarOjeadores",
+     "ficharOjeado",
+     "promover",
+     "subir1erUI",
+     "bajarFilialUI",
+     "fijar1erUI"
+    ],
+    "imports": [
+     "./ui.00.js",
+     "./ui.01.js",
+     "./ui.04.js",
+     "./ui.05.js",
+     "./ui.10.js",
+     "../cantera/index.js",
+     "../prensa/index.js",
+     "../core/index.js",
+     "../temporada/index.js",
+     "../datos/index.js"
+    ],
+    "exports": [],
+    "exports_star": [],
+    "es_index": false
+   },
+   "ui.10.js": {
+    "bytes": 5463,
+    "funciones": [
+     "alerta",
+     "vistaMercado"
+    ],
+    "constantes": [],
+    "imports": [
+     "./ui.00.js",
+     "./ui.11.js",
+     "../motor/index.js",
+     "../core/index.js",
+     "../temporada/index.js"
+    ],
+    "exports": [],
+    "exports_star": [],
+    "es_index": false
+   },
+   "ui.11.js": {
+    "bytes": 8235,
+    "funciones": [
+     "renderMercado"
+    ],
+    "constantes": [
+     "pedirCesionUI",
+     "enviarPedirCesion",
+     "aceptarContraCesion",
+     "mPag"
+    ],
+    "imports": [
+     "./ui.00.js",
+     "./ui.01.js",
+     "./ui.05.js",
+     "../motor/index.js",
+     "../core/index.js",
+     "../temporada/index.js"
+    ],
+    "exports": [],
+    "exports_star": [],
+    "es_index": false
+   },
+   "ui.12.js": {
+    "bytes": 7943,
+    "funciones": [
+     "vistaOfertas"
+    ],
+    "constantes": [
+     "responder",
+     "responderCesion",
+     "hacerCesionOferta",
+     "rechazarCesion"
+    ],
+    "imports": [
+     "./ui.00.js",
+     "./ui.01.js",
+     "./ui.05.js",
+     "./ui.10.js",
+     "./ui.23.js",
+     "../fichajes/index.js",
+     "../core/index.js",
+     "../temporada/index.js"
+    ],
+    "exports": [],
+    "exports_star": [],
+    "es_index": false
+   },
+   "ui.13.js": {
+    "bytes": 6123,
+    "funciones": [
+     "vistaFinanzas",
+     "vistaInstalaciones"
+    ],
+    "constantes": [
+     "mejorar"
+    ],
+    "imports": [
+     "./ui.00.js",
+     "./ui.01.js",
+     "./ui.10.js",
+     "../futbol/index.js",
+     "../core/index.js",
+     "../temporada/index.js"
+    ],
+    "exports": [],
+    "exports_star": [],
+    "es_index": false
+   },
+   "ui.14.js": {
+    "bytes": 7319,
+    "funciones": [
+     "vistaCompeticiones"
+    ],
+    "constantes": [],
+    "imports": [
+     "./ui.00.js",
+     "./ui.01.js",
+     "../core/index.js",
+     "../temporada/index.js",
+     "../datos/index.js"
+    ],
+    "exports": [],
+    "exports_star": [],
+    "es_index": false
+   },
+   "ui.15.js": {
+    "bytes": 6888,
+    "funciones": [
+     "vistaCopa",
+     "vistaHistoria"
+    ],
+    "constantes": [],
+    "imports": [
+     "./ui.00.js",
+     "../core/index.js",
+     "../temporada/index.js"
+    ],
+    "exports": [],
+    "exports_star": [],
+    "es_index": false
+   },
+   "ui.16.js": {
+    "bytes": 7313,
+    "funciones": [
+     "vistaNoticias",
+     "vistaAjustes",
+     "avanzarDiaUI"
+    ],
+    "constantes": [
+     "exportarPartida",
+     "reiniciarPartida"
+    ],
+    "imports": [
+     "./ui.00.js",
+     "./ui.01.js",
+     "./ui.02.js",
+     "./ui.10.js",
+     "./ui.17.js",
+     "./ui.22.js",
+     "../prensa/index.js",
+     "../core/index.js",
+     "../temporada/index.js"
+    ],
+    "exports": [],
+    "exports_star": [],
+    "es_index": false
+   },
+   "ui.17.js": {
+    "bytes": 8601,
+    "funciones": [
+     "finTemporadaUI",
+     "idbDB",
+     "guardarPartida",
+     "_guardarLS",
+     "compactarJGParaGuardado"
+    ],
+    "constantes": [],
+    "imports": [
+     "./ui.00.js",
+     "./ui.01.js",
+     "./ui.05.js",
+     "../core/index.js",
+     "../temporada/index.js",
+     "../datos/index.js"
+    ],
+    "exports": [],
+    "exports_star": [],
+    "es_index": false
+   },
+   "ui.18.js": {
+    "bytes": 7360,
+    "funciones": [
+     "aplicarDatosPartida",
+     "migrarEsquema2",
+     "cargarPartida",
+     "cargarPartidaIDB",
+     "rehidratarJugador",
+     "migrarPartidaV2",
+     "iniciarEventos"
+    ],
+    "constantes": [],
+    "imports": [
+     "./ui.00.js",
+     "./ui.05.js",
+     "./ui.16.js",
+     "./ui.17.js",
+     "./ui.22.js",
+     "../mundo/index.js",
+     "../prensa/index.js",
+     "../core/index.js",
+     "../futbol/comunes.js"
+    ],
+    "exports": [],
+    "exports_star": [],
+    "es_index": false
+   },
+   "ui.19.js": {
+    "bytes": 8606,
+    "funciones": [
+     "vistaEntrenamientos",
+     "accionesExtraFicha"
+    ],
+    "constantes": [
+     "recuperarCedidoUI"
+    ],
+    "imports": [
+     "./ui.00.js",
+     "./ui.01.js",
+     "./ui.04.js",
+     "./ui.05.js",
+     "./ui.09.js",
+     "./ui.10.js",
+     "./ui.20.js",
+     "../motor/index.js",
+     "../core/index.js",
+     "../temporada/index.js"
+    ],
+    "exports": [],
+    "exports_star": [],
+    "es_index": false
+   },
+   "ui.20.js": {
+    "bytes": 1347,
+    "funciones": [],
+    "constantes": [
+     "devolverCedidoUI"
+    ],
+    "imports": [
+     "./ui.00.js",
+     "./ui.01.js",
+     "./ui.05.js",
+     "../core/index.js"
+    ],
+    "exports": [],
+    "exports_star": [],
+    "es_index": false
+   },
+   "ui.21.js": {
+    "bytes": 3724,
+    "funciones": [
+     "abrirReplay"
+    ],
+    "constantes": [],
+    "imports": [
+     "./ui.00.js",
+     "./ui.02.js",
+     "./ui.05.js",
+     "./ui.10.js",
+     "../core/index.js",
+     "./ui.21.repro.js"
+    ],
+    "exports": [],
+    "exports_star": [],
+    "es_index": false
+   },
+   "ui.22.js": {
+    "bytes": 7099,
+    "funciones": [
+     "jugarMiPartidoUI",
+     "jugarMiPartidoPendiente",
+     "abrirModalPartidoJugado",
+     "miPartidoHoyPendiente",
+     "habilitarOrden"
+    ],
+    "constantes": [
+     "verSimulacionPartido",
+     "verResultadoDirecto",
+     "ORDEN_POS"
+    ],
+    "imports": [
+     "./ui.00.js",
+     "./ui.01.js",
+     "./ui.02.js",
+     "./ui.05.js",
+     "./ui.21.js",
+     "../core/index.js",
+     "../temporada/index.js",
+     "../datos/index.js"
+    ],
+    "exports": [],
+    "exports_star": [],
+    "es_index": false
+   },
+   "ui.23.js": {
+    "bytes": 7813,
+    "funciones": [
+     "vistaVestuario",
+     "nombrePersonalidad"
+    ],
+    "constantes": [
+     "hablarCon",
+     "hacerConversacion",
+     "cerrarContrato",
+     "abandonarFichaje"
+    ],
+    "imports": [
+     "./ui.00.js",
+     "./ui.01.js",
+     "./ui.04.js",
+     "./ui.05.js",
+     "./ui.10.js",
+     "./ui.13.js",
+     "../cantera/index.js",
+     "../mundo/index.js",
+     "../fichajes/index.js",
+     "../core/index.js",
+     "../futbol/comunes.js"
+    ],
+    "exports": [],
+    "exports_star": [],
+    "es_index": false
+   },
+   "ui.24.js": {
+    "bytes": 9728,
+    "funciones": [
+     "vistaPrensa"
+    ],
+    "constantes": [],
+    "imports": [
+     "./ui.00.js",
+     "./ui.12.js",
+     "./ui.25.js",
+     "../motor/index.js",
+     "../prensa/index.js",
+     "../rumores/index.js",
+     "../core/index.js"
+    ],
+    "exports": [],
+    "exports_star": [],
+    "es_index": false
+   },
+   "ui.25.js": {
+    "bytes": 4487,
+    "funciones": [
+     "diaActual",
+     "pintarModal"
+    ],
+    "constantes": [
+     "responderPrensa",
+     "responderRumorUI",
+     "verHistorialPeriodista"
+    ],
+    "imports": [
+     "./ui.00.js",
+     "./ui.01.js",
+     "../motor/index.js",
+     "../prensa/index.js",
+     "../rumores/index.js",
+     "../core/index.js"
+    ],
+    "exports": [],
+    "exports_star": [],
+    "es_index": false
+   }
+  }
+ },
+ "motor": {
+  "ficheros": {
+   "index.js": {
+    "bytes": 326,
+    "funciones": [],
+    "constantes": [],
+    "imports": [],
+    "exports": [],
+    "exports_star": [
+     "./partido.00.js",
+     "./partido.01.js",
+     "./partido.02.js",
+     "./partido.03.js",
+     "./partido.04.js",
+     "./partido.05.js",
+     "./partido.06.js",
+     "./partido.07.js"
+    ],
+    "es_index": true
+   },
+   "partido.00.js": {
+    "bytes": 8330,
+    "funciones": [
+     "sortearArbitro",
+     "ejecutarPenalti",
+     "attrsMotor",
+     "factorEstado",
+     "factorEstadoC",
+     "crearJugadorMotorBase",
+     "feActual",
+     "refrescarFe"
+    ],
+    "constantes": [
+     "ARBITROS",
+     "CALIB",
+     "_cacheFactor",
+     "ARBITRO",
+     "ZONA"
+    ],
+    "imports": [
+     "./partido.01.js",
+     "../core/index.js",
+     "../futbol/comunes.js"
+    ],
+    "exports": [],
+    "exports_star": [],
+    "es_index": false
+   },
+   "partido.01.js": {
+    "bytes": 7719,
+    "funciones": [
+     "rollLesion",
+     "equipoMotor",
+     "aplicarCambio",
+     "mismoPuesto",
+     "elegirEntrante",
+     "cambioPorLesion",
+     "ventanaCambios",
+     "esPosicionCompatible",
+     "dist",
+     "q"
+    ],
+    "constantes": [],
+    "imports": [
+     "../futbol/index.js",
+     "./partido.00.js",
+     "../core/index.js",
+     "../temporada/index.js"
+    ],
+    "exports": [],
+    "exports_star": [],
+    "es_index": false
+   },
+   "partido.02.js": {
+    "bytes": 7718,
+    "funciones": [
+     "presionEn",
+     "probPase",
+     "probRegate",
+     "xgDisparo",
+     "probParada",
+     "lerpV",
+     "limitarCampo",
+     "avanceRol",
+     "destinoAtacante"
+    ],
+    "constantes": [
+     "_mco"
+    ],
+    "imports": [
+     "./partido.00.js",
+     "./partido.01.js",
+     "../core/index.js"
+    ],
+    "exports": [],
+    "exports_star": [],
+    "es_index": false
+   },
+   "partido.03.js": {
+    "bytes": 8602,
+    "funciones": [
+     "destinoDefensor",
+     "moverJugadores",
+     "voltearMarco",
+     "jugadorMasCercanoExcepto",
+     "lineaPaseBloqueada",
+     "elegirReceptor",
+     "segAccion",
+     "muertoTras",
+     "elegirPonderado",
+     "mejorLanzador",
+     "lanzadorPenalti",
+     "elegirTirador"
+    ],
+    "constantes": [
+     "_ultimoPasador",
+     "CAB_ATAQUE",
+     "ROL_BIAS_PASE",
+     "PESO_TIRO_ROL"
+    ],
+    "imports": [
+     "./partido.00.js",
+     "./partido.01.js",
+     "./partido.02.js",
+     "../core/index.js"
+    ],
+    "exports": [],
+    "exports_star": [],
+    "es_index": false
+   },
+   "partido.04.js": {
+    "bytes": 8272,
+    "funciones": [
+     "elegirRematador",
+     "elegirCulpable",
+     "expulsar",
+     "tarjetaPorFalta",
+     "resolverFalta",
+     "ejecutarCorner",
+     "balonParado",
+     "regatear"
+    ],
+    "constantes": [],
+    "imports": [
+     "./partido.00.js",
+     "./partido.01.js",
+     "./partido.02.js",
+     "./partido.03.js",
+     "./partido.05.js",
+     "../core/index.js"
+    ],
+    "exports": [],
+    "exports_star": [],
+    "es_index": false
+   },
+   "partido.05.js": {
+    "bytes": 5491,
+    "funciones": [
+     "disparar",
+     "rematadorAereo",
+     "centrar"
+    ],
+    "constantes": [],
+    "imports": [
+     "./partido.00.js",
+     "./partido.01.js",
+     "./partido.02.js",
+     "./partido.03.js",
+     "./partido.04.js",
+     "../core/index.js"
+    ],
+    "exports": [],
+    "exports_star": [],
+    "es_index": false
+   },
+   "partido.06.js": {
+    "bytes": 8658,
+    "funciones": [
+     "simularPosesion",
+     "desgaste",
+     "gestionLesiones"
+    ],
+    "constantes": [],
+    "imports": [
+     "./partido.00.js",
+     "./partido.01.js",
+     "./partido.02.js",
+     "./partido.03.js",
+     "./partido.04.js",
+     "./partido.05.js",
+     "../core/index.js"
+    ],
+    "exports": [],
+    "exports_star": [],
+    "es_index": false
+   },
+   "partido.07.js": {
+    "bytes": 5286,
+    "funciones": [
+     "simularPartidoAcciones",
+     "resumenStats",
+     "notasDelPartido"
+    ],
+    "constantes": [],
+    "imports": [
+     "./partido.00.js",
+     "./partido.01.js",
+     "./partido.02.js",
+     "./partido.03.js",
+     "./partido.06.js",
+     "../core/index.js"
+    ],
+    "exports": [],
+    "exports_star": [],
+    "es_index": false
+   }
+  }
+ },
+ "mundo": {
+  "ficheros": {
+   "index.js": {
+    "bytes": 134,
+    "funciones": [],
+    "constantes": [],
+    "imports": [],
+    "exports": [],
+    "exports_star": [
+     "./vestuario.00.js",
+     "./vestuario.01.js"
+    ],
+    "es_index": true
+   },
+   "vestuario.00.js": {
+    "bytes": 8259,
+    "funciones": [
+     "asignarEntrenoAtributo",
+     "entrenoAtributoDiario",
+     "liderazgo",
+     "elegirCapitanes",
+     "animoVestuario",
+     "descontentos"
+    ],
+    "constantes": [
+     "ATRIBUTOS_ENTRENO",
+     "TIPOS_CONVERSACION"
+    ],
+    "imports": [
+     "../cantera/index.js",
+     "../core/index.js",
+     "../temporada/index.js",
+     "../futbol/comunes.js"
+    ],
+    "exports": [],
+    "exports_star": [],
+    "es_index": false
+   },
+   "vestuario.01.js": {
+    "bytes": 5332,
+    "funciones": [
+     "conversar",
+     "nuevoEntrenador",
+     "asignarEntrenadoresMundo",
+     "efectoEntrenador",
+     "destitucionesIA"
+    ],
+    "constantes": [
+     "NOMBRES_ENTRENADORES"
+    ],
+    "imports": [
+     "../interfaz/index.js",
+     "../core/index.js",
+     "../temporada/index.js",
+     "../futbol/comunes.js"
+    ],
+    "exports": [],
+    "exports_star": [],
+    "es_index": false
+   }
+  }
+ },
+ "persistencia": {
+  "ficheros": {
+   "index.js": {
+    "bytes": 404,
+    "funciones": [],
+    "constantes": [],
+    "imports": [],
+    "exports": [],
+    "exports_star": [],
+    "es_index": true
+   }
+  }
+ },
+ "prensa": {
+  "ficheros": {
+   "index.js": {
+    "bytes": 216,
+    "funciones": [],
+    "constantes": [],
+    "imports": [],
+    "exports": [],
+    "exports_star": [
+     "./prensa.00.js",
+     "./prensa.01.js",
+     "./prensa.02.js",
+     "./prensa.03.js",
+     "./prensa.04.js"
+    ],
+    "es_index": true
+   },
+   "prensa.00.js": {
+    "bytes": 7717,
+    "funciones": [
+     "prensaInit",
+     "medioDe",
+     "periRegistrar",
+     "periEfecto",
+     "tensionConPrensa",
+     "relacionTexto"
+    ],
+    "constantes": [
+     "PERIODISTAS",
+     "EFECTOS_PERSONALIDAD"
+    ],
+    "imports": [
+     "../core/index.js"
+    ],
+    "exports": [],
+    "exports_star": [],
+    "es_index": false
+   },
+   "prensa.01.js": {
+    "bytes": 5629,
+    "funciones": [
+     "prensaTrasPartido"
+    ],
+    "constantes": [],
+    "imports": [
+     "../interfaz/index.js",
+     "./prensa.00.js",
+     "./prensa.02.js",
+     "../core/index.js"
+    ],
+    "exports": [],
+    "exports_star": [],
+    "es_index": false
+   },
+   "prensa.02.js": {
+    "bytes": 5899,
+    "funciones": [
+     "verificarDeclaraciones",
+     "prensaFichaje",
+     "noticia"
+    ],
+    "constantes": [],
+    "imports": [
+     "../interfaz/index.js",
+     "./prensa.00.js",
+     "../core/index.js"
+    ],
+    "exports": [],
+    "exports_star": [],
+    "es_index": false
+   },
+   "prensa.03.js": {
+    "bytes": 7558,
+    "funciones": [
+     "generarRuedaPrensa"
+    ],
+    "constantes": [],
+    "imports": [
+     "../interfaz/index.js",
+     "./prensa.00.js",
+     "../core/index.js",
+     "../temporada/index.js"
+    ],
+    "exports": [],
+    "exports_star": [],
+    "es_index": false
+   },
+   "prensa.04.js": {
+    "bytes": 8197,
+    "funciones": [
+     "responderRueda",
+     "titularDe",
+     "prometerMinutos",
+     "prensaLigaDia",
+     "evolucionPeriodistas",
+     "animoAficion"
+    ],
+    "constantes": [],
+    "imports": [
+     "../interfaz/index.js",
+     "./prensa.00.js",
+     "./prensa.02.js",
+     "../core/index.js",
+     "../temporada/index.js"
+    ],
+    "exports": [],
+    "exports_star": [],
+    "es_index": false
+   }
+  }
+ },
+ "rumores": {
+  "ficheros": {
+   "index.js": {
+    "bytes": 223,
+    "funciones": [],
+    "constantes": [],
+    "imports": [],
+    "exports": [],
+    "exports_star": [
+     "./rumores.00.js",
+     "./rumores.01.js",
+     "./rumores.02.js",
+     "./rumores.03.js",
+     "./rumores.04.js"
+    ],
+    "es_index": true
+   },
+   "rumores.00.js": {
+    "bytes": 1683,
+    "funciones": [
+     "rumoresInit",
+     "fiabilidadPeriodista"
+    ],
+    "constantes": [],
+    "imports": [
+     "../prensa/index.js",
+     "../core/index.js"
+    ],
+    "exports": [],
+    "exports_star": [],
+    "es_index": false
+   },
+   "rumores.01.js": {
+    "bytes": 8349,
+    "funciones": [
+     "generarRumoresDia"
+    ],
+    "constantes": [],
+    "imports": [
+     "../interfaz/index.js",
+     "../prensa/index.js",
+     "./rumores.00.js",
+     "../core/index.js",
+     "../futbol/comunes.js"
+    ],
+    "exports": [],
+    "exports_star": [],
+    "es_index": false
+   },
+   "rumores.02.js": {
+    "bytes": 5947,
+    "funciones": [
+     "evolucionarRumores",
+     "purgarEfectosRumor",
+     "rumorFichajeReal"
+    ],
+    "constantes": [],
+    "imports": [
+     "../interfaz/index.js",
+     "../prensa/index.js",
+     "./rumores.00.js",
+     "./rumores.04.js",
+     "../core/index.js",
+     "../futbol/comunes.js"
+    ],
+    "exports": [],
+    "exports_star": [],
+    "es_index": false
+   },
+   "rumores.03.js": {
+    "bytes": 7570,
+    "funciones": [
+     "responderRumor",
+     "filtrarNegociacion"
+    ],
+    "constantes": [],
+    "imports": [
+     "../interfaz/index.js",
+     "../prensa/index.js",
+     "./rumores.00.js",
+     "./rumores.02.js",
+     "../core/index.js"
+    ],
+    "exports": [],
+    "exports_star": [],
+    "es_index": false
+   },
+   "rumores.04.js": {
+    "bytes": 3059,
+    "funciones": [
+     "cerrarFiltracion",
+     "rumoresFinTemporada",
+     "rumoresVivos",
+     "estadoRumorTxt",
+     "fuenteTxt"
+    ],
+    "constantes": [],
+    "imports": [
+     "../prensa/index.js",
+     "./rumores.00.js",
+     "./rumores.02.js",
+     "../core/index.js"
+    ],
+    "exports": [],
+    "exports_star": [],
+    "es_index": false
+   }
+  }
+ },
+ "temporada": {
+  "ficheros": {
+   "engine2.00.js": {
+    "bytes": 6131,
+    "funciones": [
+     "generarCalendario",
+     "planificarTemporada",
+     "sortearDiasJornadas",
+     "huecosDelClub"
+    ],
+    "constantes": [
+     "FORMACIONES"
+    ],
+    "imports": [
+     "../futbol/index.js",
+     "../core/index.js",
+     "../datos/index.js"
+    ],
+    "exports": [],
+    "exports_star": [],
+    "es_index": false
+   },
+   "engine2.01.js": {
+    "bytes": 7930,
+    "funciones": [
+     "alineacion",
+     "completarAlineacion",
+     "factorPosicion",
+     "fuerzaOnce",
+     "poisson"
+    ],
+    "constantes": [],
+    "imports": [
+     "../futbol/index.js",
+     "../core/index.js",
+     "./engine2.00.js"
+    ],
+    "exports": [],
+    "exports_star": [],
+    "es_index": false
+   },
+   "engine2.02.js": {
+    "bytes": 6425,
+    "funciones": [
+     "simularPartido",
+     "aplicarGolesDelMotor",
+     "notaJugadorMotor"
+    ],
+    "constantes": [],
+    "imports": [
+     "../motor/index.js",
+     "../core/index.js",
+     "./engine2.01.js",
+     "./engine2.03.js",
+     "./engine2.04.js"
+    ],
+    "exports": [],
+    "exports_star": [],
+    "es_index": false
+   },
+   "engine2.03.js": {
+    "bytes": 8036,
+    "funciones": [
+     "jugarPartidoEquipo",
+     "avanzarDia",
+     "proximoDiaPartido"
+    ],
+    "constantes": [],
+    "imports": [
+     "../interfaz/index.js",
+     "../cantera/index.js",
+     "../mundo/index.js",
+     "../fichajes/index.js",
+     "../prensa/index.js",
+     "../rumores/index.js",
+     "../core/index.js",
+     "./engine2.02.js",
+     "./engine2.04.js",
+     "./engine2.05.js",
+     "./engine2.06.js",
+     "./engine2.07.js",
+     "./engine2.08.js",
+     "./engine2.18.js",
+     "../datos/index.js"
+    ],
+    "exports": [],
+    "exports_star": [],
+    "es_index": false
+   },
+   "engine2.04.js": {
+    "bytes": 8835,
+    "funciones": [
+     "eventosDiariosJugadores",
+     "aplicarEntrenamiento",
+     "registrarMovimiento",
+     "masaSalarialAnual",
+     "finanzasDiarias",
+     "ingresosTiendaDia",
+     "ingresosTV",
+     "calcularPresupuestoSalarial",
+     "margenSalarial"
+    ],
+    "constantes": [
+     "INSTALACIONES_DEF"
+    ],
+    "imports": [
+     "../cantera/index.js",
+     "../mundo/index.js",
+     "../core/index.js",
+     "./engine2.16.js",
+     "./engine2.17.js"
+    ],
+    "exports": [],
+    "exports_star": [],
+    "es_index": false
+   },
+   "engine2.05.js": {
+    "bytes": 8222,
+    "funciones": [
+     "costeMejora",
+     "diasObra",
+     "factorNivelDinero",
+     "mejorarInstalacion",
+     "avanzarObras",
+     "jugadoresLibres",
+     "valorReal",
+     "presupuestoDisponible",
+     "enVentanaFichajes",
+     "generarLibresIniciales",
+     "ofertaUsuarioAJugador",
+     "negCooldownMsg"
+    ],
+    "constantes": [],
+    "imports": [
+     "../interfaz/index.js",
+     "../fichajes/index.js",
+     "../core/index.js",
+     "./engine2.04.js",
+     "./engine2.06.js",
+     "../datos/index.js"
+    ],
+    "exports": [],
+    "exports_star": [],
+    "es_index": false
+   },
+   "engine2.06.js": {
+    "bytes": 8736,
+    "funciones": [
+     "traspasoLibre",
+     "ejecutarTraspaso",
+     "cederJugador",
+     "listarClubesParaCesion",
+     "iaFichajes",
+     "analizarNecesidades",
+     "iaRefuerzo",
+     "decisionVendedor",
+     "registrarOfertaRecibida",
+     "iaOfertasAUsuario"
+    ],
+    "constantes": [],
+    "imports": [
+     "../interfaz/index.js",
+     "../fichajes/index.js",
+     "../prensa/index.js",
+     "../rumores/index.js",
+     "../core/index.js",
+     "./engine2.04.js",
+     "./engine2.05.js"
+    ],
+    "exports": [],
+    "exports_star": [],
+    "es_index": false
+   },
+   "engine2.07.js": {
+    "bytes": 8183,
+    "funciones": [
+     "responderOferta",
+     "iaCesiones",
+     "nivelOjeadores",
+     "buscarCanterano",
+     "resolverBusquedaOjeadores",
+     "ficharCanteranoEncontrado"
+    ],
+    "constantes": [],
+    "imports": [
+     "../interfaz/index.js",
+     "../cantera/index.js",
+     "../core/index.js",
+     "./engine2.04.js",
+     "./engine2.06.js"
+    ],
+    "exports": [],
+    "exports_star": [],
+    "es_index": false
+   },
+   "engine2.08.js": {
+    "bytes": 8453,
+    "funciones": [
+     "eventoCantera",
+     "iniciarCopa",
+     "goleadorDe",
+     "jugarCopaSiToca",
+     "jugarSupercopaSiToca",
+     "clasificacion",
+     "playoffEliminar"
+    ],
+    "constantes": [
+     "COPA_FASES",
+     "DIAS_TEMPORADA"
+    ],
+    "imports": [
+     "../core/index.js",
+     "./engine2.01.js",
+     "./engine2.02.js",
+     "./engine2.04.js"
+    ],
+    "exports": [],
+    "exports_star": [],
+    "es_index": false
+   },
+   "engine2.09.js": {
+    "bytes": 740,
+    "funciones": [
+     "playoffTorneo"
+    ],
+    "constantes": [],
+    "imports": [
+     "./engine2.08.js"
+    ],
+    "exports": [],
+    "exports_star": [],
+    "es_index": false
+   },
+   "engine2.10.js": {
+    "bytes": 10007,
+    "funciones": [
+     "finDeTemporada"
+    ],
+    "constantes": [],
+    "imports": [
+     "../interfaz/index.js",
+     "../prensa/index.js",
+     "../rumores/index.js",
+     "../core/index.js",
+     "./engine2.05.js",
+     "./engine2.06.js",
+     "./engine2.08.js",
+     "./engine2.09.js",
+     "./engine2.11.js",
+     "./engine2.12.js",
+     "./engine2.13.js",
+     "./engine2.14.js",
+     "../datos/index.js"
+    ],
+    "exports": [],
+    "exports_star": [],
+    "es_index": false
+   },
+   "engine2.11.js": {
+    "bytes": 3421,
+    "funciones": [
+     "premiosIndividuales",
+     "fijarObjetivos",
+     "evaluarDirectivas",
+     "gruposDeNivel"
+    ],
+    "constantes": [],
+    "imports": [
+     "../interfaz/index.js",
+     "../core/index.js",
+     "./engine2.08.js",
+     "../datos/index.js"
+    ],
+    "exports": [],
+    "exports_star": [],
+    "es_index": false
+   },
+   "engine2.12.js": {
+    "bytes": 8190,
+    "funciones": [
+     "reequilibrarLigas",
+     "evolucionMedia"
+    ],
+    "constantes": [],
+    "imports": [
+     "../futbol/index.js",
+     "../core/index.js",
+     "./engine2.08.js",
+     "./engine2.11.js",
+     "../datos/index.js"
+    ],
+    "exports": [],
+    "exports_star": [],
+    "es_index": false
+   },
+   "engine2.13.js": {
+    "bytes": 8010,
+    "funciones": [
+     "iniciarTemporada",
+     "nuevaPartida",
+     "sustituirPorInventado",
+     "ponerTransferible"
+    ],
+    "constantes": [],
+    "imports": [
+     "../interfaz/index.js",
+     "../mundo/index.js",
+     "../core/index.js",
+     "./engine2.00.js",
+     "./engine2.04.js",
+     "./engine2.05.js",
+     "./engine2.08.js",
+     "./engine2.11.js",
+     "../datos/index.js"
+    ],
+    "exports": [],
+    "exports_star": [],
+    "es_index": false
+   },
+   "engine2.14.js": {
+    "bytes": 6814,
+    "funciones": [
+     "renovarJugador",
+     "promoverCanteranoUsuario",
+     "promoverCanterano",
+     "liberarCanterano",
+     "validarEstado"
+    ],
+    "constantes": [],
+    "imports": [
+     "../interfaz/index.js",
+     "../core/index.js",
+     "./engine2.01.js",
+     "./engine2.04.js",
+     "./engine2.15.js"
+    ],
+    "exports": [],
+    "exports_star": [],
+    "es_index": false
+   },
+   "engine2.15.js": {
+    "bytes": 8183,
+    "funciones": [
+     "validarEstadoSubsistemas",
+     "diasAdaptacionPosicion"
+    ],
+    "constantes": [
+     "FOCOS_ENTRENO"
+    ],
+    "imports": [
+     "../interfaz/index.js",
+     "../core/index.js",
+     "./engine2.08.js",
+     "../datos/index.js"
+    ],
+    "exports": [],
+    "exports_star": [],
+    "es_index": false
+   },
+   "engine2.16.js": {
+    "bytes": 7971,
+    "funciones": [
+     "entrenamientoDiario",
+     "recalcularMediaBase",
+     "asignarEntreno",
+     "asignarEntrenoPosicion",
+     "costeRecuperarCedido",
+     "recuperarCedido",
+     "listarCedibles"
+    ],
+    "constantes": [],
+    "imports": [
+     "../interfaz/index.js",
+     "../core/index.js",
+     "./engine2.04.js",
+     "./engine2.08.js",
+     "./engine2.15.js"
+    ],
+    "exports": [],
+    "exports_star": [],
+    "es_index": false
+   },
+   "engine2.17.js": {
+    "bytes": 8224,
+    "funciones": [
+     "pedirCesion",
+     "subirAlPrimerEquipo",
+     "bajarAlFilial",
+     "fijarEnPrimerEquipo",
+     "minDesdeUltimoPartido"
+    ],
+    "constantes": [],
+    "imports": [
+     "../interfaz/index.js",
+     "../core/index.js",
+     "./engine2.05.js"
+    ],
+    "exports": [],
+    "exports_star": [],
+    "es_index": false
+   },
+   "engine2.18.js": {
+    "bytes": 2197,
+    "funciones": [
+     "evaluarConfianzaMensual"
+    ],
+    "constantes": [],
+    "imports": [
+     "../interfaz/index.js",
+     "../core/index.js",
+     "./engine2.08.js"
+    ],
+    "exports": [],
+    "exports_star": [],
+    "es_index": false
+   },
+   "index.js": {
+    "bytes": 687,
+    "funciones": [],
+    "constantes": [],
+    "imports": [],
+    "exports": [],
+    "exports_star": [
+     "./engine2.00.js",
+     "./engine2.01.js",
+     "./engine2.02.js",
+     "./engine2.03.js",
+     "./engine2.04.js",
+     "./engine2.05.js",
+     "./engine2.06.js",
+     "./engine2.07.js",
+     "./engine2.08.js",
+     "./engine2.09.js",
+     "./engine2.10.js",
+     "./engine2.11.js",
+     "./engine2.12.js",
+     "./engine2.13.js",
+     "./engine2.14.js",
+     "./engine2.15.js",
+     "./engine2.16.js",
+     "./engine2.17.js",
+     "./engine2.18.js"
+    ],
+    "es_index": true
+   }
+  }
+ }
+}

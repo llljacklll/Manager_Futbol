@@ -1,0 +1,108 @@
+// FASES 3-5 — ui.js (5/26). Conversión desde el monolítico
+// con cortes en fronteras de declaración VALIDADAS POR PARSER. Paridad:
+// tools/test_paridad_logica.js. El juego real carga los monolíticos.
+import { contratoTexto, el, esc, estadoJugador, etiquetaCesion, medCls } from "./ui.00.js";
+import { abrirFichaJugador } from "./ui.05.js";
+import { recuperarCedidoUI } from "./ui.19.js";
+import { JG, clubUsuario, fmtM, mediaEfectiva, moralPct } from "../core/index.js";
+import { costeRecuperarCedido } from "../temporada/index.js";
+;
+
+function vistaPlantilla() {
+  const c = clubUsuario();
+  const frag = document.createDocumentFragment();
+  const p = el("div", "panel");
+  const jugadores = c.plantilla.map(id => JG.jugadores[id]).filter(Boolean);
+  // propios cedidos a otros clubes: juegan fuera pero son del club (feedback)
+  const cedidosFuera = Object.values(JG.jugadores).filter(j =>
+    j.cedidoDe === c.id && j.cedidoA != null && j.cedidoA > 0 && j.clubId !== c.id);
+  const disponibles = jugadores.filter(j => j.cedidoA == null);
+  const finContrato = disponibles.filter(j => j.contrato > 0 && j.contrato <= 183);
+  let html = "<h2>Plantilla (" + disponibles.length + " jugadores)</h2>";
+  if (finContrato.length) {
+    html += '<div class="msg bad">⚠️ ' + finContrato.length + " jugador(es) con contrato &lt;6 meses: " + finContrato.slice(0, 4).map(j => esc(j.nombre)).join(", ") + (finContrato.length > 4 ? "…" : "") + "</div>";
+  }
+  html += '<div class="tscroll"><table>' +
+    "<tr><th>Nombre</th><th>Pos</th><th class='num'>Edad</th><th class='num' title='Media efectiva hoy (energía, forma, moral); entre paréntesis la media base'>OVR (base)</th><th class='num'>Pot.</th><th class='num'>Energía</th><th class='num'>Forma</th><th class='num'>Moral</th><th class='num'>Ritmo</th><th class='num'>Conf.</th><th class='num'>Valor</th><th class='num'>Sueldo</th><th>Contrato</th><th class='num'>Cláusula</th><th class='num'>PJ</th><th class='num'>Min</th><th class='num'>G</th><th class='num'>A</th><th class='num'>Nota</th><th>Estado</th></tr>";
+  const ordenPos = { POR:0, LD:1, DFC:2, LI:3, MCD:4, MC:5, MP:6, EI:7, ED:8, DC:9 };
+  jugadores.sort((a, b) => (a.cedidoA != null) - (b.cedidoA != null) || ordenPos[a.pos] - ordenPos[b.pos] || b.mediaBase - a.mediaBase);
+  for (const j of jugadores) {
+    const fuera = j.cedidoA != null;
+    html += '<tr class="jrow' + (fuera ? " cedido-fuera" : "") + '" data-jid="' + j.id + '">' +
+      "<td><b>" + esc(j.nombre) + "</b>" + (j.canterano ? " 🎓" : "") + (j.delFilial && !j.fijoPrimero ? ' <span class="tag fil" title="Subido del filial">🎽 filial</span>' : "") + etiquetaCesion(j) + "</td>" +
+      '<td><span class="tag ' + j.pos + '">' + j.pos + "</span>" + (j.posicionesAlt || []).map(p => ' <span class="tag ' + p + '" style="opacity:.65">' + p + "</span>").join("") + "</td>" +
+      "<td class='num'>" + j.edad + "</td>" +
+      '<td class="num"><span class="media ' + medCls(mediaEfectiva(j)) + '">' + Math.round(mediaEfectiva(j)) + "</span> <span class='forma'>(" + j.mediaBase + ")</span></td>" +
+      "<td class='num'>" + j.potencial + "</td>" +
+      '<td class="num">' + energiaTxt(j) + "</td>" +
+      '<td class="num">' + formaTxt(j) + "</td>" +
+      '<td class="num">' + moralTxt(j) + "</td>" +
+      '<td class="num">' + pctTxt(j.ritmoComp, 45) + "</td>" +
+      '<td class="num">' + pctTxt(j.confianza, 45) + "</td>" +
+      "<td class='num'>" + fmtM(j.valor) + "</td>" +
+      "<td class='num'>" + fmtM(j.sueldo) + "/a</td>" +
+      "<td>" + contratoTexto(j) + "</td>" +
+      "<td class='num'>" + (j.clausula ? fmtM(j.clausula) : "—") + "</td>" +
+      "<td class='num'>" + j.pj + "</td><td class='num'>" + j.minutos + "</td><td class='num'>" + j.goles + "</td><td class='num'>" + j.asist + "</td>" +
+      "<td class='num'>" + (j.notaMedia ? j.notaMedia.toFixed(1) : "—") + "</td>" +
+      "<td>" + estadoJugador(j) + "</td></tr>";
+  }
+  html += "</table></div>";
+  // sección: cedidos a otros clubes
+  if (cedidosFuera.length) {
+    html += "<h3 style='margin-top:16px'>Cedidos a otros clubes (no disponibles para partidos)</h3>" +
+      '<div class="tscroll"><table><tr><th>Nombre</th><th>Pos</th><th class="num">Edad</th><th class="num">Media</th><th class="num">Valor</th><th class="num">Sueldo</th><th>Cedido a</th><th>Vuelve</th><th></th></tr>';
+    for (const j of cedidosFuera) {
+      html += '<tr class="jrow cedido-fuera" data-jid="' + j.id + '"><td><b>' + esc(j.nombre) + "</b></td>" +
+        '<td><span class="tag ' + j.pos + '">' + j.pos + "</span></td>" +
+        "<td class='num'>" + j.edad + "</td>" +
+        '<td class="num"><span class="media ' + medCls(j.mediaBase) + '">' + j.mediaBase + "</span></td>" +
+        "<td class='num'>" + fmtM(j.valor) + "</td>" +
+        "<td class='num'>" + fmtM(j.sueldo) + "</td>" +
+        '<td><span class="tag ces">Cedido a ' + esc(j.cedidoA > 0 && JG.clubes[j.cedidoA] ? JG.clubes[j.cedidoA].nombre : j.cedidoAExterno || "?") + "</span></td>" +
+        "<td>Fin de temporada</td>" +
+        '<td><button class="btn small" onclick="recuperarCedidoUI(' + j.id + ')">↩ Recuperar (' + fmtM(costeRecuperarCedido(j, c)) + ")</button></td></tr>";
+    }
+    html += "</table></div>";
+  }
+  p.innerHTML = html;
+  frag.appendChild(p);
+  p.querySelectorAll(".jrow").forEach(row => row.onclick = () => abrirFichaJugador(+row.dataset.jid));
+  return frag;
+}
+
+function moralTxt(j) {
+  const m = j.moralPct != null ? j.moralPct : Math.round((j.moral || 5) * 10);
+  return pctTxt(m, 45);
+}
+
+function pctTxt(v, umbralMal) {
+  if (v == null) return "—";
+  const color = v >= 65 ? "dinero-ok" : v < (umbralMal || 40) ? "dinero-mal" : "";
+  return '<span class="' + color + '">' + Math.round(v) + "%</span>";
+}
+
+function formaTxt(j) {
+  const f = j.forma != null ? j.forma : 50;
+  const color = f >= 70 ? "dinero-ok" : f >= 40 ? "" : "dinero-mal";
+  return '<span class="' + color + '">' + Math.round(f) + "%" + tendencia(f, j._ayerForma) + "</span>";
+}
+// v2.1: tendencia diaria (vs ayer) — flecha si cambió
+
+function tendencia(actual, ayer, invertir) {
+  if (ayer == null || actual == null) return "";
+  const d = actual - ayer;
+  if (Math.abs(d) < 0.8) return "";
+  const bien = invertir ? d < 0 : d > 0;
+  return ' <span style="font-size:.62rem">' + (d > 0 ? "▲" : "▼") + "</span>";
+}
+
+function energiaTxt(j) {
+  const e = j.energia;
+  const color = e >= 75 ? "dinero-ok" : e >= 50 ? "" : "dinero-mal";
+  return '<span class="' + color + '">' + Math.round(e) + "%" + tendencia(e, j._ayerEnergia) + "</span>";
+}
+
+// ---------- ficha de jugador ----------
+
+export { energiaTxt, formaTxt, moralTxt, pctTxt, tendencia, vistaPlantilla };

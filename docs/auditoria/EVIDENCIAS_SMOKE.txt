@@ -1,0 +1,30 @@
+=== SMOKE 1: juego real (entregable) via file:// 2026-12-20T21:33:15Z ===
+⚠ Chrome 158.0.8127.107 is behind the current stable release 159.0.8154.112, which fixes 525 CVEs (CVE-2026-147852, CVE-2026-147853, CVE-2026-147854, +522 more). Update the browser; for agent-browser's Chrome, run `agent-browser install`.
+[agent-browser] launched browser
+-- estado JG:
+"JG definido (juego cargado)"
+-- nº errores consola:
+0
+
+=== SMOKE 2: index_modulos.html (entorno experimental) via http:// ===
+✓ Manager Fútbol España — FASE 1A (entorno modular)
+  http://127.0.0.1:8123/index_modulos.html
+-- título:
+"Manager Fútbol España — FASE 1A (entorno modular)"
+-- script module presente:
+"http://127.0.0.1:8123/es/app/iniciarAplicacion.js"
+-- módulo descargado (HTTP):
+"1 recurso(s)"
+-- ejecución del módulo (import dinámico):
+"1A"
+-- LIBRES_2026 NO está en el entorno experimental:
+"undefined"
+-- nº errores consola:
+0
+
+=== SMOKE 3: aislamiento (el juego real NO carga módulos ES) ===
+✓ Manager Fútbol España v2.8
+-- scripts type=module en el juego real:
+0
+-- LIBRES_2026 en el juego real (monolítico):
+"object"

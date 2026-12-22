@@ -1,0 +1,596 @@
+{
+ "cambian_import": {
+  "es/fichajes/negociacion.00.js": {
+   "futbol/comunes.js -> es/core/jugadoresComunes.js": [
+    "personalidadDe"
+   ],
+   "temporada/index.js -> es/core/consultas.js": [
+    "valorReal"
+   ]
+  },
+  "es/fichajes/negociacion.02.js": {
+   "interfaz/index.js -> es/core/consultas.js": [
+    "clubUsuario"
+   ],
+   "temporada/index.js -> es/core/consultas.js": [
+    "enVentanaFichajes",
+    "valorReal"
+   ]
+  },
+  "es/fichajes/negociacion.01.js": {
+   "interfaz/index.js -> es/core/consultas.js": [
+    "clubUsuario"
+   ],
+   "temporada/index.js -> es/core/consultas.js": [
+    "enVentanaFichajes",
+    "valorReal"
+   ]
+  },
+  "es/motor/partido.00.js": {
+   "futbol/comunes.js -> es/core/jugadoresComunes.js": [
+    "moralPct"
+   ]
+  },
+  "es/motor/partido.01.js": {
+   "temporada/index.js -> es/futbol/alineaciones.js": [
+    "factorPosicion"
+   ]
+  },
+  "es/cantera/desarrollo.00.js": {
+   "futbol/comunes.js -> es/core/jugadoresComunes.js": [
+    "moralPct",
+    "personalidadDe"
+   ]
+  },
+  "es/cantera/index.js": {
+   "futbol/comunes.js -> es/core/jugadoresComunes.js": [
+    "grlBase",
+    "moralPct",
+    "personalidadDe"
+   ]
+  },
+  "es/cantera/desarrollo.01.js": {
+   "futbol/comunes.js -> es/core/jugadoresComunes.js": [
+    "moralPct",
+    "personalidadDe"
+   ]
+  },
+  "es/futbol/comunes.js": {
+   "cantera/index.js -> es/core/jugadoresComunes.js": [
+    "PERSONALIDADES"
+   ]
+  },
+  "es/futbol/tactica.01.js": {
+   "tactica.00.js -> es/futbol/constantesTacticas.js": [
+    "ANCHURAS",
+    "ESTILOS_JUEGO",
+    "LINEAS_DEF",
+    "MENTALIDADES_V3",
+    "NIVEL_TXT",
+    "PRESIONES_V3",
+    "RITMOS",
+    "ROLES_TACTICOS",
+    "ROL_AFIN",
+    "ROL_POS"
+   ],
+   "tactica.00.js -> es/futbol/formaciones.js": [
+    "FORMACIONES_DATA"
+   ],
+   "tactica.00.js -> es/futbol/huecosFormacion.js": [
+    "huecosFormacionValidos",
+    "obtenerHuecosFormacion",
+    "posDeHueco"
+   ],
+   "tactica.00.js -> es/futbol/normalizarTactica.js": [
+    "nivelDe"
+   ]
+  },
+  "es/prensa/prensa.01.js": {
+   "interfaz/index.js -> es/core/consultas.js": [
+    "clubUsuario"
+   ]
+  },
+  "es/prensa/prensa.03.js": {
+   "interfaz/index.js -> es/core/consultas.js": [
+    "clubUsuario"
+   ],
+   "temporada/index.js -> es/core/consultas.js": [
+    "enVentanaFichajes"
+   ]
+  },
+  "es/prensa/prensa.02.js": {
+   "interfaz/index.js -> es/core/consultas.js": [
+    "clubUsuario"
+   ]
+  },
+  "es/prensa/prensa.04.js": {
+   "interfaz/index.js -> es/core/consultas.js": [
+    "clubUsuario"
+   ],
+   "temporada/index.js -> es/core/consultas.js": [
+    "clasificacion"
+   ]
+  },
+  "es/mundo/vestuario.01.js": {
+   "futbol/comunes.js -> es/core/jugadoresComunes.js": [
+    "moralPct",
+    "personalidadDe"
+   ],
+   "interfaz/index.js -> es/core/consultas.js": [
+    "clubUsuario"
+   ]
+  },
+  "es/mundo/vestuario.00.js": {
+   "futbol/comunes.js -> es/core/jugadoresComunes.js": [
+    "moralPct"
+   ]
+  },
+  "es/core/engine.02.js": {
+   "engine.00.js -> es/core/constantes.js": [
+    "POSICIONES"
+   ],
+   "engine.00.js -> es/core/utilidades.js": [
+    "clamp",
+    "pick",
+    "rnd",
+    "rndInt"
+   ],
+   "engine.01.js -> es/core/jugadores.js": [
+    "nuevoJugador"
+   ]
+  },
+  "es/core/engine.01.js": {
+   "engine.00.js -> es/core/constantes.js": [
+    "APELLIDOS",
+    "NOMBRES",
+    "POSICIONES",
+    "POS_AFIN"
+   ],
+   "engine.00.js -> es/core/estadoGlobal.js": [
+    "CONT",
+    "JG"
+   ],
+   "engine.00.js -> es/core/utilidades.js": [
+    "attrsDesdeMedia",
+    "clamp",
+    "mediaDesdeAtributos",
+    "nombreAleatorio",
+    "pick",
+    "rnd",
+    "rndInt",
+    "valorDesdeMedia"
+   ],
+   "futbol/comunes.js -> es/core/jugadoresComunes.js": [
+    "moralPct",
+    "personalidadDe"
+   ]
+  },
+  "es/core/engine.03.js": {
+   "engine.00.js -> es/core/estadoGlobal.js": [
+    "JG"
+   ],
+   "engine.00.js -> es/core/utilidades.js": [
+    "rnd",
+    "rndInt"
+   ],
+   "engine.01.js -> es/core/constantes.js": [
+    "DIAS_ANIO"
+   ],
+   "engine.01.js -> es/core/jugadores.js": [
+    "nuevoJugador"
+   ],
+   "engine.01.js -> es/core/utilidades.js": [
+    "sueldoDesdeMedia"
+   ],
+   "engine.04.js -> es/core/generarMundo.js": [
+    "rellenarPlantilla"
+   ]
+  },
+  "es/core/engine.04.js": {
+   "engine.00.js -> es/core/constantes.js": [
+    "POSICIONES"
+   ],
+   "engine.00.js -> es/core/estadoGlobal.js": [
+    "JG"
+   ],
+   "engine.00.js -> es/core/utilidades.js": [
+    "clamp",
+    "rnd",
+    "rndInt"
+   ],
+   "engine.01.js -> es/core/constantes.js": [
+    "DIAS_ANIO"
+   ],
+   "engine.01.js -> es/core/jugadores.js": [
+    "mediaEfectiva",
+    "nuevoJugador"
+   ],
+   "engine.01.js -> es/core/utilidades.js": [
+    "sueldoDesdeMedia"
+   ],
+   "temporada/index.js -> es/futbol/alineaciones.js": [
+    "alineacion"
+   ]
+  },
+  "es/rumores/rumores.01.js": {
+   "futbol/comunes.js -> es/core/jugadoresComunes.js": [
+    "moralPct"
+   ],
+   "interfaz/index.js -> es/core/consultas.js": [
+    "clubUsuario"
+   ]
+  },
+  "es/rumores/rumores.03.js": {
+   "interfaz/index.js -> es/core/consultas.js": [
+    "clubUsuario"
+   ]
+  },
+  "es/rumores/rumores.02.js": {
+   "futbol/comunes.js -> es/core/jugadoresComunes.js": [
+    "moralPct"
+   ],
+   "interfaz/index.js -> es/core/consultas.js": [
+    "clubUsuario"
+   ]
+  },
+  "es/interfaz/ui.02.js": {
+   "ui.00.js -> es/core/consultas.js": [
+    "clubUsuario"
+   ]
+  },
+  "es/interfaz/ui.12.js": {
+   "temporada/index.js -> es/core/consultas.js": [
+    "valorReal"
+   ]
+  },
+  "es/interfaz/ui.00.js": {
+   "core/index.js -> es/futbol/alineaciones.js": [
+    "estrellasRelativas"
+   ]
+  },
+  "es/interfaz/ui.15.js": {
+   "ui.00.js -> es/core/consultas.js": [
+    "clubUsuario"
+   ]
+  },
+  "es/interfaz/ui.24.js": {
+   "ui.00.js -> es/core/consultas.js": [
+    "clubUsuario"
+   ]
+  },
+  "es/interfaz/ui.22.js": {
+   "temporada/index.js -> es/core/constantes.js": [
+    "DIAS_TEMPORADA"
+   ],
+   "ui.00.js -> es/core/consultas.js": [
+    "clubUsuario"
+   ]
+  },
+  "es/interfaz/ui.06.js": {
+   "temporada/index.js -> es/core/consultas.js": [
+    "valorReal"
+   ],
+   "ui.00.js -> es/core/consultas.js": [
+    "clubUsuario"
+   ]
+  },
+  "es/interfaz/ui.23.js": {
+   "cantera/index.js -> es/core/jugadoresComunes.js": [
+    "PERSONALIDADES",
+    "descPersonalidad"
+   ],
+   "futbol/comunes.js -> es/core/jugadoresComunes.js": [
+    "moralPct"
+   ],
+   "ui.00.js -> es/core/consultas.js": [
+    "clubUsuario"
+   ]
+  },
+  "es/interfaz/ui.13.js": {
+   "ui.00.js -> es/core/consultas.js": [
+    "clubUsuario"
+   ]
+  },
+  "es/interfaz/ui.01.js": {
+   "temporada/index.js -> es/core/constantes.js": [
+    "DIAS_TEMPORADA"
+   ],
+   "temporada/index.js -> es/core/consultas.js": [
+    "clasificacion"
+   ],
+   "temporada/index.js -> es/futbol/alineaciones.js": [
+    "alineacion"
+   ],
+   "ui.00.js -> es/core/consultas.js": [
+    "clubUsuario"
+   ]
+  },
+  "es/interfaz/ui.08.js": {
+   "temporada/index.js -> es/futbol/alineaciones.js": [
+    "alineacion"
+   ],
+   "ui.00.js -> es/core/consultas.js": [
+    "clubUsuario"
+   ]
+  },
+  "es/interfaz/ui.17.js": {
+   "temporada/index.js -> es/core/constantes.js": [
+    "DIAS_TEMPORADA"
+   ],
+   "ui.00.js -> es/core/consultas.js": [
+    "clubUsuario"
+   ]
+  },
+  "es/interfaz/ui.04.js": {
+   "futbol/comunes.js -> es/core/jugadoresComunes.js": [
+    "moralPct"
+   ],
+   "ui.00.js -> es/core/consultas.js": [
+    "clubUsuario"
+   ]
+  },
+  "es/interfaz/ui.10.js": {
+   "temporada/index.js -> es/core/consultas.js": [
+    "enVentanaFichajes"
+   ],
+   "ui.00.js -> es/core/consultas.js": [
+    "clubUsuario"
+   ]
+  },
+  "es/interfaz/ui.07.js": {
+   "temporada/index.js -> es/futbol/alineaciones.js": [
+    "alineacion",
+    "factorPosicion",
+    "huecosDelClub"
+   ],
+   "ui.00.js -> es/core/consultas.js": [
+    "clubUsuario"
+   ]
+  },
+  "es/interfaz/ui.09.js": {
+   "ui.00.js -> es/core/consultas.js": [
+    "clubUsuario"
+   ]
+  },
+  "es/interfaz/ui.18.js": {
+   "futbol/comunes.js -> es/core/jugadoresComunes.js": [
+    "moralPct",
+    "personalidadDe"
+   ]
+  },
+  "es/interfaz/ui.14.js": {
+   "temporada/index.js -> es/core/consultas.js": [
+    "clasificacion"
+   ],
+   "ui.00.js -> es/core/consultas.js": [
+    "clubUsuario"
+   ]
+  },
+  "es/interfaz/ui.16.js": {
+   "temporada/index.js -> es/core/constantes.js": [
+    "DIAS_TEMPORADA"
+   ],
+   "ui.00.js -> es/core/consultas.js": [
+    "clubUsuario"
+   ]
+  },
+  "es/interfaz/ui.03.js": {
+   "temporada/index.js -> es/core/constantes.js": [
+    "DIAS_TEMPORADA"
+   ],
+   "ui.00.js -> es/core/consultas.js": [
+    "clubUsuario"
+   ]
+  },
+  "es/interfaz/ui.19.js": {
+   "ui.00.js -> es/core/consultas.js": [
+    "clubUsuario"
+   ]
+  },
+  "es/interfaz/ui.05.js": {
+   "cantera/index.js -> es/core/jugadoresComunes.js": [
+    "descPersonalidad",
+    "grlActual",
+    "grlEfectivo"
+   ],
+   "futbol/comunes.js -> es/core/jugadoresComunes.js": [
+    "grlBase",
+    "moralPct"
+   ],
+   "ui.00.js -> es/core/consultas.js": [
+    "clubUsuario"
+   ]
+  },
+  "es/interfaz/ui.20.js": {
+   "ui.00.js -> es/core/consultas.js": [
+    "clubUsuario"
+   ]
+  },
+  "es/interfaz/ui.11.js": {
+   "temporada/index.js -> es/core/consultas.js": [
+    "valorReal"
+   ],
+   "ui.00.js -> es/core/consultas.js": [
+    "clubUsuario"
+   ]
+  },
+  "es/temporada/engine2.01.js": {
+   "engine2.00.js -> es/futbol/alineaciones.js": [
+    "huecosDelClub"
+   ]
+  },
+  "es/temporada/engine2.10.js": {
+   "engine2.05.js -> es/core/consultas.js": [
+    "valorReal"
+   ],
+   "engine2.08.js -> es/core/consultas.js": [
+    "clasificacion"
+   ]
+  },
+  "es/temporada/engine2.14.js": {
+   "engine2.01.js -> es/futbol/alineaciones.js": [
+    "alineacion"
+   ]
+  },
+  "es/temporada/engine2.07.js": {
+   "interfaz/index.js -> es/core/consultas.js": [
+    "clubUsuario"
+   ]
+  },
+  "es/temporada/engine2.18.js": {
+   "engine2.08.js -> es/core/consultas.js": [
+    "clasificacion"
+   ]
+  },
+  "es/temporada/engine2.15.js": {
+   "engine2.08.js -> es/core/constantes.js": [
+    "DIAS_TEMPORADA"
+   ],
+   "interfaz/index.js -> es/core/consultas.js": [
+    "clubUsuario"
+   ]
+  },
+  "es/temporada/engine2.17.js": {
+   "engine2.05.js -> es/core/consultas.js": [
+    "enVentanaFichajes",
+    "valorReal"
+   ]
+  },
+  "es/temporada/engine2.06.js": {
+   "engine2.05.js -> es/core/consultas.js": [
+    "enVentanaFichajes",
+    "valorReal"
+   ],
+   "interfaz/index.js -> es/core/consultas.js": [
+    "clubUsuario"
+   ]
+  },
+  "es/temporada/engine2.03.js": {
+   "engine2.08.js -> es/core/constantes.js": [
+    "DIAS_TEMPORADA"
+   ],
+   "interfaz/index.js -> es/core/consultas.js": [
+    "clubUsuario"
+   ]
+  },
+  "es/temporada/engine2.13.js": {
+   "interfaz/index.js -> es/core/consultas.js": [
+    "clubUsuario"
+   ]
+  },
+  "es/temporada/engine2.12.js": {
+   "engine2.08.js -> es/core/consultas.js": [
+    "clasificacion"
+   ]
+  },
+  "es/temporada/engine2.08.js": {
+   "engine2.01.js -> es/futbol/alineaciones.js": [
+    "fuerzaOnce"
+   ]
+  },
+  "es/temporada/engine2.04.js": {
+   "core/index.js -> es/futbol/alineaciones.js": [
+    "estrellasRelativas"
+   ],
+   "engine2.17.js -> es/core/consultas.js": [
+    "minDesdeUltimoPartido"
+   ]
+  },
+  "es/temporada/engine2.05.js": {
+   "interfaz/index.js -> es/core/consultas.js": [
+    "clubUsuario"
+   ]
+  },
+  "es/temporada/engine2.11.js": {
+   "engine2.08.js -> es/core/consultas.js": [
+    "clasificacion"
+   ]
+  },
+  "es/temporada/engine2.16.js": {
+   "engine2.08.js -> es/core/constantes.js": [
+    "DIAS_TEMPORADA"
+   ],
+   "interfaz/index.js -> es/core/consultas.js": [
+    "clubUsuario"
+   ]
+  },
+  "es/temporada/engine2.02.js": {
+   "engine2.01.js -> es/futbol/alineaciones.js": [
+    "alineacion"
+   ]
+  },
+  "es/app/iniciarAplicacion.js": {
+   "temporada/index.js -> es/core/consultas.js": [
+    "clasificacion"
+   ],
+   "temporada/index.js -> es/futbol/alineaciones.js": [
+    "alineacion"
+   ]
+  },
+  "es/app/expuestos.js": {
+   "interfaz/index.js -> es/core/consultas.js": [
+    "clubUsuario"
+   ]
+  }
+ },
+ "n": 66,
+ "por_familia": {
+  "app": 2,
+  "cantera": 3,
+  "core": 4,
+  "fichajes": 3,
+  "futbol": 2,
+  "interfaz": 24,
+  "motor": 2,
+  "mundo": 2,
+  "prensa": 4,
+  "rumores": 3,
+  "temporada": 17
+ },
+ "barrels_sin_cambio_en_callers": {
+  "core/index.js": [
+   "CONT",
+   "DIAS_ANIO",
+   "JG",
+   "PESOS_MEDIA",
+   "POSICIONES",
+   "POS_AFIN",
+   "POS_LINEA",
+   "POS_NOMBRE",
+   "clamp",
+   "disponible",
+   "fechaTexto",
+   "fmtM",
+   "fmtNum",
+   "mediaDesdeAtributos",
+   "mediaEfectiva",
+   "nombreAleatorio",
+   "nombreTemporada",
+   "nuevoClub",
+   "nuevoJugador",
+   "pick",
+   "posicionesDe",
+   "rellenarPlantilla",
+   "rnd",
+   "rndInt",
+   "sortearLesion",
+   "sueldoDesdeMedia",
+   "valorDesdeMedia"
+  ],
+  "futbol/index.js": [
+   "ANCHURAS",
+   "ESTILOS_JUEGO",
+   "FORMACIONES_DATA",
+   "LINEAS_DEF",
+   "MENTALIDADES_V3",
+   "NIVEL_TXT",
+   "PRESIONES_V3",
+   "RITMOS",
+   "ROL_AFIN",
+   "ROL_POS",
+   "nivelDe",
+   "normalizarTacticaV3",
+   "obtenerHuecosFormacion"
+  ]
+ }
+}

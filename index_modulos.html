@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<!-- v1.1 (FASE 1 aplicada): la arquitectura modular ES con core/ y futbol/
+     reorganizadas por responsabilidad. NOTA: los módulos ES NO cargan por
+     file:// (doble clic): el navegador los bloquea por CORS. Ábrelo con un
+     servidor HTTP local, p. ej.:  python3 -m http.server  →  http://localhost:8000/index_modulos.html
+     El juego jugable por doble clic está en index.html (monolíticos). -->
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manager Fútbol España — FASE 1 aplicada (entorno modular)</title>
+<style>
+:root{
+  --bg:#0b1220; --bg2:#101a2e; --card:#152238; --card2:#1b2a44;
+  --line:#26395c; --tx:#e8eefc; --tx2:#93a5c8; --gold:#f5c542;
+  --ok:#3ddc84; --warn:#ffb74d; --bad:#ff5f5f; --azul:#3d8bfd;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:"Segoe UI",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--tx);font-size:15px}
+button{font-family:inherit}
+#app{display:flex;flex-direction:column;min-height:100vh}
+/* ---------- arranque ---------- */
+#pantallaInicio{max-width:980px;margin:0 auto;padding:24px 16px;width:100%}
+.hero{background:linear-gradient(135deg,#0e3a5d,#123c2a 60%,#5c3a0e);border:1px solid var(--line);border-radius:18px;padding:28px 22px;text-align:center;margin-bottom:18px}
+.hero h1{font-size:clamp(1.6rem,5vw,2.6rem);letter-spacing:.5px}
+.hero p{color:var(--tx2);margin-top:8px}
+.hero .liga{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
+.hero .liga span{background:rgba(255,255,255,.08);border:1px solid var(--line);padding:4px 10px;border-radius:999px;font-size:.8rem;color:var(--tx)}
+.pasos{display:grid;gap:14px}
+.paso{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.paso h3{margin-bottom:10px;color:var(--gold);font-size:1.05rem}
+.paso label{display:block;font-size:.8rem;color:var(--tx2);margin:8px 0 4px}
+input[type=text],select{width:100%;max-width:420px;background:var(--bg2);border:1px solid var(--line);color:var(--btnTx,var(--tx));border-radius:8px;padding:9px 12px;font-size:.95rem}
+.selBox{max-height:230px;overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--bg2);margin-top:6px}
+.selBox .cat{padding:6px 10px;font-size:.75rem;color:var(--gold);border-bottom:1px solid var(--line);background:rgba(61,139,253,.06);position:sticky;top:0}
+.selBox .eq{display:flex;justify-content:space-between;gap:8px;padding:7px 10px;cursor:pointer;border-bottom:1px solid rgba(38,57,92,.4);font-size:.9rem}
+.selBox .eq:hover{background:var(--card2)}
+.selBox .eq.sel{background:#1d3a63}
+.selBox .eq .est{color:var(--gold);font-size:.75rem;white-space:nowrap}
+.btn{background:linear-gradient(180deg,#2f6fd0,#2456a8);color:#fff;border:none;border-radius:10px;padding:11px 22px;font-size:1rem;cursor:pointer;font-weight:600}
+.btn:hover{filter:brightness(1.1)}
+.btn.sec{background:var(--card2);border:1px solid var(--line)}
+.btn.small{padding:6px 12px;font-size:.82rem;border-radius:8px}
+.btn.danger{background:#a13333}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.chk{display:flex;align-items:center;gap:8px;margin:10px 0;font-size:.9rem}
+.chk input{width:18px;height:18px}
+/* ---------- juego ---------- */
+#topbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 14px;background:var(--card);border-bottom:2px solid var(--line);position:sticky;top:0;z-index:50}
+#topbar .club{display:flex;align-items:center;gap:10px;min-width:0}
+#escudo{width:38px;height:44px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1rem;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.5);flex:none}
+#topbar .info{line-height:1.25;min-width:0}
+#topbar .info b{font-size:1.02rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+#topbar .info span{font-size:.75rem;color:var(--tx2)}
+#topbar .stats{display:flex;gap:14px;margin-left:auto;flex-wrap:wrap}
+#topbar .stat{text-align:center}
+#topbar .stat .v{font-weight:700;font-size:.95rem}
+#topbar .stat .l{font-size:.68rem;color:var(--tx2);text-transform:uppercase;letter-spacing:.4px}
+#btnAvanzar{background:linear-gradient(180deg,#2e9e57,#20713d)}
+#btnAvanzarUnico.btnPartido{background:linear-gradient(180deg,#c0392b,#8e2418);animation:pulso 1.6s infinite}
+@keyframes pulso{0%,100%{box-shadow:0 0 0 0 rgba(192,57,43,.55)}50%{box-shadow:0 0 0 7px rgba(192,57,43,0)}}
+#btnFinTemp{background:linear-gradient(180deg,#b8860b,#8a6508)}
+/* v3.2: calendario mensual */
+table.calendario{table-layout:fixed}
+table.calendario td{vertical-align:top;height:64px;padding:4px;font-size:.72rem;border:1px solid var(--line)}
+table.calendario td.calvacio{background:rgba(0,0,0,.25)}
+table.calendario td.calhoy{outline:2px solid var(--gold);outline-offset:-2px}
+table.calendario td.calfuturo{opacity:.92}
+.calpart{margin-top:2px;padding:2px 4px;border-radius:5px;background:rgba(255,255,255,.06);line-height:1.15}
+.calpart.caljugado{cursor:pointer}
+.calpart.caljugado:hover{background:rgba(255,255,255,.16)}
+.calpart.calfut{cursor:pointer;color:var(--tx2)}
+.calpart.calfut:hover{background:rgba(255,255,255,.16);color:var(--tx)}
+/* v3.2: editor de táctica (posiciones arrastrables) */
+.huedit{position:absolute;transform:translate(-50%,-50%);cursor:grab;z-index:5}
+.huedit:active{cursor:grabbing}
+.huedit .dot2{width:42px;height:42px;font-size:.66rem;display:flex;align-items:center;justify-content:center;border:2px dashed rgba(255,255,255,.55);background:rgba(30,42,60,.85)}
+.zonatac{position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:flex-start;padding-left:6px;font-size:.6rem;letter-spacing:2px;color:rgba(255,255,255,.28);pointer-events:none;border-bottom:1px dashed rgba(255,255,255,.14)}
+nav#menu{display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px;background:var(--bg2);border-bottom:1px solid var(--line);position:sticky;top:63px;z-index:49}
+nav#menu button{background:transparent;border:1px solid transparent;color:var(--tx2);padding:7px 13px;border-radius:8px;cursor:pointer;font-size:.88rem}
+nav#menu button:hover{color:var(--tx);background:var(--card)}
+nav#menu button.act{color:var(--gold);background:var(--card);border-color:var(--line);font-weight:600}
+main{flex:1;padding:16px 14px 40px;max-width:1280px;margin:0 auto;width:100%}
+/* v3.2: la barra superior y el menú son sticky → el contenido ancla por
+   debajo (no lo tapa al hacer scroll) */
+main>*{scroll-margin-top:140px}
+.panel h2{scroll-margin-top:140px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.panel h2{font-size:1.15rem;margin-bottom:12px;color:var(--gold)}
+.panel h3{font-size:.98rem;margin:12px 0 8px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+/* tablas */
+.tscroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.86rem}
+th{color:var(--tx2);text-align:left;font-weight:600;font-size:.74rem;text-transform:uppercase;letter-spacing:.4px;padding:7px 8px;border-bottom:2px solid var(--line);white-space:nowrap}
+td{padding:7px 8px;border-bottom:1px solid rgba(38,57,92,.45);white-space:nowrap}
+tr:hover td{background:rgba(61,139,253,.05)}
+td.num,th.num{text-align:right}
+.tag{display:inline-block;padding:2px 8px;border-radius:6px;font-size:.72rem;font-weight:700}
+.tag.POR{background:#e6a817;color:#231a02}.tag.DF{background:#3d8bfd;color:#fff}
+.tag.MD{background:#3ddc84;color:#06281a}.tag.DEL{background:#ff5f5f;color:#fff}
+.media{font-weight:800;font-size:.95rem}
+.media.m90{color:#f5c542}.media.m85{color:#c9e265}.media.m80{color:#3ddc84}.media.m75{color:#7fd8ff}.media.m70{color:#93a5c8}.media.mlow{color:#8a94ad}
+.forma{font-size:.72rem;color:var(--tx2)}
+.dinero-ok{color:var(--ok)}.dinero-mal{color:var(--bad)}
+.estrellas{color:var(--gold);letter-spacing:1px;font-size:.9rem}
+/* fichas jugador */
+.jrow{cursor:pointer}
+.modal{position:fixed;inset:0;background:rgba(4,8,16,.78);display:none;align-items:center;justify-content:center;z-index:100;padding:14px}
+.modal.on{display:flex}
+.modal .mbox{background:var(--card);border:1px solid var(--line);border-radius:16px;max-width:640px;width:100%;max-height:88vh;overflow:auto;padding:20px}
+.modal h3{color:var(--gold);margin-bottom:10px;font-size:1.2rem}
+.modal .close{float:right;background:none;border:none;color:var(--tx2);font-size:1.3rem;cursor:pointer}
+.atributos{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:12px 0}
+.atributos .at{background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:8px;text-align:center}
+.atributos .at b{display:block;font-size:1.25rem}
+.atributos .at span{font-size:.7rem;color:var(--tx2)}
+.barras{margin:6px 0}
+.barras .bar{height:7px;border-radius:4px;background:var(--bg2);overflow:hidden;margin-top:2px}
+.barras .bar i{display:block;height:100%;background:linear-gradient(90deg,#3ddc84,#f5c542)}
+/* tactica */
+/* mercado */
+.mercadoFiltros{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;align-items:end}
+.mercadoFiltros select,.mercadoFiltros input{max-width:180px}
+/* mensajes */
+.msg{border-radius:10px;padding:10px 14px;margin-bottom:8px;font-size:.9rem}
+.msg.ok{background:rgba(61,220,132,.12);border:1px solid rgba(61,220,132,.4)}
+.msg.bad{background:rgba(255,95,95,.12);border:1px solid rgba(255,95,95,.4)}
+.msg.info{background:rgba(61,139,253,.12);border:1px solid rgba(61,139,253,.4)}
+/* noticias */
+.noticia{border-left:3px solid var(--azul);padding:8px 12px;margin-bottom:8px;background:var(--bg2);border-radius:0 8px 8px 0}
+.noticia b{color:var(--gold)}
+.noticia .fecha{font-size:.72rem;color:var(--tx2)}
+/* clasificación */
+tr.usuario td{background:rgba(245,197,66,.10)}
+tr.zonaAsc td{box-shadow:inset 3px 0 0 var(--ok)}
+tr.zonaDesc td{box-shadow:inset 3px 0 0 var(--bad)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:.9rem}
+.kv dt{color:var(--tx2)}
+.kv dd{text-align:right;font-weight:600}
+.inst{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:14px}
+.inst h4{margin-bottom:4px}
+.inst p{font-size:.78rem;color:var(--tx2);margin-bottom:8px}
+.niveles{display:flex;gap:4px;margin:8px 0}
+.niveles i{flex:1;height:8px;border-radius:3px;background:var(--line)}
+.niveles i.on{background:linear-gradient(90deg,#3ddc84,#f5c542)}
+footer{padding:14px;text-align:center;color:var(--tx2);font-size:.75rem;border-top:1px solid var(--line)}
+@media (max-width:640px){
+  nav#menu{top:0;position:relative;overflow-x:auto;flex-wrap:nowrap}
+  #topbar{position:relative}
+  #topbar .stats{width:100%;justify-content:space-between}
+  .hero{padding:18px 12px}
+}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--tx2);border-top-color:var(--gold);border-radius:50%;animation:sp 1s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes sp{to{transform:rotate(360deg)}}
+/* crónica de partido */
+.cronica{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:10px;margin:8px 0 16px;max-height:260px;overflow:auto}
+.cronica .ev{display:flex;gap:8px;padding:3px 6px;border-radius:6px;font-size:.85rem;color:var(--tx2)}
+.cronica .ev.mio{color:var(--tx);background:rgba(245,197,66,.07)}
+.cronica .ev .min{font-weight:700;color:var(--gold);min-width:34px}
+/* zonas de clasificación */
+tr.zonaAsc td{box-shadow:inset 3px 0 0 var(--ok)}
+tr.zonaEuropa td{box-shadow:inset 3px 0 0 var(--azul)}
+tr.zonaDesc td{box-shadow:inset 3px 0 0 var(--bad)}
+/* ===== táctica v2.1: banquillo izquierda + campo derecha ===== */
+.tactsel{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:8px}
+.tactsel label{font-size:.78rem;color:var(--tx2)}
+.tactwrap{display:flex;gap:12px;align-items:stretch}
+.banqlist{flex:0 0 230px;max-width:230px;min-width:170px;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:8px;max-height:520px;overflow:auto}
+.banqtitulo{font-size:.8rem;font-weight:700;color:var(--tx2);margin-bottom:6px}
+.banqjug{display:flex;align-items:center;gap:6px;padding:5px 6px;border-radius:8px;cursor:pointer;font-size:.82rem;border:1px solid transparent;flex-wrap:wrap}
+.banqjug:hover{background:rgba(255,255,255,.06)}
+.banqjug.sel{border-color:var(--gold);background:rgba(245,197,66,.12)}
+.banqjug .banqest{font-size:.68rem;color:var(--tx2);margin-left:auto}
+.campo2{position:relative;flex:1 1 auto;min-width:0;max-width:430px;margin:0 auto;aspect-ratio:68/100;background:
+ repeating-linear-gradient(180deg,#1e5c2f 0 8%,#175229 8% 16%);border:2px solid #2d7a3f;border-radius:10px;overflow:hidden}
+.campo2 .c2linea{position:absolute;left:0;right:0;top:50%;height:2px;background:rgba(255,255,255,.25)}
+.campo2 .c2circulo{position:absolute;left:50%;top:50%;width:18%;aspect-ratio:1;border:2px solid rgba(255,255,255,.25);border-radius:50%;transform:translate(-50%,-50%)}
+.campo2 .c2area{position:absolute;left:50%;transform:translateX(-50%);width:44%;height:15.5%;border:2px solid rgba(255,255,255,.25)}
+.campo2 .c2arSup{top:0}.campo2 .c2arInf{bottom:0}
+.campo2 .c2areaCh{position:absolute;left:50%;transform:translateX(-50%);width:22%;height:7.5%;border:2px solid rgba(255,255,255,.25)}
+.campo2 .c2arChSup{top:0}.campo2 .c2arChInf{bottom:0}
+.campo2 .c2punto{position:absolute;left:50%;top:50%;width:4px;height:4px;background:rgba(255,255,255,.6);border-radius:50%;transform:translate(-50%,-50%)}
+.jug2{position:absolute;transform:translate(-50%,-50%);text-align:center;width:70px;z-index:2;cursor:pointer;user-select:none;touch-action:manipulation}
+.jug2 .dot2{width:32px;height:32px;margin:0 auto;border-radius:50%;background:var(--gold);color:#1a1a1a;font-weight:800;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.45);font-size:.85rem}
+.jug2 span{font-size:.64rem;color:#fff;text-shadow:0 1px 2px #000;display:block;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jug2.sel .dot2{outline:3px solid var(--gold);outline-offset:1px}
+.jug2.drag{opacity:.4;outline:2px dashed var(--gold);border-radius:8px}
+/* v2.2: puesto bajo el dot y aviso de fuera de puesto */
+.jug2 .jpuesto{font-size:.58rem;font-weight:700;color:var(--gold);text-shadow:0 1px 2px #000;display:block;line-height:1;margin-top:1px;letter-spacing:.03em}
+.jug2 .dot2.dotwarn{background:#c98a2b}
+.jug2.fueraPuesto .dot2{box-shadow:0 0 0 2px #e05656,0 2px 6px rgba(0,0,0,.45)}
+.jug2.fueraPuesto .jpuesto{color:#ff9d9d}
+@media (max-width:760px){.tactwrap{flex-direction:column-reverse}.banqlist{flex:1 1 auto;max-width:none;min-width:0;max-height:260px}}
+/* compat: clases viejas */
+.jug{position:absolute;transform:translate(-50%,-50%);text-align:center;width:76px;z-index:2}
+/* etiquetas de cesión */
+.tag.ces{background:#7a4a00;color:#ffd27a}
+.tag.cesd{background:#004d66;color:#7adcff}
+tr.cedido-fuera td{opacity:.55}
+/* badge de notificaciones */
+nav#menu button .badge{display:inline-block;background:var(--bad);color:#fff;border-radius:999px;font-size:.68rem;padding:1px 6px;margin-left:4px;font-weight:700}
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- ================= PANTALLA DE INICIO ================= -->
+  <div id="pantallaInicio">
+    <div class="hero">
+      <h1>⚽ Manager Fútbol España</h1>
+      <p>Plantillas reales 2026/27 · 10 posiciones · calendario por días · cesiones · Copa del Rey · ojeadores · obras</p>
+      <div class="liga">
+        <span>1ª División · 20 equipos</span><span>2ª División · 22</span>
+        <span>1ª RFEF · 2×20</span><span>2ª RFEF · 5×18</span>
+      </div>
+    </div>
+    <div class="pasos">
+      <div class="paso">
+        <h3>1 · Elige tu club (o crea uno inventado)</h3>
+        <label>Buscar club</label>
+        <input type="text" id="inpBuscar" placeholder="Escribe para filtrar (p. ej. «Betis»)...">
+        <div class="selBox" id="selEquipo"></div>
+        <div class="chk">
+          <input type="checkbox" id="chkInventado">
+          <label for="chkInventado">Quiero <b>sustituir</b> el club elegido por un equipo inventado (su plantilla quedará como agentes libres)</label>
+        </div>
+        <div id="boxInventado" style="display:none">
+          <label>Nombre del club inventado</label>
+          <input type="text" id="inpNombreInv" placeholder="p. ej. Atlético Villa Nueva" maxlength="34">
+          <label>Ciudad</label>
+          <input type="text" id="inpCiudadInv" placeholder="p. ej. Villa Nueva" maxlength="24">
+          <p style="font-size:.78rem;color:var(--tx2);margin-top:6px">El equipo inventado ocupará la plaza del club elegido en su misma categoría, con una plantilla generada acorde al nivel y media tipo FC coherente.</p>
+        </div>
+      </div>
+      <div class="paso">
+        <h3>2 · Dificultad</h3>
+        <label style="font-size:.8rem;color:var(--tx2)">Nivel de exigencia de la directiva</label>
+        <select id="selDificultad">
+          <option value="facil">Fácil (directiva paciente)</option>
+          <option value="normal" selected>Normal</option>
+          <option value="dificil">Difícil (directiva exigente)</option>
+        </select>
+        <p style="color:var(--tx2);font-size:.9rem;margin:12px 0">Avanza semanas, ficha en los mercados de verano e invierno, sube canteranos, amplía el estadio, renueva contratos y lucha por el ascenso. La partida se guarda automáticamente en este navegador y puedes exportarla desde Ajustes.</p>
+        <button class="btn" id="btnEmpezar" disabled>Comenzar partida</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= JUEGO ================= -->
+  <div id="pantallaJuego" style="display:none">
+    <header id="topbar">
+      <div class="club">
+        <div id="escudo"></div>
+        <div class="info"><b id="tbClub"></b><span id="tbComp"></span></div>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="v" id="tbDia" style="font-size:.95rem">-</div><div class="l">Fecha</div></div>
+        <div class="stat"><div class="v" id="tbPos">-</div><div class="l">Puesto</div></div>
+        <div class="stat"><div class="v" id="tbDinero">-</div><div class="l">Caja</div></div>
+        <div class="stat"><div class="v" id="tbPresu">-</div><div class="l">P. Fichajes</div></div>
+        <div class="stat"><div class="v estrellas" id="tbEstrellas">-</div><div class="l">Estrellas</div></div>
+        <div class="stat"><div class="v" id="tbConfianza">-</div><div class="l">Directiva</div></div>
+      </div>
+      <button class="btn" id="btnAvanzarUnico" title="Avanzar un día; si hoy juega tu equipo, se convierte en Jugar partido">▶ Avanzar el día</button>
+      <button class="btn" id="btnFinTemp">🏁 Fin de temporada</button>
+    </header>
+    <nav id="menu"></nav>
+    <main id="vista"></main>
+    <footer>Manager Fútbol España · datos de la temporada 2026-27 · proyecto de demostración sin ánimo de lucro</footer>
+  </div>
+</div>
+
+<!-- modal genérico -->
+<div class="modal" id="modal"><div class="mbox" id="modalBox"></div></div>
+
+<script type="module" src="./es/app/iniciarAplicacion.js"></script>
+
+<script>
+// Guard v1.1: si se abre por file://, los módulos ES no cargan (CORS).
+if (location.protocol === "file:") {
+  document.addEventListener("DOMContentLoaded", () => {
+    const ini = document.getElementById("pantallaInicio");
+    if (ini) ini.innerHTML =
+      '<div class="hero"><h1>Manager Fútbol España</h1><p>No puedo cargar los módulos ES desde <b>file://</b> '
+      + '(el navegador los bloquea por CORS).</p><p style="margin-top:10px">Opciones:</p>'
+      + '<p style="margin-top:8px">1) <b>Jugar ahora por doble clic:</b> abre <b>index.html</b> (monolíticos, misma partida y motor).</p>'
+      + '<p>2) <b>Esta versión modular:</b> sirve el directorio por HTTP y abre esta página: '
+      + '<code style="background:#0b1220;padding:4px 8px;border-radius:6px">python3 -m http.server</code> '
+      + '→ <b>http://localhost:8000/index_modulos.html</b></p></div>';
+  });
+}
+</script>
+
+</body>
+</html>

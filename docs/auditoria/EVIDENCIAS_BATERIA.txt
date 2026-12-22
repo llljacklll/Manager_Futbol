@@ -1,0 +1,54 @@
+=== BATERÍA COMPLETA tras FASE 1A — commit 04ff791 · 2026-12-20T21:33:35Z ===
+Directorio: /home/z/my-project/scripts/game · git HEAD: 04ff791 · árbol limpio: 0 cambios antes de crear este fichero de evidencia
+
+--- node test_motor.js ---
+  ✓ efectos dentro de rango razonable
+  ✓ promesa de minutos registrada
+  ✓ variedad de noticias: rueda, rumor, liga, elogio, 
+exit=0
+--- node test_subbuteo.js ---
+=== S17. Determinismo con semilla ===
+  ✓ misma semilla → mismo partido (1-0:122 === 1-0:122)
+\n✅ SUBBUTEO 3.0 — TODOS LOS TESTS TÁCTICOS EN VERDE
+exit=0
+--- node test_auditoria.js ---
+  OK  25 partidos simulados sin errores
+  OK  ratio asistencias/gol 0.9 (motor v3: más construcción, 60-95% de goles con pase previo)
+\nOK: AUDITORÍA v2.8 — TODAS LAS CORRECCIONES VERIFICADAS
+exit=0
+--- node test_prensa.js ---
+  ✓ en 10 veranos simulados, algún periodista cambió de medio (4)
+  ✓ el rencor se enfría con el tiempo (rango 0-100)
+\n✅ LOS 8 REQUISITOS v2.7 SE CUMPLEN
+exit=0
+--- node test_rumores.js ---
+  ✓ la respuesta quedó en la MEMORIA del periodista (hostil: rencor 2)
+
+OK: LOS 10 REQUISITOS v2.8 SE CUMPLEN
+exit=0
+--- node auditoria_subbuteo.js (NO determinista: Math.random sin seed, ver hallazgo nº2 del informe) ---
+  ✓ G9 · sustituciones: 3 cambios, 3/3 suplentes heredan el rol exacto del hueco
+  ◦ G10 · lesiones se aplican en jugarPartidoEquipo (v2.0+), no en el motor de acciones — sin cambios
+
+✅ AUDITORÍA INDEPENDIENTE SUBBUTEO 3.0 — APROBADA (1 aviso(s) informativos)
+exit=0
+
+--- node verificar_lesiones.js ---
+{"partidos":300,"lesionesTotal":118,"porPartido":0.393,"partidosConLesion":"35.3%","diasMedios":20.1,"golesFantasma":0}
+
+--- node tools/comprobarTamanoArchivos.js src ---
+✅ 82 ficheros de código, todos ≤10 KB
+
+--- node tools/verificarModulos.js (es/) ---
+es/: 1 ficheros · 0 imports resueltos · límite 10240 B
+✅ sin ciclos (verificados por DFS), imports resueltos, sintaxis OK, todos ≤10240 B
+
+--- node tools/test_verificarModulos.js (6 fixtures) ---
+  ✓ c1_modulos_limpios (exit=0)
+  ✓ c2_ciclo_directo (exit=1)
+  ✓ c3_ciclo_indirecto (exit=1)
+  ✓ c4_import_roto (exit=1)
+  ✓ c5_tamano_y_sintaxis (exit=1)
+  ✓ c6_import_dinamico_conservador (exit=1)
+
+6/6 pruebas del verificador OK

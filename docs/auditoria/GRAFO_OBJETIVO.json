@@ -1,0 +1,2601 @@
+{
+ "aristas_familia": {
+  "cantera": [
+   "core",
+   "economia"
+  ],
+  "core": [
+   "datos"
+  ],
+  "economia": [
+   "core",
+   "futbol"
+  ],
+  "fichajes": [
+   "core",
+   "datos",
+   "economia",
+   "prensa",
+   "rumores"
+  ],
+  "futbol": [
+   "core"
+  ],
+  "interfaz": [
+   "cantera",
+   "core",
+   "datos",
+   "economia",
+   "fichajes",
+   "futbol",
+   "motor",
+   "mundo",
+   "persistencia",
+   "prensa",
+   "rumores",
+   "temporada"
+  ],
+  "motor": [
+   "core",
+   "futbol"
+  ],
+  "mundo": [
+   "cantera",
+   "core"
+  ],
+  "persistencia": [
+   "core",
+   "mundo",
+   "prensa",
+   "temporada"
+  ],
+  "prensa": [
+   "core"
+  ],
+  "rumores": [
+   "core",
+   "prensa"
+  ],
+  "temporada": [
+   "cantera",
+   "core",
+   "datos",
+   "economia",
+   "fichajes",
+   "futbol",
+   "motor",
+   "mundo",
+   "prensa",
+   "rumores"
+  ]
+ },
+ "aristas_modulo": {
+  "cantera/buscarCanterano.js": [
+   "core/constantes.js",
+   "core/estadoGlobal.js",
+   "core/jugadores.js",
+   "core/utilidades.js",
+   "economia/finanzas.js"
+  ],
+  "cantera/evolucion.js": [
+   "cantera/perfiles.js",
+   "core/constantes.js",
+   "core/jugadoresComunes.js",
+   "core/utilidades.js"
+  ],
+  "cantera/indicadores.js": [
+   "core/jugadoresComunes.js",
+   "core/utilidades.js"
+  ],
+  "cantera/perfiles.js": [
+   "cantera/buscarCanterano.js",
+   "core/jugadoresComunes.js",
+   "core/utilidades.js"
+  ],
+  "cantera/promocion.js": [
+   "core/constantes.js",
+   "core/estadoGlobal.js",
+   "core/utilidades.js"
+  ],
+  "core/clubes.js": [
+   "core/constantes.js",
+   "core/estadoGlobal.js",
+   "core/utilidades.js",
+   "datos/competiciones.js"
+  ],
+  "core/consultas.js": [
+   "core/constantes.js",
+   "core/estadoGlobal.js"
+  ],
+  "core/generarMundo.js": [
+   "core/constantes.js",
+   "core/estadoGlobal.js",
+   "core/jugadores.js",
+   "core/utilidades.js"
+  ],
+  "core/jugadores.js": [
+   "core/constantes.js",
+   "core/estadoGlobal.js",
+   "core/jugadoresComunes.js",
+   "core/utilidades.js"
+  ],
+  "core/jugadoresComunes.js": [
+   "core/utilidades.js"
+  ],
+  "core/utilidades.js": [
+   "core/constantes.js"
+  ],
+  "economia/finanzas.js": [
+   "core/constantes.js",
+   "core/estadoGlobal.js",
+   "core/utilidades.js",
+   "futbol/alineaciones.js"
+  ],
+  "economia/instalaciones.js": [
+   "core/estadoGlobal.js",
+   "core/utilidades.js",
+   "economia/finanzas.js"
+  ],
+  "economia/presupuesto.js": [
+   "economia/finanzas.js"
+  ],
+  "fichajes/cesiones.js": [
+   "core/consultas.js",
+   "core/estadoGlobal.js",
+   "core/utilidades.js",
+   "economia/finanzas.js"
+  ],
+  "fichajes/consultasMercado.js": [
+   "core/estadoGlobal.js",
+   "core/jugadores.js",
+   "datos/libresReales.js",
+   "fichajes/negociar.js"
+  ],
+  "fichajes/iaMercado.js": [
+   "core/constantes.js",
+   "core/consultas.js",
+   "core/estadoGlobal.js",
+   "core/generarMundo.js",
+   "core/utilidades.js",
+   "economia/presupuesto.js",
+   "fichajes/consultasMercado.js",
+   "fichajes/traspasos.js"
+  ],
+  "fichajes/negociar.js": [
+   "core/constantes.js",
+   "core/consultas.js",
+   "core/estadoGlobal.js",
+   "core/jugadoresComunes.js",
+   "core/utilidades.js",
+   "economia/presupuesto.js",
+   "fichajes/traspasos.js",
+   "rumores/responderRumores.js"
+  ],
+  "fichajes/renovar.js": [
+   "core/constantes.js",
+   "core/estadoGlobal.js",
+   "core/utilidades.js",
+   "economia/finanzas.js"
+  ],
+  "fichajes/traspasos.js": [
+   "core/constantes.js",
+   "core/consultas.js",
+   "core/estadoGlobal.js",
+   "core/jugadores.js",
+   "core/utilidades.js",
+   "economia/finanzas.js",
+   "economia/presupuesto.js",
+   "fichajes/cesiones.js",
+   "fichajes/consultasMercado.js",
+   "fichajes/negociar.js",
+   "prensa/noticias.js",
+   "rumores/evolucionarRumores.js",
+   "rumores/responderRumores.js"
+  ],
+  "futbol/alineaciones.js": [
+   "core/constantes.js",
+   "core/estadoGlobal.js",
+   "core/jugadores.js",
+   "core/utilidades.js",
+   "futbol/constantesTacticas.js",
+   "futbol/huecosFormacion.js",
+   "futbol/normalizarTactica.js"
+  ],
+  "futbol/huecosFormacion.js": [
+   "futbol/constantesTacticas.js",
+   "futbol/formaciones.js"
+  ],
+  "futbol/normalizarTactica.js": [
+   "futbol/constantesTacticas.js",
+   "futbol/formaciones.js"
+  ],
+  "interfaz/dom.js": [
+   "core/estadoGlobal.js",
+   "futbol/alineaciones.js"
+  ],
+  "interfaz/editorTactico.js": [
+   "core/consultas.js",
+   "core/estadoGlobal.js",
+   "futbol/alineaciones.js",
+   "interfaz/dom.js",
+   "interfaz/eventosInterfaz.js",
+   "interfaz/pintarInicio.js",
+   "interfaz/pintarTodo.js"
+  ],
+  "interfaz/eventosInterfaz.js": [
+   "interfaz/dom.js",
+   "interfaz/jugarMiPartido.js",
+   "interfaz/pintarInicio.js",
+   "interfaz/pintarTodo.js",
+   "persistencia/cargarPartida.js"
+  ],
+  "interfaz/handlersDinamicos.js": [
+   "cantera/buscarCanterano.js",
+   "cantera/promocion.js",
+   "core/consultas.js",
+   "core/estadoGlobal.js",
+   "core/jugadoresComunes.js",
+   "core/utilidades.js",
+   "datos/competiciones.js",
+   "economia/instalaciones.js",
+   "economia/presupuesto.js",
+   "fichajes/cesiones.js",
+   "fichajes/consultasMercado.js",
+   "fichajes/iaMercado.js",
+   "fichajes/negociar.js",
+   "fichajes/renovar.js",
+   "fichajes/traspasos.js",
+   "interfaz/dom.js",
+   "interfaz/pantallaOfertas.js",
+   "interfaz/pantallaPlantilla.js",
+   "interfaz/pantallaVestuario.js",
+   "interfaz/pintarInicio.js",
+   "interfaz/pintarTodo.js",
+   "mundo/conversar.js",
+   "mundo/vestuario.js",
+   "persistencia/indexedDB.js",
+   "prensa/periodistas.js",
+   "prensa/ruedasPrensa.js",
+   "rumores/responderRumores.js",
+   "temporada/iniciarTemporada.js"
+  ],
+  "interfaz/jugarMiPartido.js": [
+   "core/constantes.js",
+   "core/consultas.js",
+   "core/estadoGlobal.js",
+   "core/utilidades.js",
+   "datos/competiciones.js",
+   "interfaz/dom.js",
+   "interfaz/pantallaPartidos.js",
+   "interfaz/pintarTodo.js",
+   "interfaz/replay.js",
+   "temporada/avanzarDia.js",
+   "temporada/finDeTemporada.js",
+   "temporada/simularJornada.js"
+  ],
+  "interfaz/pantallaAjustes.js": [
+   "core/consultas.js",
+   "core/estadoGlobal.js",
+   "core/utilidades.js",
+   "interfaz/dom.js"
+  ],
+  "interfaz/pantallaCantera.js": [
+   "cantera/buscarCanterano.js",
+   "core/constantes.js",
+   "core/consultas.js",
+   "core/estadoGlobal.js",
+   "core/jugadores.js",
+   "core/utilidades.js",
+   "datos/competiciones.js",
+   "interfaz/dom.js",
+   "interfaz/pantallaPlantilla.js",
+   "interfaz/pintarInicio.js"
+  ],
+  "interfaz/pantallaEntrenamientos.js": [
+   "core/constantes.js",
+   "core/consultas.js",
+   "core/estadoGlobal.js",
+   "interfaz/dom.js",
+   "interfaz/pantallaPlantilla.js",
+   "interfaz/pintarTodo.js",
+   "temporada/entrenamientos.js",
+   "temporada/validarEstado.js"
+  ],
+  "interfaz/pantallaFinanzas.js": [
+   "core/consultas.js",
+   "core/estadoGlobal.js",
+   "core/utilidades.js",
+   "economia/finanzas.js",
+   "economia/instalaciones.js",
+   "economia/presupuesto.js",
+   "interfaz/dom.js"
+  ],
+  "interfaz/pantallaMercado.js": [
+   "core/constantes.js",
+   "core/consultas.js",
+   "core/estadoGlobal.js",
+   "core/utilidades.js",
+   "economia/presupuesto.js",
+   "fichajes/traspasos.js",
+   "interfaz/dom.js",
+   "interfaz/pintarInicio.js",
+   "motor/geometria.js"
+  ],
+  "interfaz/pantallaNoticias.js": [
+   "core/estadoGlobal.js",
+   "core/utilidades.js",
+   "interfaz/dom.js"
+  ],
+  "interfaz/pantallaOfertas.js": [
+   "core/consultas.js",
+   "core/estadoGlobal.js",
+   "core/jugadores.js",
+   "core/utilidades.js",
+   "fichajes/negociar.js",
+   "interfaz/dom.js",
+   "interfaz/editorTactico.js",
+   "interfaz/pantallaPlantilla.js",
+   "interfaz/pintarTodo.js"
+  ],
+  "interfaz/pantallaPartidos.js": [
+   "core/constantes.js",
+   "core/consultas.js",
+   "core/estadoGlobal.js",
+   "core/utilidades.js",
+   "datos/competiciones.js",
+   "interfaz/dom.js",
+   "interfaz/jugarMiPartido.js",
+   "interfaz/pintarInicio.js",
+   "interfaz/pintarTodo.js",
+   "interfaz/replay.js",
+   "temporada/avanzarDia.js",
+   "temporada/copa.js"
+  ],
+  "interfaz/pantallaPlantilla.js": [
+   "cantera/perfiles.js",
+   "core/constantes.js",
+   "core/consultas.js",
+   "core/estadoGlobal.js",
+   "core/jugadores.js",
+   "core/jugadoresComunes.js",
+   "core/utilidades.js",
+   "fichajes/traspasos.js",
+   "interfaz/dom.js",
+   "interfaz/handlersDinamicos.js",
+   "interfaz/pantallaVestuario.js",
+   "mundo/vestuario.js"
+  ],
+  "interfaz/pantallaPrensa.js": [
+   "core/consultas.js",
+   "core/estadoGlobal.js",
+   "interfaz/dom.js",
+   "interfaz/pintarInicio.js",
+   "prensa/noticias.js",
+   "prensa/periodistas.js",
+   "prensa/ruedasPrensa.js",
+   "rumores/evolucionarRumores.js",
+   "rumores/responderRumores.js"
+  ],
+  "interfaz/pantallaTactica.js": [
+   "core/constantes.js",
+   "core/consultas.js",
+   "core/estadoGlobal.js",
+   "core/jugadores.js",
+   "core/utilidades.js",
+   "futbol/alineaciones.js",
+   "futbol/constantesTacticas.js",
+   "futbol/huecosFormacion.js",
+   "interfaz/dom.js",
+   "interfaz/editorTactico.js",
+   "interfaz/eventosInterfaz.js",
+   "interfaz/pantallaMercado.js",
+   "interfaz/pantallaPlantilla.js",
+   "interfaz/pintarInicio.js",
+   "interfaz/pintarTodo.js",
+   "temporada/planificarTemporada.js",
+   "temporada/validarEstado.js"
+  ],
+  "interfaz/pantallaVestuario.js": [
+   "core/consultas.js",
+   "core/estadoGlobal.js",
+   "core/jugadoresComunes.js",
+   "interfaz/dom.js",
+   "interfaz/pintarTodo.js",
+   "mundo/vestuario.js"
+  ],
+  "interfaz/pintarInicio.js": [
+   "core/estadoGlobal.js",
+   "core/utilidades.js",
+   "datos/competiciones.js",
+   "datos/equiposPorComp.js",
+   "interfaz/dom.js",
+   "interfaz/pintarTodo.js",
+   "persistencia/guardarPartida.js",
+   "temporada/iniciarTemporada.js"
+  ],
+  "interfaz/pintarTodo.js": [
+   "core/constantes.js",
+   "core/consultas.js",
+   "core/estadoGlobal.js",
+   "core/jugadores.js",
+   "core/utilidades.js",
+   "datos/competiciones.js",
+   "economia/finanzas.js",
+   "economia/presupuesto.js",
+   "futbol/alineaciones.js",
+   "interfaz/dom.js",
+   "interfaz/jugarMiPartido.js",
+   "interfaz/pantallaPartidos.js",
+   "interfaz/pantallaPlantilla.js",
+   "interfaz/pintarInicio.js",
+   "persistencia/guardarPartida.js"
+  ],
+  "interfaz/replay.js": [
+   "core/estadoGlobal.js",
+   "core/utilidades.js",
+   "interfaz/dom.js",
+   "interfaz/pantallaPartidos.js"
+  ],
+  "motor/balonParado.js": [
+   "core/utilidades.js",
+   "motor/constantesMotor.js",
+   "motor/geometria.js",
+   "motor/movimientos.js",
+   "motor/resolverAcciones.js"
+  ],
+  "motor/contextoPartido.js": [
+   "core/estadoGlobal.js",
+   "core/utilidades.js",
+   "futbol/constantesTacticas.js",
+   "futbol/huecosFormacion.js",
+   "futbol/normalizarTactica.js",
+   "motor/constantesMotor.js",
+   "motor/sustituciones.js"
+  ],
+  "motor/geometria.js": [
+   "core/utilidades.js"
+  ],
+  "motor/movimientos.js": [
+   "core/utilidades.js",
+   "motor/constantesMotor.js",
+   "motor/geometria.js"
+  ],
+  "motor/probabilidades.js": [
+   "core/utilidades.js",
+   "motor/constantesMotor.js",
+   "motor/geometria.js"
+  ],
+  "motor/resolverAcciones.js": [
+   "core/jugadores.js",
+   "core/utilidades.js",
+   "motor/balonParado.js",
+   "motor/constantesMotor.js",
+   "motor/geometria.js",
+   "motor/movimientos.js",
+   "motor/probabilidades.js",
+   "motor/sustituciones.js"
+  ],
+  "motor/simularPartido.js": [
+   "core/utilidades.js",
+   "motor/constantesMotor.js",
+   "motor/contextoPartido.js",
+   "motor/movimientos.js",
+   "motor/simularPosesion.js",
+   "motor/sustituciones.js"
+  ],
+  "motor/simularPosesion.js": [
+   "core/utilidades.js",
+   "motor/balonParado.js",
+   "motor/constantesMotor.js",
+   "motor/geometria.js",
+   "motor/movimientos.js",
+   "motor/probabilidades.js",
+   "motor/resolverAcciones.js"
+  ],
+  "motor/sustituciones.js": [
+   "core/jugadores.js",
+   "core/utilidades.js",
+   "futbol/alineaciones.js",
+   "futbol/constantesTacticas.js",
+   "motor/contextoPartido.js"
+  ],
+  "mundo/conversar.js": [
+   "core/estadoGlobal.js",
+   "core/jugadoresComunes.js",
+   "core/utilidades.js"
+  ],
+  "mundo/entrenadores.js": [
+   "cantera/evolucion.js",
+   "core/constantes.js",
+   "core/estadoGlobal.js",
+   "core/jugadoresComunes.js",
+   "core/utilidades.js"
+  ],
+  "mundo/vestuario.js": [
+   "cantera/evolucion.js",
+   "cantera/perfiles.js",
+   "core/estadoGlobal.js",
+   "core/jugadoresComunes.js",
+   "core/utilidades.js"
+  ],
+  "persistencia/cargarPartida.js": [
+   "core/estadoGlobal.js",
+   "core/jugadoresComunes.js",
+   "core/utilidades.js",
+   "persistencia/indexedDB.js",
+   "persistencia/migrarPartida.js"
+  ],
+  "persistencia/guardarPartida.js": [
+   "core/estadoGlobal.js",
+   "persistencia/indexedDB.js"
+  ],
+  "persistencia/migrarPartida.js": [
+   "core/clubes.js",
+   "core/estadoGlobal.js",
+   "core/jugadoresComunes.js",
+   "core/utilidades.js",
+   "mundo/entrenadores.js",
+   "mundo/vestuario.js",
+   "prensa/periodistas.js",
+   "temporada/generarMundo.js"
+  ],
+  "prensa/noticias.js": [
+   "core/consultas.js",
+   "core/estadoGlobal.js",
+   "core/utilidades.js",
+   "prensa/periodistas.js"
+  ],
+  "prensa/periodistas.js": [
+   "core/estadoGlobal.js",
+   "core/utilidades.js",
+   "prensa/noticias.js"
+  ],
+  "prensa/prensaTrasPartido.js": [
+   "core/estadoGlobal.js",
+   "core/utilidades.js",
+   "prensa/noticias.js",
+   "prensa/periodistas.js"
+  ],
+  "prensa/ruedasPrensa.js": [
+   "core/consultas.js",
+   "core/estadoGlobal.js",
+   "core/utilidades.js",
+   "prensa/noticias.js",
+   "prensa/periodistas.js"
+  ],
+  "rumores/evolucionarRumores.js": [
+   "core/estadoGlobal.js",
+   "core/utilidades.js",
+   "prensa/noticias.js",
+   "prensa/periodistas.js",
+   "rumores/generarRumores.js"
+  ],
+  "rumores/generarRumores.js": [
+   "core/estadoGlobal.js",
+   "core/utilidades.js",
+   "prensa/noticias.js",
+   "prensa/periodistas.js"
+  ],
+  "rumores/responderRumores.js": [
+   "core/estadoGlobal.js",
+   "core/utilidades.js",
+   "prensa/noticias.js",
+   "prensa/periodistas.js",
+   "rumores/evolucionarRumores.js",
+   "rumores/generarRumores.js"
+  ],
+  "temporada/avanzarDia.js": [
+   "cantera/buscarCanterano.js",
+   "cantera/evolucion.js",
+   "cantera/indicadores.js",
+   "core/constantes.js",
+   "core/consultas.js",
+   "core/estadoGlobal.js",
+   "core/generarMundo.js",
+   "core/utilidades.js",
+   "datos/competiciones.js",
+   "economia/finanzas.js",
+   "economia/instalaciones.js",
+   "fichajes/cesiones.js",
+   "fichajes/iaMercado.js",
+   "mundo/entrenadores.js",
+   "mundo/vestuario.js",
+   "prensa/noticias.js",
+   "prensa/prensaTrasPartido.js",
+   "rumores/evolucionarRumores.js",
+   "rumores/generarRumores.js",
+   "temporada/copa.js",
+   "temporada/entrenamientos.js",
+   "temporada/simularJornada.js",
+   "temporada/validarEstado.js"
+  ],
+  "temporada/copa.js": [
+   "core/estadoGlobal.js",
+   "core/utilidades.js",
+   "economia/finanzas.js",
+   "futbol/alineaciones.js",
+   "motor/simularPartido.js",
+   "temporada/simularJornada.js"
+  ],
+  "temporada/entrenamientos.js": [
+   "cantera/evolucion.js",
+   "core/constantes.js",
+   "core/estadoGlobal.js",
+   "core/utilidades.js",
+   "temporada/validarEstado.js"
+  ],
+  "temporada/finDeTemporada.js": [
+   "cantera/promocion.js",
+   "core/constantes.js",
+   "core/consultas.js",
+   "core/estadoGlobal.js",
+   "core/generarMundo.js",
+   "core/utilidades.js",
+   "datos/competiciones.js",
+   "economia/presupuesto.js",
+   "fichajes/traspasos.js",
+   "prensa/periodistas.js",
+   "rumores/responderRumores.js",
+   "temporada/iniciarTemporada.js",
+   "temporada/playoff.js",
+   "temporada/reequilibrarLigas.js"
+  ],
+  "temporada/generarMundo.js": [
+   "core/clubes.js",
+   "core/constantes.js",
+   "core/estadoGlobal.js",
+   "core/generarMundo.js",
+   "core/jugadores.js",
+   "core/utilidades.js",
+   "datos/plantillasL1.js",
+   "datos/plantillasL2.js",
+   "datos/plantillasR1.js",
+   "datos/plantillasR2.js"
+  ],
+  "temporada/iniciarTemporada.js": [
+   "core/clubes.js",
+   "core/estadoGlobal.js",
+   "core/generarMundo.js",
+   "core/utilidades.js",
+   "datos/competiciones.js",
+   "datos/equiposPorComp.js",
+   "economia/finanzas.js",
+   "economia/presupuesto.js",
+   "fichajes/consultasMercado.js",
+   "mundo/entrenadores.js",
+   "mundo/vestuario.js",
+   "temporada/copa.js",
+   "temporada/finDeTemporada.js",
+   "temporada/generarMundo.js",
+   "temporada/planificarTemporada.js"
+  ],
+  "temporada/planificarTemporada.js": [
+   "core/utilidades.js",
+   "datos/competiciones.js",
+   "futbol/formaciones.js"
+  ],
+  "temporada/playoff.js": [
+   "core/estadoGlobal.js",
+   "motor/simularPartido.js",
+   "temporada/simularJornada.js"
+  ],
+  "temporada/reequilibrarLigas.js": [
+   "core/consultas.js",
+   "core/estadoGlobal.js",
+   "core/utilidades.js",
+   "datos/competiciones.js",
+   "futbol/normalizarTactica.js",
+   "temporada/finDeTemporada.js"
+  ],
+  "temporada/simularJornada.js": [
+   "cantera/indicadores.js",
+   "core/estadoGlobal.js",
+   "core/jugadores.js",
+   "core/utilidades.js",
+   "economia/finanzas.js",
+   "futbol/alineaciones.js",
+   "motor/simularPartido.js"
+  ],
+  "temporada/validarEstado.js": [
+   "core/constantes.js",
+   "core/consultas.js",
+   "core/estadoGlobal.js",
+   "core/utilidades.js",
+   "datos/competiciones.js",
+   "futbol/alineaciones.js"
+  ]
+ },
+ "ciclo_familia": null,
+ "ciclo_modulo": [
+  "fichajes/consultasMercado.js",
+  "fichajes/negociar.js",
+  "fichajes/traspasos.js",
+  "fichajes/consultasMercado.js"
+ ],
+ "ciclo_modulo_cruza_familias": false,
+ "clausura_transitiva_familia": {
+  "cantera": [
+   "core",
+   "datos",
+   "economia",
+   "futbol"
+  ],
+  "core": [
+   "datos"
+  ],
+  "datos": [],
+  "economia": [
+   "core",
+   "datos",
+   "futbol"
+  ],
+  "fichajes": [
+   "core",
+   "datos",
+   "economia",
+   "futbol",
+   "prensa",
+   "rumores"
+  ],
+  "futbol": [
+   "core",
+   "datos"
+  ],
+  "interfaz": [
+   "cantera",
+   "core",
+   "datos",
+   "economia",
+   "fichajes",
+   "futbol",
+   "motor",
+   "mundo",
+   "persistencia",
+   "prensa",
+   "rumores",
+   "temporada"
+  ],
+  "motor": [
+   "core",
+   "datos",
+   "futbol"
+  ],
+  "mundo": [
+   "cantera",
+   "core",
+   "datos",
+   "economia",
+   "futbol"
+  ],
+  "persistencia": [
+   "cantera",
+   "core",
+   "datos",
+   "economia",
+   "fichajes",
+   "futbol",
+   "motor",
+   "mundo",
+   "prensa",
+   "rumores",
+   "temporada"
+  ],
+  "prensa": [
+   "core",
+   "datos"
+  ],
+  "rumores": [
+   "core",
+   "datos",
+   "prensa"
+  ],
+  "temporada": [
+   "cantera",
+   "core",
+   "datos",
+   "economia",
+   "fichajes",
+   "futbol",
+   "motor",
+   "mundo",
+   "prensa",
+   "rumores"
+  ]
+ },
+ "detalle_simbolos": {
+  "cantera/buscarCanterano.js -> core/constantes.js": [
+   "POSICIONES",
+   "POS_NOMBRE"
+  ],
+  "cantera/buscarCanterano.js -> core/estadoGlobal.js": [
+   "JG"
+  ],
+  "cantera/buscarCanterano.js -> core/jugadores.js": [
+   "nuevoJugador"
+  ],
+  "cantera/buscarCanterano.js -> core/utilidades.js": [
+   "clamp",
+   "fechaTexto",
+   "fmtM",
+   "nombreAleatorio",
+   "pick",
+   "rnd",
+   "rndInt"
+  ],
+  "cantera/buscarCanterano.js -> economia/finanzas.js": [
+   "registrarMovimiento"
+  ],
+  "cantera/evolucion.js -> cantera/perfiles.js": [
+   "edadPico",
+   "potencialReal",
+   "velDesarrollo"
+  ],
+  "cantera/evolucion.js -> core/constantes.js": [
+   "PESOS_MEDIA"
+  ],
+  "cantera/evolucion.js -> core/jugadoresComunes.js": [
+   "grlActual"
+  ],
+  "cantera/evolucion.js -> core/utilidades.js": [
+   "clamp",
+   "mediaDesdeAtributos",
+   "pick"
+  ],
+  "cantera/indicadores.js -> core/jugadoresComunes.js": [
+   "moralPct",
+   "personalidadDe"
+  ],
+  "cantera/indicadores.js -> core/utilidades.js": [
+   "clamp"
+  ],
+  "cantera/perfiles.js -> cantera/buscarCanterano.js": [
+   "nivelOjeadores"
+  ],
+  "cantera/perfiles.js -> core/jugadoresComunes.js": [
+   "personalidadDe"
+  ],
+  "cantera/perfiles.js -> core/utilidades.js": [
+   "clamp",
+   "rnd"
+  ],
+  "cantera/promocion.js -> core/constantes.js": [
+   "DIAS_ANIO"
+  ],
+  "cantera/promocion.js -> core/estadoGlobal.js": [
+   "JG"
+  ],
+  "cantera/promocion.js -> core/utilidades.js": [
+   "rndInt",
+   "sueldoDesdeMedia"
+  ],
+  "core/clubes.js -> core/constantes.js": [
+   "APELLIDOS",
+   "NOMBRES",
+   "PALETA"
+  ],
+  "core/clubes.js -> core/estadoGlobal.js": [
+   "JG"
+  ],
+  "core/clubes.js -> core/utilidades.js": [
+   "pick",
+   "rnd",
+   "valorDesdeMedia"
+  ],
+  "core/clubes.js -> datos/competiciones.js": [
+   "COMPETICIONES"
+  ],
+  "core/consultas.js -> core/constantes.js": [
+   "DIAS_ANIO"
+  ],
+  "core/consultas.js -> core/estadoGlobal.js": [
+   "JG"
+  ],
+  "core/generarMundo.js -> core/constantes.js": [
+   "DIAS_ANIO",
+   "POSICIONES"
+  ],
+  "core/generarMundo.js -> core/estadoGlobal.js": [
+   "JG"
+  ],
+  "core/generarMundo.js -> core/jugadores.js": [
+   "nuevoJugador"
+  ],
+  "core/generarMundo.js -> core/utilidades.js": [
+   "clamp",
+   "rnd",
+   "rndInt",
+   "sueldoDesdeMedia"
+  ],
+  "core/jugadores.js -> core/constantes.js": [
+   "POS_AFIN",
+   "TIPOS_LESION"
+  ],
+  "core/jugadores.js -> core/estadoGlobal.js": [
+   "JG"
+  ],
+  "core/jugadores.js -> core/jugadoresComunes.js": [
+   "personalidadDe"
+  ],
+  "core/jugadores.js -> core/utilidades.js": [
+   "attrsDesdeMedia",
+   "clamp",
+   "mediaDesdeAtributos",
+   "nombreAleatorio",
+   "pick",
+   "rnd",
+   "rndInt",
+   "sueldoDesdeMedia",
+   "valorDesdeMedia"
+  ],
+  "core/jugadoresComunes.js -> core/utilidades.js": [
+   "clamp",
+   "mediaDesdeAtributos",
+   "pick"
+  ],
+  "core/utilidades.js -> core/constantes.js": [
+   "APELLIDOS",
+   "NOMBRES",
+   "PESOS_MEDIA",
+   "POSICIONES"
+  ],
+  "economia/finanzas.js -> core/constantes.js": [
+   "DIAS_ANIO"
+  ],
+  "economia/finanzas.js -> core/estadoGlobal.js": [
+   "JG"
+  ],
+  "economia/finanzas.js -> core/utilidades.js": [
+   "clamp"
+  ],
+  "economia/finanzas.js -> futbol/alineaciones.js": [
+   "estrellasRelativas"
+  ],
+  "economia/instalaciones.js -> core/estadoGlobal.js": [
+   "JG"
+  ],
+  "economia/instalaciones.js -> core/utilidades.js": [
+   "fmtM"
+  ],
+  "economia/instalaciones.js -> economia/finanzas.js": [
+   "registrarMovimiento"
+  ],
+  "economia/presupuesto.js -> economia/finanzas.js": [
+   "ingresosTV",
+   "masaSalarialAnual"
+  ],
+  "fichajes/cesiones.js -> core/consultas.js": [
+   "enVentanaFichajes",
+   "valorReal"
+  ],
+  "fichajes/cesiones.js -> core/estadoGlobal.js": [
+   "JG"
+  ],
+  "fichajes/cesiones.js -> core/utilidades.js": [
+   "clamp",
+   "fmtM",
+   "pick",
+   "rnd"
+  ],
+  "fichajes/cesiones.js -> economia/finanzas.js": [
+   "registrarMovimiento"
+  ],
+  "fichajes/consultasMercado.js -> core/estadoGlobal.js": [
+   "JG"
+  ],
+  "fichajes/consultasMercado.js -> core/jugadores.js": [
+   "nuevoJugador"
+  ],
+  "fichajes/consultasMercado.js -> datos/libresReales.js": [
+   "LIBRES_2026"
+  ],
+  "fichajes/consultasMercado.js -> fichajes/negociar.js": [
+   "diasCooldown"
+  ],
+  "fichajes/iaMercado.js -> core/constantes.js": [
+   "DIAS_ANIO",
+   "POSICIONES"
+  ],
+  "fichajes/iaMercado.js -> core/consultas.js": [
+   "enVentanaFichajes",
+   "valorReal"
+  ],
+  "fichajes/iaMercado.js -> core/estadoGlobal.js": [
+   "JG"
+  ],
+  "fichajes/iaMercado.js -> core/generarMundo.js": [
+   "rellenarPlantilla"
+  ],
+  "fichajes/iaMercado.js -> core/utilidades.js": [
+   "clamp",
+   "fmtM",
+   "pick",
+   "rnd",
+   "rndInt",
+   "sueldoDesdeMedia"
+  ],
+  "fichajes/iaMercado.js -> economia/presupuesto.js": [
+   "margenSalarial",
+   "presupuestoDisponible"
+  ],
+  "fichajes/iaMercado.js -> fichajes/consultasMercado.js": [
+   "jugadoresLibres"
+  ],
+  "fichajes/iaMercado.js -> fichajes/traspasos.js": [
+   "ejecutarTraspaso",
+   "traspasoLibre"
+  ],
+  "fichajes/negociar.js -> core/constantes.js": [
+   "DIAS_ANIO"
+  ],
+  "fichajes/negociar.js -> core/consultas.js": [
+   "valorReal"
+  ],
+  "fichajes/negociar.js -> core/estadoGlobal.js": [
+   "JG"
+  ],
+  "fichajes/negociar.js -> core/jugadoresComunes.js": [
+   "personalidadDe"
+  ],
+  "fichajes/negociar.js -> core/utilidades.js": [
+   "clamp",
+   "fmtM",
+   "rndInt",
+   "sueldoDesdeMedia"
+  ],
+  "fichajes/negociar.js -> economia/presupuesto.js": [
+   "margenSalarial",
+   "presupuestoDisponible"
+  ],
+  "fichajes/negociar.js -> fichajes/traspasos.js": [
+   "ejecutarTraspaso",
+   "traspasoLibre"
+  ],
+  "fichajes/negociar.js -> rumores/responderRumores.js": [
+   "cerrarFiltracion",
+   "filtrarNegociacion"
+  ],
+  "fichajes/renovar.js -> core/constantes.js": [
+   "DIAS_ANIO"
+  ],
+  "fichajes/renovar.js -> core/estadoGlobal.js": [
+   "JG"
+  ],
+  "fichajes/renovar.js -> core/utilidades.js": [
+   "clamp",
+   "fmtM",
+   "sueldoDesdeMedia"
+  ],
+  "fichajes/renovar.js -> economia/finanzas.js": [
+   "masaSalarialAnual"
+  ],
+  "fichajes/traspasos.js -> core/constantes.js": [
+   "DIAS_ANIO",
+   "DIAS_TEMPORADA",
+   "POS_NOMBRE"
+  ],
+  "fichajes/traspasos.js -> core/consultas.js": [
+   "enVentanaFichajes",
+   "valorReal"
+  ],
+  "fichajes/traspasos.js -> core/estadoGlobal.js": [
+   "JG"
+  ],
+  "fichajes/traspasos.js -> core/jugadores.js": [
+   "posicionesDe"
+  ],
+  "fichajes/traspasos.js -> core/utilidades.js": [
+   "clamp",
+   "fmtM",
+   "rnd",
+   "rndInt",
+   "sueldoDesdeMedia"
+  ],
+  "fichajes/traspasos.js -> economia/finanzas.js": [
+   "registrarMovimiento"
+  ],
+  "fichajes/traspasos.js -> economia/presupuesto.js": [
+   "margenSalarial",
+   "presupuestoDisponible"
+  ],
+  "fichajes/traspasos.js -> fichajes/cesiones.js": [
+   "cederJugadorNegociado"
+  ],
+  "fichajes/traspasos.js -> fichajes/consultasMercado.js": [
+   "negCooldownMsg"
+  ],
+  "fichajes/traspasos.js -> fichajes/negociar.js": [
+   "negDe",
+   "negEnCooldown",
+   "negociarConClub",
+   "negociarLibre",
+   "sueldoPide"
+  ],
+  "fichajes/traspasos.js -> prensa/noticias.js": [
+   "prensaFichaje"
+  ],
+  "fichajes/traspasos.js -> rumores/evolucionarRumores.js": [
+   "rumorFichajeReal"
+  ],
+  "fichajes/traspasos.js -> rumores/responderRumores.js": [
+   "cerrarFiltracion"
+  ],
+  "futbol/alineaciones.js -> core/constantes.js": [
+   "POS_AFIN",
+   "POS_LINEA"
+  ],
+  "futbol/alineaciones.js -> core/estadoGlobal.js": [
+   "JG"
+  ],
+  "futbol/alineaciones.js -> core/jugadores.js": [
+   "disponible",
+   "mediaEfectiva"
+  ],
+  "futbol/alineaciones.js -> core/utilidades.js": [
+   "clamp"
+  ],
+  "futbol/alineaciones.js -> futbol/constantesTacticas.js": [
+   "ROL_AFIN",
+   "ROL_POS"
+  ],
+  "futbol/alineaciones.js -> futbol/huecosFormacion.js": [
+   "obtenerHuecosFormacion"
+  ],
+  "futbol/alineaciones.js -> futbol/normalizarTactica.js": [
+   "normalizarTacticaV3"
+  ],
+  "futbol/huecosFormacion.js -> futbol/constantesTacticas.js": [
+   "ROL_POS"
+  ],
+  "futbol/huecosFormacion.js -> futbol/formaciones.js": [
+   "FORMACIONES_DATA"
+  ],
+  "futbol/normalizarTactica.js -> futbol/constantesTacticas.js": [
+   "ANCHURAS",
+   "ESTILOS_JUEGO",
+   "LINEAS_DEF",
+   "MENTALIDADES_V3",
+   "NIVEL_TXT",
+   "PRESIONES_V3",
+   "RITMOS",
+   "ROLES_TACTICOS",
+   "ROL_AFIN",
+   "ROL_POS"
+  ],
+  "futbol/normalizarTactica.js -> futbol/formaciones.js": [
+   "FORMACIONES_DATA"
+  ],
+  "interfaz/dom.js -> core/estadoGlobal.js": [
+   "JG"
+  ],
+  "interfaz/dom.js -> futbol/alineaciones.js": [
+   "estrellasRelativas"
+  ],
+  "interfaz/editorTactico.js -> core/consultas.js": [
+   "clubUsuario"
+  ],
+  "interfaz/editorTactico.js -> core/estadoGlobal.js": [
+   "JG"
+  ],
+  "interfaz/editorTactico.js -> futbol/alineaciones.js": [
+   "alineacion"
+  ],
+  "interfaz/editorTactico.js -> interfaz/dom.js": [
+   "$",
+   "alerta",
+   "esc"
+  ],
+  "interfaz/editorTactico.js -> interfaz/eventosInterfaz.js": [
+   "sincronizarOnceV3"
+  ],
+  "interfaz/editorTactico.js -> interfaz/pintarInicio.js": [
+   "UI"
+  ],
+  "interfaz/editorTactico.js -> interfaz/pintarTodo.js": [
+   "pintarTodo"
+  ],
+  "interfaz/eventosInterfaz.js -> interfaz/dom.js": [
+   "$",
+   "cerrarModal"
+  ],
+  "interfaz/eventosInterfaz.js -> interfaz/jugarMiPartido.js": [
+   "avanzarDiaUI",
+   "jugarMiPartidoUI",
+   "miPartidoHoyPendiente"
+  ],
+  "interfaz/eventosInterfaz.js -> interfaz/pintarInicio.js": [
+   "UI",
+   "pintarInicio",
+   "pintarMenu"
+  ],
+  "interfaz/eventosInterfaz.js -> interfaz/pintarTodo.js": [
+   "pintarTodo"
+  ],
+  "interfaz/eventosInterfaz.js -> persistencia/cargarPartida.js": [
+   "cargarPartida",
+   "cargarPartidaIDB"
+  ],
+  "interfaz/handlersDinamicos.js -> cantera/buscarCanterano.js": [
+   "buscarCanterano",
+   "ficharCanteranoEncontrado"
+  ],
+  "interfaz/handlersDinamicos.js -> cantera/promocion.js": [
+   "bajarAlFilial",
+   "fijarEnPrimerEquipo",
+   "promoverCanteranoUsuario",
+   "subirAlPrimerEquipo"
+  ],
+  "interfaz/handlersDinamicos.js -> core/consultas.js": [
+   "clubUsuario",
+   "valorReal"
+  ],
+  "interfaz/handlersDinamicos.js -> core/estadoGlobal.js": [
+   "JG"
+  ],
+  "interfaz/handlersDinamicos.js -> core/jugadoresComunes.js": [
+   "descPersonalidad",
+   "moralPct"
+  ],
+  "interfaz/handlersDinamicos.js -> core/utilidades.js": [
+   "fmtM",
+   "sueldoDesdeMedia"
+  ],
+  "interfaz/handlersDinamicos.js -> datos/competiciones.js": [
+   "COMPETICIONES"
+  ],
+  "interfaz/handlersDinamicos.js -> economia/instalaciones.js": [
+   "mejorarInstalacion"
+  ],
+  "interfaz/handlersDinamicos.js -> economia/presupuesto.js": [
+   "margenSalarial",
+   "presupuestoDisponible"
+  ],
+  "interfaz/handlersDinamicos.js -> fichajes/cesiones.js": [
+   "aceptarOfertaCesion"
+  ],
+  "interfaz/handlersDinamicos.js -> fichajes/consultasMercado.js": [
+   "negCooldownMsg"
+  ],
+  "interfaz/handlersDinamicos.js -> fichajes/iaMercado.js": [
+   "responderOferta"
+  ],
+  "interfaz/handlersDinamicos.js -> fichajes/negociar.js": [
+   "negociarContratoJugador"
+  ],
+  "interfaz/handlersDinamicos.js -> fichajes/renovar.js": [
+   "renovarJugador"
+  ],
+  "interfaz/handlersDinamicos.js -> fichajes/traspasos.js": [
+   "cederJugador",
+   "listarClubesParaCesion",
+   "ofertaUsuarioAJugador",
+   "pedirCesion",
+   "recuperarCedido"
+  ],
+  "interfaz/handlersDinamicos.js -> interfaz/dom.js": [
+   "$",
+   "alerta",
+   "cerrarModal",
+   "esc",
+   "pintarModal"
+  ],
+  "interfaz/handlersDinamicos.js -> interfaz/pantallaOfertas.js": [
+   "pintarRespuestaOferta"
+  ],
+  "interfaz/handlersDinamicos.js -> interfaz/pantallaPlantilla.js": [
+   "msgFicha"
+  ],
+  "interfaz/handlersDinamicos.js -> interfaz/pantallaVestuario.js": [
+   "nombrePersonalidad"
+  ],
+  "interfaz/handlersDinamicos.js -> interfaz/pintarInicio.js": [
+   "UI"
+  ],
+  "interfaz/handlersDinamicos.js -> interfaz/pintarTodo.js": [
+   "pintarTodo"
+  ],
+  "interfaz/handlersDinamicos.js -> mundo/conversar.js": [
+   "conversar"
+  ],
+  "interfaz/handlersDinamicos.js -> mundo/vestuario.js": [
+   "TIPOS_CONVERSACION"
+  ],
+  "interfaz/handlersDinamicos.js -> persistencia/indexedDB.js": [
+   "idbDB"
+  ],
+  "interfaz/handlersDinamicos.js -> prensa/periodistas.js": [
+   "PERIODISTAS",
+   "medioDe",
+   "prensaInit"
+  ],
+  "interfaz/handlersDinamicos.js -> prensa/ruedasPrensa.js": [
+   "generarRuedaPrensa",
+   "responderRueda"
+  ],
+  "interfaz/handlersDinamicos.js -> rumores/responderRumores.js": [
+   "responderRumor"
+  ],
+  "interfaz/handlersDinamicos.js -> temporada/iniciarTemporada.js": [
+   "ponerTransferible"
+  ],
+  "interfaz/jugarMiPartido.js -> core/constantes.js": [
+   "DIAS_TEMPORADA"
+  ],
+  "interfaz/jugarMiPartido.js -> core/consultas.js": [
+   "clubUsuario"
+  ],
+  "interfaz/jugarMiPartido.js -> core/estadoGlobal.js": [
+   "JG"
+  ],
+  "interfaz/jugarMiPartido.js -> core/utilidades.js": [
+   "fechaTexto",
+   "nombreTemporada"
+  ],
+  "interfaz/jugarMiPartido.js -> datos/competiciones.js": [
+   "COMPETICIONES"
+  ],
+  "interfaz/jugarMiPartido.js -> interfaz/dom.js": [
+   "$",
+   "alerta",
+   "cerrarModal",
+   "esc"
+  ],
+  "interfaz/jugarMiPartido.js -> interfaz/pantallaPartidos.js": [
+   "abrirPartido"
+  ],
+  "interfaz/jugarMiPartido.js -> interfaz/pintarTodo.js": [
+   "pintarTodo"
+  ],
+  "interfaz/jugarMiPartido.js -> interfaz/replay.js": [
+   "abrirReplay"
+  ],
+  "interfaz/jugarMiPartido.js -> temporada/avanzarDia.js": [
+   "avanzarDia",
+   "proximoDiaPartido"
+  ],
+  "interfaz/jugarMiPartido.js -> temporada/finDeTemporada.js": [
+   "finDeTemporada"
+  ],
+  "interfaz/jugarMiPartido.js -> temporada/simularJornada.js": [
+   "simularPartido"
+  ],
+  "interfaz/pantallaAjustes.js -> core/consultas.js": [
+   "clubUsuario"
+  ],
+  "interfaz/pantallaAjustes.js -> core/estadoGlobal.js": [
+   "JG"
+  ],
+  "interfaz/pantallaAjustes.js -> core/utilidades.js": [
+   "fechaTexto",
+   "nombreTemporada"
+  ],
+  "interfaz/pantallaAjustes.js -> interfaz/dom.js": [
+   "el",
+   "esc"
+  ],
+  "interfaz/pantallaCantera.js -> cantera/buscarCanterano.js": [
+   "nivelOjeadores"
+  ],
+  "interfaz/pantallaCantera.js -> core/constantes.js": [
+   "POSICIONES"
+  ],
+  "interfaz/pantallaCantera.js -> core/consultas.js": [
+   "clubUsuario"
+  ],
+  "interfaz/pantallaCantera.js -> core/estadoGlobal.js": [
+   "JG"
+  ],
+  "interfaz/pantallaCantera.js -> core/jugadores.js": [
+   "mediaEfectiva"
+  ],
+  "interfaz/pantallaCantera.js -> core/utilidades.js": [
+   "fmtM"
+  ],
+  "interfaz/pantallaCantera.js -> datos/competiciones.js": [
+   "COMPETICIONES"
+  ],
+  "interfaz/pantallaCantera.js -> interfaz/dom.js": [
+   "contratoTexto",
+   "el",
+   "energiaTxt",
+   "esc",
+   "formaTxt"
+  ],
+  "interfaz/pantallaCantera.js -> interfaz/pantallaPlantilla.js": [
+   "abrirFichaJugador",
+   "estadoJugador",
+   "etiquetaCesion"
+  ],
+  "interfaz/pantallaCantera.js -> interfaz/pintarInicio.js": [
+   "UI"
+  ],
+  "interfaz/pantallaEntrenamientos.js -> core/constantes.js": [
+   "POS_LINEA"
+  ],
+  "interfaz/pantallaEntrenamientos.js -> core/consultas.js": [
+   "clubUsuario"
+  ],
+  "interfaz/pantallaEntrenamientos.js -> core/estadoGlobal.js": [
+   "JG"
+  ],
+  "interfaz/pantallaEntrenamientos.js -> interfaz/dom.js": [
+   "alerta",
+   "el",
+   "energiaTxt",
+   "esc",
+   "formaTxt",
+   "medCls",
+   "moralTxt",
+   "pctTxt"
+  ],
+  "interfaz/pantallaEntrenamientos.js -> interfaz/pantallaPlantilla.js": [
+   "abrirFichaJugador",
+   "estadoJugador"
+  ],
+  "interfaz/pantallaEntrenamientos.js -> interfaz/pintarTodo.js": [
+   "pintarTodo"
+  ],
+  "interfaz/pantallaEntrenamientos.js -> temporada/entrenamientos.js": [
+   "asignarEntreno",
+   "asignarEntrenoPosicion"
+  ],
+  "interfaz/pantallaEntrenamientos.js -> temporada/validarEstado.js": [
+   "FOCOS_ENTRENO"
+  ],
+  "interfaz/pantallaFinanzas.js -> core/consultas.js": [
+   "clubUsuario"
+  ],
+  "interfaz/pantallaFinanzas.js -> core/estadoGlobal.js": [
+   "JG"
+  ],
+  "interfaz/pantallaFinanzas.js -> core/utilidades.js": [
+   "fechaTexto",
+   "fmtM",
+   "fmtNum",
+   "nombreTemporada"
+  ],
+  "interfaz/pantallaFinanzas.js -> economia/finanzas.js": [
+   "masaSalarialAnual"
+  ],
+  "interfaz/pantallaFinanzas.js -> economia/instalaciones.js": [
+   "INSTALACIONES_DEF",
+   "costeMejora",
+   "diasObra"
+  ],
+  "interfaz/pantallaFinanzas.js -> economia/presupuesto.js": [
+   "margenSalarial",
+   "presupuestoDisponible"
+  ],
+  "interfaz/pantallaFinanzas.js -> interfaz/dom.js": [
+   "el",
+   "esc"
+  ],
+  "interfaz/pantallaMercado.js -> core/constantes.js": [
+   "POSICIONES"
+  ],
+  "interfaz/pantallaMercado.js -> core/consultas.js": [
+   "clubUsuario",
+   "enVentanaFichajes",
+   "valorReal"
+  ],
+  "interfaz/pantallaMercado.js -> core/estadoGlobal.js": [
+   "JG"
+  ],
+  "interfaz/pantallaMercado.js -> core/utilidades.js": [
+   "clamp",
+   "fmtM"
+  ],
+  "interfaz/pantallaMercado.js -> economia/presupuesto.js": [
+   "margenSalarial",
+   "presupuestoDisponible"
+  ],
+  "interfaz/pantallaMercado.js -> fichajes/traspasos.js": [
+   "listarCedibles"
+  ],
+  "interfaz/pantallaMercado.js -> interfaz/dom.js": [
+   "contratoTexto",
+   "el",
+   "esc"
+  ],
+  "interfaz/pantallaMercado.js -> interfaz/pintarInicio.js": [
+   "UI"
+  ],
+  "interfaz/pantallaMercado.js -> motor/geometria.js": [
+   "q"
+  ],
+  "interfaz/pantallaNoticias.js -> core/estadoGlobal.js": [
+   "JG"
+  ],
+  "interfaz/pantallaNoticias.js -> core/utilidades.js": [
+   "fechaTexto",
+   "fmtM"
+  ],
+  "interfaz/pantallaNoticias.js -> interfaz/dom.js": [
+   "el",
+   "esc"
+  ],
+  "interfaz/pantallaOfertas.js -> core/consultas.js": [
+   "valorReal"
+  ],
+  "interfaz/pantallaOfertas.js -> core/estadoGlobal.js": [
+   "JG"
+  ],
+  "interfaz/pantallaOfertas.js -> core/jugadores.js": [
+   "mediaEfectiva"
+  ],
+  "interfaz/pantallaOfertas.js -> core/utilidades.js": [
+   "fechaTexto",
+   "fmtM"
+  ],
+  "interfaz/pantallaOfertas.js -> fichajes/negociar.js": [
+   "sueldoPide"
+  ],
+  "interfaz/pantallaOfertas.js -> interfaz/dom.js": [
+   "$",
+   "cerrarModal",
+   "el",
+   "esc"
+  ],
+  "interfaz/pantallaOfertas.js -> interfaz/editorTactico.js": [
+   "dragJid"
+  ],
+  "interfaz/pantallaOfertas.js -> interfaz/pantallaPlantilla.js": [
+   "msgFicha"
+  ],
+  "interfaz/pantallaOfertas.js -> interfaz/pintarTodo.js": [
+   "pintarTodo"
+  ],
+  "interfaz/pantallaPartidos.js -> core/constantes.js": [
+   "DIAS_TEMPORADA"
+  ],
+  "interfaz/pantallaPartidos.js -> core/consultas.js": [
+   "clasificacion",
+   "clubUsuario"
+  ],
+  "interfaz/pantallaPartidos.js -> core/estadoGlobal.js": [
+   "JG"
+  ],
+  "interfaz/pantallaPartidos.js -> core/utilidades.js": [
+   "fechaTexto",
+   "fmtNum",
+   "nombreTemporada"
+  ],
+  "interfaz/pantallaPartidos.js -> datos/competiciones.js": [
+   "COMPETICIONES"
+  ],
+  "interfaz/pantallaPartidos.js -> interfaz/dom.js": [
+   "$",
+   "el",
+   "esc",
+   "estClub"
+  ],
+  "interfaz/pantallaPartidos.js -> interfaz/jugarMiPartido.js": [
+   "miPartidoHoyPendiente"
+  ],
+  "interfaz/pantallaPartidos.js -> interfaz/pintarInicio.js": [
+   "UI"
+  ],
+  "interfaz/pantallaPartidos.js -> interfaz/pintarTodo.js": [
+   "pintarTodo"
+  ],
+  "interfaz/pantallaPartidos.js -> interfaz/replay.js": [
+   "abrirReplay"
+  ],
+  "interfaz/pantallaPartidos.js -> temporada/avanzarDia.js": [
+   "avanzarDia"
+  ],
+  "interfaz/pantallaPartidos.js -> temporada/copa.js": [
+   "COPA_FASES"
+  ],
+  "interfaz/pantallaPlantilla.js -> cantera/perfiles.js": [
+   "potencialEstimado"
+  ],
+  "interfaz/pantallaPlantilla.js -> core/constantes.js": [
+   "POS_NOMBRE"
+  ],
+  "interfaz/pantallaPlantilla.js -> core/consultas.js": [
+   "clubUsuario"
+  ],
+  "interfaz/pantallaPlantilla.js -> core/estadoGlobal.js": [
+   "JG"
+  ],
+  "interfaz/pantallaPlantilla.js -> core/jugadores.js": [
+   "mediaEfectiva"
+  ],
+  "interfaz/pantallaPlantilla.js -> core/jugadoresComunes.js": [
+   "descPersonalidad",
+   "grlActual",
+   "grlBase",
+   "grlEfectivo",
+   "moralPct"
+  ],
+  "interfaz/pantallaPlantilla.js -> core/utilidades.js": [
+   "fmtM",
+   "nombreTemporada"
+  ],
+  "interfaz/pantallaPlantilla.js -> fichajes/traspasos.js": [
+   "costeRecuperarCedido"
+  ],
+  "interfaz/pantallaPlantilla.js -> interfaz/dom.js": [
+   "$",
+   "contratoTexto",
+   "el",
+   "energiaTxt",
+   "esc",
+   "formaTxt",
+   "medCls",
+   "moralTxt",
+   "pctTxt"
+  ],
+  "interfaz/pantallaPlantilla.js -> interfaz/handlersDinamicos.js": [
+   "formCeder",
+   "formOferta",
+   "formRenovar",
+   "toggleTransferible"
+  ],
+  "interfaz/pantallaPlantilla.js -> interfaz/pantallaVestuario.js": [
+   "nombrePersonalidad"
+  ],
+  "interfaz/pantallaPlantilla.js -> mundo/vestuario.js": [
+   "asignarEntrenoAtributo"
+  ],
+  "interfaz/pantallaPrensa.js -> core/consultas.js": [
+   "clubUsuario"
+  ],
+  "interfaz/pantallaPrensa.js -> core/estadoGlobal.js": [
+   "JG"
+  ],
+  "interfaz/pantallaPrensa.js -> interfaz/dom.js": [
+   "diaActual",
+   "el",
+   "esc"
+  ],
+  "interfaz/pantallaPrensa.js -> interfaz/pintarInicio.js": [
+   "UI"
+  ],
+  "interfaz/pantallaPrensa.js -> prensa/noticias.js": [
+   "animoAficion"
+  ],
+  "interfaz/pantallaPrensa.js -> prensa/periodistas.js": [
+   "PERIODISTAS",
+   "medioDe",
+   "prensaInit",
+   "relacionTexto",
+   "tensionConPrensa"
+  ],
+  "interfaz/pantallaPrensa.js -> prensa/ruedasPrensa.js": [
+   "generarRuedaPrensa"
+  ],
+  "interfaz/pantallaPrensa.js -> rumores/evolucionarRumores.js": [
+   "rumoresVivos"
+  ],
+  "interfaz/pantallaPrensa.js -> rumores/responderRumores.js": [
+   "estadoRumorTxt",
+   "fuenteTxt"
+  ],
+  "interfaz/pantallaTactica.js -> core/constantes.js": [
+   "POS_LINEA"
+  ],
+  "interfaz/pantallaTactica.js -> core/consultas.js": [
+   "clubUsuario"
+  ],
+  "interfaz/pantallaTactica.js -> core/estadoGlobal.js": [
+   "JG"
+  ],
+  "interfaz/pantallaTactica.js -> core/jugadores.js": [
+   "disponible",
+   "mediaEfectiva"
+  ],
+  "interfaz/pantallaTactica.js -> core/utilidades.js": [
+   "clamp"
+  ],
+  "interfaz/pantallaTactica.js -> futbol/alineaciones.js": [
+   "alineacion",
+   "factorPosicion",
+   "huecosDelClub"
+  ],
+  "interfaz/pantallaTactica.js -> futbol/constantesTacticas.js": [
+   "ANCHURAS",
+   "ESTILOS_JUEGO",
+   "LINEAS_DEF",
+   "MENTALIDADES_V3",
+   "NIVEL_TXT",
+   "PRESIONES_V3",
+   "RITMOS",
+   "ROL_POS"
+  ],
+  "interfaz/pantallaTactica.js -> futbol/huecosFormacion.js": [
+   "obtenerHuecosFormacion"
+  ],
+  "interfaz/pantallaTactica.js -> interfaz/dom.js": [
+   "$",
+   "el",
+   "esc"
+  ],
+  "interfaz/pantallaTactica.js -> interfaz/editorTactico.js": [
+   "dragJid",
+   "entrarAlOnce",
+   "guardarTacticaPersonalizada",
+   "habilitarDrag",
+   "intercambiar",
+   "soltarEnCampo"
+  ],
+  "interfaz/pantallaTactica.js -> interfaz/eventosInterfaz.js": [
+   "sincronizarOnceV3"
+  ],
+  "interfaz/pantallaTactica.js -> interfaz/pantallaMercado.js": [
+   "opcionesLista"
+  ],
+  "interfaz/pantallaTactica.js -> interfaz/pantallaPlantilla.js": [
+   "estadoJugador"
+  ],
+  "interfaz/pantallaTactica.js -> interfaz/pintarInicio.js": [
+   "UI"
+  ],
+  "interfaz/pantallaTactica.js -> interfaz/pintarTodo.js": [
+   "pintarTodo"
+  ],
+  "interfaz/pantallaTactica.js -> temporada/planificarTemporada.js": [
+   "FORMACIONES"
+  ],
+  "interfaz/pantallaTactica.js -> temporada/validarEstado.js": [
+   "ENTRENAMIENTOS",
+   "FOCOS_ENTRENO"
+  ],
+  "interfaz/pantallaVestuario.js -> core/consultas.js": [
+   "clubUsuario"
+  ],
+  "interfaz/pantallaVestuario.js -> core/estadoGlobal.js": [
+   "JG"
+  ],
+  "interfaz/pantallaVestuario.js -> core/jugadoresComunes.js": [
+   "PERSONALIDADES",
+   "moralPct"
+  ],
+  "interfaz/pantallaVestuario.js -> interfaz/dom.js": [
+   "alerta",
+   "el",
+   "esc",
+   "pctTxt"
+  ],
+  "interfaz/pantallaVestuario.js -> interfaz/pintarTodo.js": [
+   "pintarTodo"
+  ],
+  "interfaz/pantallaVestuario.js -> mundo/vestuario.js": [
+   "animoVestuario",
+   "descontentos",
+   "elegirCapitanes",
+   "liderazgo"
+  ],
+  "interfaz/pintarInicio.js -> core/estadoGlobal.js": [
+   "JG"
+  ],
+  "interfaz/pintarInicio.js -> core/utilidades.js": [
+   "clamp"
+  ],
+  "interfaz/pintarInicio.js -> datos/competiciones.js": [
+   "COMPETICIONES"
+  ],
+  "interfaz/pintarInicio.js -> datos/equiposPorComp.js": [
+   "EQUIPOS_POR_COMP"
+  ],
+  "interfaz/pintarInicio.js -> interfaz/dom.js": [
+   "$",
+   "el",
+   "esc"
+  ],
+  "interfaz/pintarInicio.js -> interfaz/pintarTodo.js": [
+   "pintarTodo"
+  ],
+  "interfaz/pintarInicio.js -> persistencia/guardarPartida.js": [
+   "guardarPartida"
+  ],
+  "interfaz/pintarInicio.js -> temporada/iniciarTemporada.js": [
+   "nuevaPartida"
+  ],
+  "interfaz/pintarTodo.js -> core/constantes.js": [
+   "DIAS_TEMPORADA"
+  ],
+  "interfaz/pintarTodo.js -> core/consultas.js": [
+   "clasificacion",
+   "clubUsuario"
+  ],
+  "interfaz/pintarTodo.js -> core/estadoGlobal.js": [
+   "JG"
+  ],
+  "interfaz/pintarTodo.js -> core/jugadores.js": [
+   "mediaEfectiva"
+  ],
+  "interfaz/pintarTodo.js -> core/utilidades.js": [
+   "fechaTexto",
+   "fmtM",
+   "fmtNum",
+   "nombreTemporada"
+  ],
+  "interfaz/pintarTodo.js -> datos/competiciones.js": [
+   "COMPETICIONES"
+  ],
+  "interfaz/pintarTodo.js -> economia/finanzas.js": [
+   "masaSalarialAnual"
+  ],
+  "interfaz/pintarTodo.js -> economia/presupuesto.js": [
+   "presupuestoDisponible"
+  ],
+  "interfaz/pintarTodo.js -> futbol/alineaciones.js": [
+   "alineacion"
+  ],
+  "interfaz/pintarTodo.js -> interfaz/dom.js": [
+   "$",
+   "el",
+   "esc",
+   "estClub"
+  ],
+  "interfaz/pintarTodo.js -> interfaz/jugarMiPartido.js": [
+   "miPartidoHoyPendiente"
+  ],
+  "interfaz/pintarTodo.js -> interfaz/pantallaPartidos.js": [
+   "abrirPartido"
+  ],
+  "interfaz/pintarTodo.js -> interfaz/pantallaPlantilla.js": [
+   "habilitarOrden"
+  ],
+  "interfaz/pintarTodo.js -> interfaz/pintarInicio.js": [
+   "UI"
+  ],
+  "interfaz/pintarTodo.js -> persistencia/guardarPartida.js": [
+   "guardarPartida"
+  ],
+  "interfaz/replay.js -> core/estadoGlobal.js": [
+   "JG"
+  ],
+  "interfaz/replay.js -> core/utilidades.js": [
+   "clamp"
+  ],
+  "interfaz/replay.js -> interfaz/dom.js": [
+   "$",
+   "alerta",
+   "cerrarModal",
+   "el",
+   "esc"
+  ],
+  "interfaz/replay.js -> interfaz/pantallaPartidos.js": [
+   "abrirPartido"
+  ],
+  "motor/balonParado.js -> core/utilidades.js": [
+   "clamp",
+   "rnd"
+  ],
+  "motor/balonParado.js -> motor/constantesMotor.js": [
+   "CALIB",
+   "_ultimoPasador"
+  ],
+  "motor/balonParado.js -> motor/geometria.js": [
+   "lerpV",
+   "q"
+  ],
+  "motor/balonParado.js -> motor/movimientos.js": [
+   "elegirPonderado"
+  ],
+  "motor/balonParado.js -> motor/resolverAcciones.js": [
+   "disparar",
+   "elegirRematador"
+  ],
+  "motor/contextoPartido.js -> core/estadoGlobal.js": [
+   "JG"
+  ],
+  "motor/contextoPartido.js -> core/utilidades.js": [
+   "clamp",
+   "pick",
+   "rndInt"
+  ],
+  "motor/contextoPartido.js -> futbol/constantesTacticas.js": [
+   "ANCHURAS",
+   "ESTILOS_JUEGO",
+   "LINEAS_DEF",
+   "MENTALIDADES_V3",
+   "PRESIONES_V3",
+   "RITMOS"
+  ],
+  "motor/contextoPartido.js -> futbol/huecosFormacion.js": [
+   "obtenerHuecosFormacion"
+  ],
+  "motor/contextoPartido.js -> futbol/normalizarTactica.js": [
+   "nivelDe",
+   "normalizarTacticaV3"
+  ],
+  "motor/contextoPartido.js -> motor/constantesMotor.js": [
+   "ARBITROS",
+   "_cacheFactor"
+  ],
+  "motor/contextoPartido.js -> motor/sustituciones.js": [
+   "rollLesion"
+  ],
+  "motor/geometria.js -> core/utilidades.js": [
+   "clamp"
+  ],
+  "motor/movimientos.js -> core/utilidades.js": [
+   "clamp",
+   "rnd"
+  ],
+  "motor/movimientos.js -> motor/constantesMotor.js": [
+   "CALIB",
+   "_mco"
+  ],
+  "motor/movimientos.js -> motor/geometria.js": [
+   "dist",
+   "lerpV",
+   "limitarCampo",
+   "presionEn",
+   "q"
+  ],
+  "motor/probabilidades.js -> core/utilidades.js": [
+   "clamp"
+  ],
+  "motor/probabilidades.js -> motor/constantesMotor.js": [
+   "CALIB"
+  ],
+  "motor/probabilidades.js -> motor/geometria.js": [
+   "dist",
+   "q"
+  ],
+  "motor/resolverAcciones.js -> core/jugadores.js": [
+   "mediaEfectiva"
+  ],
+  "motor/resolverAcciones.js -> core/utilidades.js": [
+   "clamp",
+   "rnd"
+  ],
+  "motor/resolverAcciones.js -> motor/balonParado.js": [
+   "balonParado",
+   "ejecutarCorner",
+   "ejecutarPenalti",
+   "lanzadorPenalti",
+   "mejorLanzador",
+   "muertoTras"
+  ],
+  "motor/resolverAcciones.js -> motor/constantesMotor.js": [
+   "CALIB",
+   "_ultimoPasador"
+  ],
+  "motor/resolverAcciones.js -> motor/geometria.js": [
+   "dist",
+   "jugadorMasCercanoExcepto",
+   "lerpV",
+   "presionEn",
+   "q"
+  ],
+  "motor/resolverAcciones.js -> motor/movimientos.js": [
+   "elegirPonderado"
+  ],
+  "motor/resolverAcciones.js -> motor/probabilidades.js": [
+   "probParada",
+   "probRegate",
+   "xgDisparo"
+  ],
+  "motor/resolverAcciones.js -> motor/sustituciones.js": [
+   "aplicarCambio"
+  ],
+  "motor/simularPartido.js -> core/utilidades.js": [
+   "clamp",
+   "rnd",
+   "rndInt"
+  ],
+  "motor/simularPartido.js -> motor/constantesMotor.js": [
+   "_cacheFactor",
+   "_mco",
+   "_ultimoPasador"
+  ],
+  "motor/simularPartido.js -> motor/contextoPartido.js": [
+   "equipoMotor",
+   "refrescarFe",
+   "sortearArbitro"
+  ],
+  "motor/simularPartido.js -> motor/movimientos.js": [
+   "moverJugadores",
+   "voltearMarco"
+  ],
+  "motor/simularPartido.js -> motor/simularPosesion.js": [
+   "simularPosesion"
+  ],
+  "motor/simularPartido.js -> motor/sustituciones.js": [
+   "desgaste",
+   "gestionLesiones",
+   "ventanaCambios"
+  ],
+  "motor/simularPosesion.js -> core/utilidades.js": [
+   "rnd"
+  ],
+  "motor/simularPosesion.js -> motor/balonParado.js": [
+   "elegirTirador",
+   "muertoTras",
+   "segAccion"
+  ],
+  "motor/simularPosesion.js -> motor/constantesMotor.js": [
+   "CALIB",
+   "_ultimoPasador"
+  ],
+  "motor/simularPosesion.js -> motor/geometria.js": [
+   "dist",
+   "jugadorMasCercanoExcepto",
+   "presionEn"
+  ],
+  "motor/simularPosesion.js -> motor/movimientos.js": [
+   "elegirReceptor",
+   "moverJugadores"
+  ],
+  "motor/simularPosesion.js -> motor/probabilidades.js": [
+   "probPase"
+  ],
+  "motor/simularPosesion.js -> motor/resolverAcciones.js": [
+   "centrar",
+   "disparar",
+   "elegirCulpable",
+   "regatear",
+   "resolverFalta",
+   "tarjetaPorFalta"
+  ],
+  "motor/sustituciones.js -> core/jugadores.js": [
+   "mediaEfectiva",
+   "sortearLesion"
+  ],
+  "motor/sustituciones.js -> core/utilidades.js": [
+   "clamp",
+   "rnd",
+   "rndInt"
+  ],
+  "motor/sustituciones.js -> futbol/alineaciones.js": [
+   "factorPosicion"
+  ],
+  "motor/sustituciones.js -> futbol/constantesTacticas.js": [
+   "ROL_POS"
+  ],
+  "motor/sustituciones.js -> motor/contextoPartido.js": [
+   "feActual"
+  ],
+  "mundo/conversar.js -> core/estadoGlobal.js": [
+   "JG"
+  ],
+  "mundo/conversar.js -> core/jugadoresComunes.js": [
+   "moralPct",
+   "personalidadDe"
+  ],
+  "mundo/conversar.js -> core/utilidades.js": [
+   "clamp",
+   "rnd"
+  ],
+  "mundo/entrenadores.js -> cantera/evolucion.js": [
+   "recalcularMediaBase"
+  ],
+  "mundo/entrenadores.js -> core/constantes.js": [
+   "PESOS_MEDIA"
+  ],
+  "mundo/entrenadores.js -> core/estadoGlobal.js": [
+   "JG"
+  ],
+  "mundo/entrenadores.js -> core/jugadoresComunes.js": [
+   "moralPct"
+  ],
+  "mundo/entrenadores.js -> core/utilidades.js": [
+   "clamp",
+   "pick",
+   "rnd"
+  ],
+  "mundo/vestuario.js -> cantera/evolucion.js": [
+   "probMejoraAtributo",
+   "recalcularMediaBase"
+  ],
+  "mundo/vestuario.js -> cantera/perfiles.js": [
+   "potencialReal"
+  ],
+  "mundo/vestuario.js -> core/estadoGlobal.js": [
+   "JG"
+  ],
+  "mundo/vestuario.js -> core/jugadoresComunes.js": [
+   "moralPct"
+  ],
+  "mundo/vestuario.js -> core/utilidades.js": [
+   "clamp"
+  ],
+  "persistencia/cargarPartida.js -> core/estadoGlobal.js": [
+   "JG"
+  ],
+  "persistencia/cargarPartida.js -> core/jugadoresComunes.js": [
+   "personalidadDe"
+  ],
+  "persistencia/cargarPartida.js -> core/utilidades.js": [
+   "clamp"
+  ],
+  "persistencia/cargarPartida.js -> persistencia/indexedDB.js": [
+   "idbDB"
+  ],
+  "persistencia/cargarPartida.js -> persistencia/migrarPartida.js": [
+   "migrarEsquema2",
+   "migrarPartidaV2"
+  ],
+  "persistencia/guardarPartida.js -> core/estadoGlobal.js": [
+   "JG"
+  ],
+  "persistencia/guardarPartida.js -> persistencia/indexedDB.js": [
+   "idbDB"
+  ],
+  "persistencia/migrarPartida.js -> core/clubes.js": [
+   "nuevoClub"
+  ],
+  "persistencia/migrarPartida.js -> core/estadoGlobal.js": [
+   "JG"
+  ],
+  "persistencia/migrarPartida.js -> core/jugadoresComunes.js": [
+   "personalidadDe"
+  ],
+  "persistencia/migrarPartida.js -> core/utilidades.js": [
+   "clamp"
+  ],
+  "persistencia/migrarPartida.js -> mundo/entrenadores.js": [
+   "nuevoEntrenador"
+  ],
+  "persistencia/migrarPartida.js -> mundo/vestuario.js": [
+   "elegirCapitanes"
+  ],
+  "persistencia/migrarPartida.js -> prensa/periodistas.js": [
+   "prensaInit"
+  ],
+  "persistencia/migrarPartida.js -> temporada/generarMundo.js": [
+   "generarCantera",
+   "generarPlantilla"
+  ],
+  "prensa/noticias.js -> core/consultas.js": [
+   "clasificacion"
+  ],
+  "prensa/noticias.js -> core/estadoGlobal.js": [
+   "JG"
+  ],
+  "prensa/noticias.js -> core/utilidades.js": [
+   "clamp",
+   "fmtM"
+  ],
+  "prensa/noticias.js -> prensa/periodistas.js": [
+   "PERIODISTAS",
+   "medioDe",
+   "prensaInit"
+  ],
+  "prensa/periodistas.js -> core/estadoGlobal.js": [
+   "JG"
+  ],
+  "prensa/periodistas.js -> core/utilidades.js": [
+   "clamp",
+   "pick",
+   "rnd"
+  ],
+  "prensa/periodistas.js -> prensa/noticias.js": [
+   "noticia"
+  ],
+  "prensa/prensaTrasPartido.js -> core/estadoGlobal.js": [
+   "JG"
+  ],
+  "prensa/prensaTrasPartido.js -> core/utilidades.js": [
+   "clamp"
+  ],
+  "prensa/prensaTrasPartido.js -> prensa/noticias.js": [
+   "noticia",
+   "verificarDeclaraciones"
+  ],
+  "prensa/prensaTrasPartido.js -> prensa/periodistas.js": [
+   "periRegistrar",
+   "prensaInit"
+  ],
+  "prensa/ruedasPrensa.js -> core/consultas.js": [
+   "enVentanaFichajes"
+  ],
+  "prensa/ruedasPrensa.js -> core/estadoGlobal.js": [
+   "JG"
+  ],
+  "prensa/ruedasPrensa.js -> core/utilidades.js": [
+   "clamp"
+  ],
+  "prensa/ruedasPrensa.js -> prensa/noticias.js": [
+   "noticia"
+  ],
+  "prensa/ruedasPrensa.js -> prensa/periodistas.js": [
+   "PERIODISTAS",
+   "medioDe",
+   "periEfecto",
+   "periRegistrar",
+   "prensaInit",
+   "tensionConPrensa"
+  ],
+  "rumores/evolucionarRumores.js -> core/estadoGlobal.js": [
+   "JG"
+  ],
+  "rumores/evolucionarRumores.js -> core/utilidades.js": [
+   "clamp"
+  ],
+  "rumores/evolucionarRumores.js -> prensa/noticias.js": [
+   "noticia"
+  ],
+  "rumores/evolucionarRumores.js -> prensa/periodistas.js": [
+   "PERIODISTAS"
+  ],
+  "rumores/evolucionarRumores.js -> rumores/generarRumores.js": [
+   "rumoresInit"
+  ],
+  "rumores/generarRumores.js -> core/estadoGlobal.js": [
+   "JG"
+  ],
+  "rumores/generarRumores.js -> core/utilidades.js": [
+   "clamp",
+   "pick",
+   "rnd"
+  ],
+  "rumores/generarRumores.js -> prensa/noticias.js": [
+   "noticia"
+  ],
+  "rumores/generarRumores.js -> prensa/periodistas.js": [
+   "PERIODISTAS",
+   "medioDe",
+   "prensaInit"
+  ],
+  "rumores/responderRumores.js -> core/estadoGlobal.js": [
+   "JG"
+  ],
+  "rumores/responderRumores.js -> core/utilidades.js": [
+   "clamp",
+   "pick",
+   "rnd"
+  ],
+  "rumores/responderRumores.js -> prensa/noticias.js": [
+   "noticia"
+  ],
+  "rumores/responderRumores.js -> prensa/periodistas.js": [
+   "PERIODISTAS",
+   "medioDe",
+   "periEfecto",
+   "periRegistrar"
+  ],
+  "rumores/responderRumores.js -> rumores/evolucionarRumores.js": [
+   "purgarEfectosRumor"
+  ],
+  "rumores/responderRumores.js -> rumores/generarRumores.js": [
+   "fiabilidadPeriodista",
+   "rumoresInit"
+  ],
+  "temporada/avanzarDia.js -> cantera/buscarCanterano.js": [
+   "eventoCantera",
+   "resolverBusquedaOjeadores"
+  ],
+  "temporada/avanzarDia.js -> cantera/evolucion.js": [
+   "evolucionAtributosDiaria"
+  ],
+  "temporada/avanzarDia.js -> cantera/indicadores.js": [
+   "indicadoresLesionDiaria",
+   "indicadoresSinJugar",
+   "recuperarEnergia"
+  ],
+  "temporada/avanzarDia.js -> core/constantes.js": [
+   "DIAS_TEMPORADA"
+  ],
+  "temporada/avanzarDia.js -> core/consultas.js": [
+   "minDesdeUltimoPartido"
+  ],
+  "temporada/avanzarDia.js -> core/estadoGlobal.js": [
+   "JG"
+  ],
+  "temporada/avanzarDia.js -> core/generarMundo.js": [
+   "rellenarPlantilla"
+  ],
+  "temporada/avanzarDia.js -> core/utilidades.js": [
+   "clamp"
+  ],
+  "temporada/avanzarDia.js -> datos/competiciones.js": [
+   "COMPETICIONES"
+  ],
+  "temporada/avanzarDia.js -> economia/finanzas.js": [
+   "finanzasDiarias"
+  ],
+  "temporada/avanzarDia.js -> economia/instalaciones.js": [
+   "avanzarObras"
+  ],
+  "temporada/avanzarDia.js -> fichajes/cesiones.js": [
+   "iaCesiones",
+   "iaOfertasCesiones"
+  ],
+  "temporada/avanzarDia.js -> fichajes/iaMercado.js": [
+   "iaFichajes",
+   "iaOfertasAUsuario"
+  ],
+  "temporada/avanzarDia.js -> mundo/entrenadores.js": [
+   "destitucionesIA",
+   "efectoEntrenador"
+  ],
+  "temporada/avanzarDia.js -> mundo/vestuario.js": [
+   "entrenoAtributoDiario"
+  ],
+  "temporada/avanzarDia.js -> prensa/noticias.js": [
+   "prensaLigaDia"
+  ],
+  "temporada/avanzarDia.js -> prensa/prensaTrasPartido.js": [
+   "prensaTrasPartido"
+  ],
+  "temporada/avanzarDia.js -> rumores/evolucionarRumores.js": [
+   "evolucionarRumores"
+  ],
+  "temporada/avanzarDia.js -> rumores/generarRumores.js": [
+   "generarRumoresDia"
+  ],
+  "temporada/avanzarDia.js -> temporada/copa.js": [
+   "COPA_FASES",
+   "jugarCopaSiToca",
+   "jugarSupercopaSiToca"
+  ],
+  "temporada/avanzarDia.js -> temporada/entrenamientos.js": [
+   "entrenamientoDiario"
+  ],
+  "temporada/avanzarDia.js -> temporada/simularJornada.js": [
+   "simularPartido"
+  ],
+  "temporada/avanzarDia.js -> temporada/validarEstado.js": [
+   "evaluarConfianzaMensual"
+  ],
+  "temporada/copa.js -> core/estadoGlobal.js": [
+   "JG"
+  ],
+  "temporada/copa.js -> core/utilidades.js": [
+   "nombreTemporada",
+   "pick",
+   "rndInt"
+  ],
+  "temporada/copa.js -> economia/finanzas.js": [
+   "registrarMovimiento"
+  ],
+  "temporada/copa.js -> futbol/alineaciones.js": [
+   "fuerzaOnce"
+  ],
+  "temporada/copa.js -> motor/simularPartido.js": [
+   "poisson"
+  ],
+  "temporada/copa.js -> temporada/simularJornada.js": [
+   "simularPartido"
+  ],
+  "temporada/entrenamientos.js -> cantera/evolucion.js": [
+   "recalcularMediaBase"
+  ],
+  "temporada/entrenamientos.js -> core/constantes.js": [
+   "POS_LINEA",
+   "POS_NOMBRE"
+  ],
+  "temporada/entrenamientos.js -> core/estadoGlobal.js": [
+   "JG"
+  ],
+  "temporada/entrenamientos.js -> core/utilidades.js": [
+   "clamp",
+   "pick"
+  ],
+  "temporada/entrenamientos.js -> temporada/validarEstado.js": [
+   "FOCOS_ENTRENO",
+   "diasAdaptacionPosicion"
+  ],
+  "temporada/finDeTemporada.js -> cantera/promocion.js": [
+   "liberarCanterano",
+   "promoverCanterano"
+  ],
+  "temporada/finDeTemporada.js -> core/constantes.js": [
+   "DIAS_ANIO"
+  ],
+  "temporada/finDeTemporada.js -> core/consultas.js": [
+   "clasificacion",
+   "valorReal"
+  ],
+  "temporada/finDeTemporada.js -> core/estadoGlobal.js": [
+   "JG"
+  ],
+  "temporada/finDeTemporada.js -> core/generarMundo.js": [
+   "rellenarPlantilla"
+  ],
+  "temporada/finDeTemporada.js -> core/utilidades.js": [
+   "clamp",
+   "rnd",
+   "rndInt",
+   "valorDesdeMedia"
+  ],
+  "temporada/finDeTemporada.js -> datos/competiciones.js": [
+   "COMPETICIONES"
+  ],
+  "temporada/finDeTemporada.js -> economia/presupuesto.js": [
+   "presupuestoDisponible"
+  ],
+  "temporada/finDeTemporada.js -> fichajes/traspasos.js": [
+   "ejecutarTraspaso"
+  ],
+  "temporada/finDeTemporada.js -> prensa/periodistas.js": [
+   "evolucionPeriodistas"
+  ],
+  "temporada/finDeTemporada.js -> rumores/responderRumores.js": [
+   "rumoresFinTemporada"
+  ],
+  "temporada/finDeTemporada.js -> temporada/iniciarTemporada.js": [
+   "iniciarTemporada"
+  ],
+  "temporada/finDeTemporada.js -> temporada/playoff.js": [
+   "playoffTorneo"
+  ],
+  "temporada/finDeTemporada.js -> temporada/reequilibrarLigas.js": [
+   "evolucionMedia",
+   "reequilibrarLigas"
+  ],
+  "temporada/generarMundo.js -> core/clubes.js": [
+   "clausulaPorDefecto"
+  ],
+  "temporada/generarMundo.js -> core/constantes.js": [
+   "DIAS_ANIO",
+   "POSICIONES"
+  ],
+  "temporada/generarMundo.js -> core/estadoGlobal.js": [
+   "JG"
+  ],
+  "temporada/generarMundo.js -> core/generarMundo.js": [
+   "rellenarPlantilla"
+  ],
+  "temporada/generarMundo.js -> core/jugadores.js": [
+   "nuevoJugador"
+  ],
+  "temporada/generarMundo.js -> core/utilidades.js": [
+   "clamp",
+   "pick",
+   "rnd",
+   "rndInt",
+   "sueldoDesdeMedia"
+  ],
+  "temporada/generarMundo.js -> datos/plantillasL1.js": [
+   "PLANTILLAS_L1",
+   "PLANTILLA_BARCA_ATLETIC"
+  ],
+  "temporada/generarMundo.js -> datos/plantillasL2.js": [
+   "PLANTILLAS_L2"
+  ],
+  "temporada/generarMundo.js -> datos/plantillasR1.js": [
+   "PLANTILLAS_R1"
+  ],
+  "temporada/generarMundo.js -> datos/plantillasR2.js": [
+   "PLANTILLAS_R2"
+  ],
+  "temporada/iniciarTemporada.js -> core/clubes.js": [
+   "nuevoClub"
+  ],
+  "temporada/iniciarTemporada.js -> core/estadoGlobal.js": [
+   "JG"
+  ],
+  "temporada/iniciarTemporada.js -> core/generarMundo.js": [
+   "rellenarPlantilla"
+  ],
+  "temporada/iniciarTemporada.js -> core/utilidades.js": [
+   "nombreTemporada"
+  ],
+  "temporada/iniciarTemporada.js -> datos/competiciones.js": [
+   "COMPETICIONES"
+  ],
+  "temporada/iniciarTemporada.js -> datos/equiposPorComp.js": [
+   "EQUIPOS_POR_COMP"
+  ],
+  "temporada/iniciarTemporada.js -> economia/finanzas.js": [
+   "ingresosTV",
+   "registrarMovimiento"
+  ],
+  "temporada/iniciarTemporada.js -> economia/presupuesto.js": [
+   "calcularPresupuestoSalarial"
+  ],
+  "temporada/iniciarTemporada.js -> fichajes/consultasMercado.js": [
+   "generarLibresIniciales"
+  ],
+  "temporada/iniciarTemporada.js -> mundo/entrenadores.js": [
+   "asignarEntrenadoresMundo"
+  ],
+  "temporada/iniciarTemporada.js -> mundo/vestuario.js": [
+   "elegirCapitanes"
+  ],
+  "temporada/iniciarTemporada.js -> temporada/copa.js": [
+   "iniciarCopa"
+  ],
+  "temporada/iniciarTemporada.js -> temporada/finDeTemporada.js": [
+   "fijarObjetivos"
+  ],
+  "temporada/iniciarTemporada.js -> temporada/generarMundo.js": [
+   "cargarPlantillasReales",
+   "generarCantera",
+   "generarPlantilla",
+   "sustituirPorInventado"
+  ],
+  "temporada/iniciarTemporada.js -> temporada/planificarTemporada.js": [
+   "generarCalendario",
+   "planificarTemporada"
+  ],
+  "temporada/planificarTemporada.js -> core/utilidades.js": [
+   "rnd",
+   "rndInt"
+  ],
+  "temporada/planificarTemporada.js -> datos/competiciones.js": [
+   "COMPETICIONES"
+  ],
+  "temporada/planificarTemporada.js -> futbol/formaciones.js": [
+   "FORMACIONES_DATA"
+  ],
+  "temporada/playoff.js -> core/estadoGlobal.js": [
+   "JG"
+  ],
+  "temporada/playoff.js -> motor/simularPartido.js": [
+   "poisson"
+  ],
+  "temporada/playoff.js -> temporada/simularJornada.js": [
+   "simularPartido"
+  ],
+  "temporada/reequilibrarLigas.js -> core/consultas.js": [
+   "clasificacion"
+  ],
+  "temporada/reequilibrarLigas.js -> core/estadoGlobal.js": [
+   "JG"
+  ],
+  "temporada/reequilibrarLigas.js -> core/utilidades.js": [
+   "rnd"
+  ],
+  "temporada/reequilibrarLigas.js -> datos/competiciones.js": [
+   "COMPETICIONES"
+  ],
+  "temporada/reequilibrarLigas.js -> futbol/normalizarTactica.js": [
+   "nivelDe"
+  ],
+  "temporada/reequilibrarLigas.js -> temporada/finDeTemporada.js": [
+   "gruposDeNivel"
+  ],
+  "temporada/simularJornada.js -> cantera/indicadores.js": [
+   "indicadoresTrasPartido"
+  ],
+  "temporada/simularJornada.js -> core/estadoGlobal.js": [
+   "JG"
+  ],
+  "temporada/simularJornada.js -> core/jugadores.js": [
+   "mediaEfectiva"
+  ],
+  "temporada/simularJornada.js -> core/utilidades.js": [
+   "clamp",
+   "rnd",
+   "rndInt"
+  ],
+  "temporada/simularJornada.js -> economia/finanzas.js": [
+   "registrarMovimiento"
+  ],
+  "temporada/simularJornada.js -> futbol/alineaciones.js": [
+   "alineacion"
+  ],
+  "temporada/simularJornada.js -> motor/simularPartido.js": [
+   "simularPartidoAcciones"
+  ],
+  "temporada/validarEstado.js -> core/constantes.js": [
+   "DIAS_ANIO",
+   "DIAS_TEMPORADA",
+   "POS_LINEA"
+  ],
+  "temporada/validarEstado.js -> core/consultas.js": [
+   "clasificacion"
+  ],
+  "temporada/validarEstado.js -> core/estadoGlobal.js": [
+   "JG"
+  ],
+  "temporada/validarEstado.js -> core/utilidades.js": [
+   "clamp",
+   "fmtM"
+  ],
+  "temporada/validarEstado.js -> datos/competiciones.js": [
+   "COMPETICIONES"
+  ],
+  "temporada/validarEstado.js -> futbol/alineaciones.js": [
+   "alineacion"
+  ]
+ },
+ "excepciones": [],
+ "reglas_capa": {
+  "core no importa lógica": true,
+  "datos no importa código": true,
+  "futbol no importa familias de lógica": true,
+  "lógica no importa interfaz/persistencia": true,
+  "persistencia no importa interfaz": true,
+  "sin ciclo entre familias": true,
+  "sin ciclo entre módulos de DISTINTAS familias": true
+ }
+}

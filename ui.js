@@ -311,10 +311,6 @@ function abrirPartido(pid) {
     }
     else if (e.tipo === "roja") texto = "<b>¡EXPULSADO " + esc(apellido) + (e.doble ? " (doble amarilla)" : "") + "!</b>";
     else if (e.tipo === "lesion") texto = "Lesión de " + esc(apellido) + ": " + esc(e.detalle) + " (" + e.dias + " días)";
-    else if (e.tipo === "cambio") {
-      const entra = JG.jugadores[e.entra];
-      texto = "Cambio: entra " + (entra ? esc(entra.nombre.split(" ").slice(-1)[0]) : "?") + " por " + esc(apellido);
-    }
     html += '<div class="ev ' + (mio ? "mio" : "") + '"><span class="min">' + e.min + "'</span> " + icono + " " + texto + "</div>";
   }
   html += "</div>";

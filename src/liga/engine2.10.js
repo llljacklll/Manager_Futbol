@@ -172,6 +172,7 @@ function iniciarTemporada() {
   JG.supercopaPendiente = false;
   JG.transferencias = JG.transferencias || [];
   JG.ofertasRecibidas = JG.ofertasRecibidas || [];
+  caducarOfertasRecibidas();
   JG._mediaEstrellas = null;   // recalcular estrellas
   JG.noticias.push({ dia: JG.dia, temporada: JG.temporada, titulo: "Empieza la temporada " + nombreTemporada(JG.temporada),
     texto: "Nuevos calendarios con jornadas en fechas aleatorias, mercado abierto hasta el día 30 y Copa del Rey en el horizonte." });

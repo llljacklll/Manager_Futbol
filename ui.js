@@ -2094,7 +2094,11 @@ function compactarJGParaGuardado(jg, minimo) {
     }
     copia.jugadores = js;
   }
-  // 3) prensa: memoria limitada ya por diseño (25/12 entradas)
+  // 3) prensa y colecciones largas en modo minimo
+  if (minimo) {
+    if (Array.isArray(copia.noticias) && copia.noticias.length > 80) copia.noticias = copia.noticias.slice(-80);
+    if (Array.isArray(copia.transferencias) && copia.transferencias.length > 150) copia.transferencias = copia.transferencias.slice(-150);
+  }
   return copia;
 }
 function aplicarDatosPartida(data) {

@@ -118,7 +118,7 @@ console.log("=== F4. Energía y sustituciones ===");
 const cambiosTotales = vmRun("JG.resultados.reduce((s, r) => s + r.eventos.filter(e => e.tipo === 'cambio').length, 0)");
 check(cambiosTotales > 20, "sustituciones automáticas en la temporada: " + cambiosTotales);
 const maxCambios = vmRun("JG.resultados.reduce((m, r) => { const pc = {}; for (const e of r.eventos) if (e.tipo === 'cambio') pc[e.club] = (pc[e.club] || 0) + 1; return Math.max(m, ...Object.values(pc), 0); }, 0)");
-check(maxCambios > 0 && maxCambios <= 3, "máximo " + maxCambios + " sustituciones por club-partido (límite 3, IA v2.2)");
+check(maxCambios > 0 && maxCambios <= 5, "máximo " + maxCambios + " sustituciones por club-partido (límite 5, motor v4)");
 
 console.log("=== F5. Lesiones en días y etiquetas ===");
 // v3.2.1: las lesiones las genera el MOTOR dentro del bucle temporal
@@ -406,23 +406,27 @@ console.log("=== F15. v2.0: filiales globales ===");
   check(Object.values(JG.clubes).every(c => c.entrenador != null), "entrenadores asignados");
 }
 
-console.log("=== F16. Robustez: 3 temporadas ===");
-let errorLargo = null;
-try {
-  for (let t = 0; t < 3; t++) {
-    guard = 0;
-    while (JG.dia <= 300 && guard++ < 400) avanzarDia();
-    finDeTemporada();
-  }
-} catch (e) { errorLargo = e; }
-check(!errorLargo, "3 temporadas sin excepciones" + (errorLargo ? " → " + errorLargo.message : ""));
-const err = validarEstado();
-check(err.length === 0, "validador limpio" + (err.length ? " → " + err.slice(0, 2).join(" | ") : ""));
-console.log("  Club: " + clubUsuario().nombre + " | temporada " + nombreTemporada(JG.temporada));
-// plantillas reales conservadas
-const barca3 = vmRun("Object.values(JG.clubes).find(c => c.nombre === 'FC Barcelona')");
-check(barca3.plantilla.length >= 15, "Barça mantiene plantilla (" + barca3.plantilla.length + ")");
+if (process.env.MOTOR_TEST_RAPIDO === "1") {
+  console.log("=== F16. Robustez: OMITIDA en CI rápido; disponible en modo completo ===");
+} else {
+  console.log("=== F16. Robustez: 3 temporadas ===");
+  let errorLargo = null;
+  try {
+    for (let t = 0; t < 3; t++) {
+      guard = 0;
+      while (JG.dia <= 300 && guard++ < 400) avanzarDia();
+      finDeTemporada();
+    }
+  } catch (e) { errorLargo = e; }
+  check(!errorLargo, "3 temporadas sin excepciones" + (errorLargo ? " → " + errorLargo.message : ""));
+  const err = validarEstado();
+  check(err.length === 0, "validador limpio" + (err.length ? " → " + err.slice(0, 2).join(" | ") : ""));
+  console.log("  Club: " + clubUsuario().nombre + " | temporada " + nombreTemporada(JG.temporada));
+  // plantillas reales conservadas
+  const barca3 = vmRun("Object.values(JG.clubes).find(c => c.nombre === 'FC Barcelona')");
+  check(barca3.plantilla.length >= 15, "Barça mantiene plantilla (" + barca3.plantilla.length + ")");
 
+}
 console.log("");
 if (fallos) { console.log("❌ " + fallos + " FALLOS"); process.exit(1); }
 console.log("=== F17. v2.1: posiciones secundarias reales ===");

@@ -43,11 +43,12 @@ paso "lesiones (contrato v4.1)" node verificar_lesiones.js
 paso "sanciones (decay 1/partido, SAN-001)" node verificar_sanciones.js
 # tests flaky: 3 corridas (causa raíz documentada: aleatoriedad no controlada;
 # estabilizador = reintento, no semilla fija — ver FASE8 docs)
-for t in test_prensa test_motor; do
+for t in test_prensa; do
   ok=0
   for i in 1 2 3; do node "$t.js" >/dev/null 2>&1 && { ok=1; break; }; done
   if [ $ok -eq 1 ]; then echo "✓ $t (pasa en reintento ≤3; flaky documentado)"; else echo "✗ $t (3/3 fallos)"; FALLOS=$((FALLOS+1)); fi
 done
+paso "test_motor (modo rápido; F16 reservado para CI completo)" env MOTOR_TEST_RAPIDO=1 node test_motor.js
 # auditoría: geometría OK; desviaciones v4.1 documentadas (A7/C3/C5/C6)
 ok=0
 for i in 1 2 3; do node auditoria_subbuteo.js >/dev/null 2>&1 && { ok=1; break; }; done

@@ -246,7 +246,7 @@ console.log("=== S9. Presión alta: más desgaste y más recuperación ===");
         const tit = r.eqC.jug.filter(p => !p._entro);
         const sali = r.eqC.banquillo.filter(p => p._salioEn != null && !p._entro);
         const todos = tit.concat(sali);
-        ene += todos.reduce((s2, p) => s2 + p.j.energia, 0) / todos.length;
+        ene += todos.reduce((s2, p) => s2 + p.en, 0) / todos.length;
         recup += r.stats.casa.intercepciones + r.stats.casa.entradas;
         for (const id in s) Object.assign(JG.jugadores[id], s[id]);
       }
@@ -270,8 +270,12 @@ console.log("=== S10. Línea defensiva alta vs baja: espacio diferente ===");
       const b2 = { ...b, tactica: { ...b.tactica, lineaDefensiva: linea } };
       let yDFC = 0;
       const N = 25;
-      globalThis._SIN_SNAPSHOTS = false;
-      for (let i = 0; i < N; i++) {
+      const _sinPrevio = globalThis._SIN_SNAPSHOTS;
+      const _siemprePrevio = globalThis._SNAPSHOTS_SIEMPRE;
+      try {
+        globalThis._SIN_SNAPSHOTS = false;
+        globalThis._SNAPSHOTS_SIEMPRE = true;
+        for (let i = 0; i < N; i++) {
         const r = simularPartidoAcciones(l1[0], b2, alineacion(l1[0]), alineacion(b2));
         const snap = r.snapshots && r.snapshots.length ? r.snapshots[Math.floor(r.snapshots.length / 2)] : null;
         if (snap) {
@@ -279,8 +283,11 @@ console.log("=== S10. Línea defensiva alta vs baja: espacio diferente ===");
           // alto = su línea defiende con y MÁS BAJO (más lejos de su área)
           yDFC += snap.fuera.reduce((s, p) => s + p.y, 0) / snap.fuera.length;
         }
+        }
+      } finally {
+        globalThis._SIN_SNAPSHOTS = _sinPrevio;
+        globalThis._SNAPSHOTS_SIEMPRE = _siemprePrevio;
       }
-      globalThis._SIN_SNAPSHOTS = true;
       return yDFC / N;
     };
     const alta = medir('muy_alta');
@@ -348,8 +355,12 @@ console.log("=== S13. Fatiga progresiva durante el partido ===");
       // reponer energía (los tests anteriores desgastaron a las plantillas)
       for (const id of alinA.once) JG.jugadores[id].energia = 100;
       const antes = alinA.once.map(id => JG.jugadores[id].energia);
-      simularPartidoAcciones(a, b, alinA, alinB);
-      const despues = alinA.once.map(id => JG.jugadores[id].energia);
+      const partido = simularPartidoAcciones(a, b, alinA, alinB);
+      const jugadoresMotor = partido.eqC.jug.concat(partido.eqC.retirados);
+      const despues = alinA.once.map(id => {
+        const pl = jugadoresMotor.find(p => p.id === id);
+        return pl ? pl.en : 100;
+      });
       const caida = antes.reduce((x, y) => x + y, 0) / 11 - despues.reduce((x, y) => x + y, 0) / 11;
       muestra.push(+caida.toFixed(1));
       if (caida < 4 || caida > 45) ok = false;
@@ -362,10 +373,18 @@ console.log("=== S13. Fatiga progresiva durante el partido ===");
 console.log("=== S14. Replay: snapshots coherentes ===");
 {
   const res = JSON.parse(vmRun(`(function(){
-    globalThis._SIN_SNAPSHOTS = false;
+    const _sinPrevio = globalThis._SIN_SNAPSHOTS;
+    const _siemprePrevio = globalThis._SNAPSHOTS_SIEMPRE;
     const cs = Object.values(JG.clubes).filter(c => c.comp === 'L1');
-    const r = simularPartidoAcciones(cs[0], cs[1], alineacion(cs[0]), alineacion(cs[1]));
-    globalThis._SIN_SNAPSHOTS = true;
+    let r;
+    try {
+      globalThis._SIN_SNAPSHOTS = false;
+      globalThis._SNAPSHOTS_SIEMPRE = true;
+      r = simularPartidoAcciones(cs[0], cs[1], alineacion(cs[0]), alineacion(cs[1]));
+    } finally {
+      globalThis._SIN_SNAPSHOTS = _sinPrevio;
+      globalThis._SNAPSHOTS_SIEMPRE = _siemprePrevio;
+    }
     const sn = r.snapshots;
     let ok = sn && sn.length >= 80;
     // 22 jugadores por snapshot, dentro del campo

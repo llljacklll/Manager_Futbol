@@ -19,7 +19,12 @@ paso() { # paso <nombre> <cmd...>
   fi
 }
 echo "=== CI v3.3 (FASE 8) — $(date -u +%FT%TZ) ==="
-paso "tamaños monolíticos src/ (≤10 KB)" node tools/comprobarTamanoArchivos.js src
+# v1.3: src/ es regenerado local; en el repo público no está → paso condicional
+if [ -d src ]; then
+  paso "tamaños monolíticos src/ (≤10 KB)" node tools/comprobarTamanoArchivos.js src
+else
+  echo "✓ tamaños src/ (SALTADO: src/ no distribuido — ver README)"
+fi
 # v4.2: sin los datos reales (no se publican) solo corre lo que no los necesita
 if [ ! -f data_real.js ] || [ ! -f plantillas27.js ] || [ ! -f es/datos/index.js ]; then
   echo "⏭ pasos que necesitan los datos reales OMITIDOS (no están en el repo; ver README_DATOS.md)"

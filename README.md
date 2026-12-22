@@ -1,4 +1,4 @@
-# Manager Fútbol España v1.1 (motor v4.1, FASE 1 aplicada)
+# Manager Fútbol España v1.2 (motor v4.1, FASE 1 aplicada)
 
 Juego de gestión de fútbol español: 219 clubes reales (172 competiciones + 47
 filiales), 7.034 jugadores (plantillas reales 2026/27), 4 categorías
@@ -54,3 +54,8 @@ persistencia/ · datos(data_real/plantillas/libres)→datos/
 - `sha256sum -c CHECKSUMS.txt` en un clon público marcará `FAILED` los 181
   ficheros de `es/datos/` (no distribuidos): comportamiento esperado; en
   local con la capa presente da 457/457 OK.
+- `tools/auditoria_equilibrio.js` y los scripts de medición viven en `tools/`;
+  el calibrador legacy está DESACTIVADO con motor v4.1 (CALIB de fábrica de
+  23 claves; lo detecta y sale sin tocar nada).
+- `es/package.json` (`{"type":"module"}`) es lo que permite a Node ≥16 parsear
+  los módulos `es/` sin flags; `package.json` raíz añade `npm test`/`npm run ci`.

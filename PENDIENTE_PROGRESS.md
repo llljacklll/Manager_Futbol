@@ -1,7 +1,7 @@
 # Revisión de plantillas reales — seguimiento por pasadas
 
 Estado de la revisión de plantillas reales 2026/27. Los datos viven en
-`scripts/game/plantillas27.js` (L1 + Barça Atlètic + Real Oviedo) y
+`plantillas27.js` (L1 + Barça Atlètic + Real Oviedo) y
 `data_real.js` (172 clubes con fuerza/estadio/aforo verificados).
 
 **Criterios de "revisado"**: plantilla con nombres reales verificables,

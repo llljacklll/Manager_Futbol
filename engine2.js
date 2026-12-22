@@ -468,7 +468,16 @@ function jugarPartidoEquipo(club, alin, partido, gf, gc, eqMotor, sucesosMotor) 
     j.pj++;
     j.minutos += min;
     j._ultimoPartidoDia = JG.dia;
-    const coste = min * (0.34 + (club.tactica.presion === "alta" ? 0.07 : 0)) * rnd(0.9, 1.1);
+    const presExtra = club.tactica && club.tactica.presion === "muy_alta" ? 0.11
+      : (club.tactica && club.tactica.presion === "alta" ? 0.07 : 0);
+    let coste;
+    if (pl && typeof pl.en === "number") {
+      // Usar el desgaste real del motor (pl.en) evitando el doble coste fijo anterior
+      const desgasteMotor = Math.max(0, j.energia - pl.en);
+      coste = desgasteMotor * 0.85 + min * presExtra * 0.25 * rnd(0.9, 1.1);
+    } else {
+      coste = min * (0.34 + presExtra) * rnd(0.9, 1.1);
+    }
     j.energia = clamp(j.energia - coste, 5, 100);
     if (pl) {
       if (pl.amarillas) j.tarjetasA += pl.amarillas;

@@ -4,10 +4,12 @@
 //   empates 20-27% · partidos con gol 85-92% · precisión 72-90%
 // Uso: node calibrar_motor.js
 const fs = require("fs"), vm = require("vm");
+// v1.3: vive en tools/; sus rutas son de raíz → chdir al proyecto
+process.chdir(require("path").join(__dirname, ".."));
 // v4.1: guarda — el CALIB del motor v4.1 (23 claves) viene calibrado de
 // fábrica. Este calibrador legacy parchea solo 8 claves y DESTRUIRÍA el resto.
 const _calib_actualo = (() => {
-  const m = require("fs").readFileSync(require("path").join(__dirname, "motor_partido.js"), "utf8")
+  const m = require("fs").readFileSync(require("path").join(__dirname, "..", "motor_partido.js"), "utf8")
     .match(/const CALIB = \{([^}]*)\}/);
   return m ? (m[1].match(/:/g) || []).length : 0;
 })();

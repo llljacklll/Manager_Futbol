@@ -1040,7 +1040,7 @@ function simularPartidoAcciones(casa, fuera, alinC, alinF) {
     const total = seg + (res.muerto || 0);
     eqAtk.tiempoPos += seg;               // posesión = tiempo con el balón en juego
     segundos += total;
-    desgaste(eqC, total); desgaste(eqF, total);
+    desgaste(eqC, seg); desgaste(eqF, seg);
     if (minRaw > 90) for (let i = n0; i < sucesos.length; i++) if (sucesos[i].extra == null) sucesos[i].extra = minRaw - 90;
     if (minRaw - ultimoFe >= 4) { refrescarFe(eqC); refrescarFe(eqF); ultimoFe = minRaw; }
     if (min !== ultimoMin) { snap(min, esCasa); ultimoMin = min; }

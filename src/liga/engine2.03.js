@@ -51,7 +51,6 @@ function proximoDiaPartido(club) {
 
 // ---------- evolución diaria ----------
 function eventosDiariosJugadores() {
-  const diasPartidoHoy = new Set();
   // jugadores que jugaron hoy ya perdieron energía en el partido
   for (const j of Object.values(JG.jugadores)) {
     // v2.1: guardar el valor de AYER para pintar tendencias (▲▼)
@@ -64,6 +63,7 @@ function eventosDiariosJugadores() {
       if (j.lesionDias === 0) {
         j.lesionTipo = null;
         j.energia = clamp(j.energia, 55, 100);
+        j._altaHoy = true;
       }
     } else if (minDesdeUltimoPartido(j) > 10) {
       // sano y sin jugar: pierde ritmo poco a poco (v2.1)
@@ -71,8 +71,10 @@ function eventosDiariosJugadores() {
     }
     // v2.1: recuperación de energía según edad, físico, médico, entreno
     const club = j.clubId != null ? JG.clubes[j.clubId] : null;
-    if (j.lesionDias === 0) {
+    if (j.lesionDias === 0 && !j._altaHoy) {
       recuperarEnergia(j, club);
+    } else if (j._altaHoy) {
+      delete j._altaHoy;
     } else {
       j.energia = clamp(j.energia + 1.0, 0, 100);
     }
@@ -167,8 +169,8 @@ function ingresosTiendaDia(club) {
   const nivelTienda = club.instalaciones.tienda.nivel;
   const racha = club.plantilla.length
     ? club.plantilla.reduce((s, id) => s + (JG.jugadores[id] ? (JG.jugadores[id].forma || 50) : 50), 0) / club.plantilla.length / 100 : 0.5;
-  const supertas = club.plantilla.filter(id => JG.jugadores[id] && JG.jugadores[id].mediaBase >= 85 && JG.jugadores[id].cedidoA == null).length;
-  const ventasDia = aficionados * 0.00035 * nivelTienda * (1 + estrellas * 0.35) * (1 + supertas * 0.18) * (0.8 + racha * 0.4);
+  const superestrellas = club.plantilla.filter(id => JG.jugadores[id] && JG.jugadores[id].mediaBase >= 85 && JG.jugadores[id].cedidoA == null).length;
+  const ventasDia = aficionados * 0.00035 * nivelTienda * (1 + estrellas * 0.35) * (1 + superestrellas * 0.18) * (0.8 + racha * 0.4);
   return +ventasDia.toFixed(4);
 }
 

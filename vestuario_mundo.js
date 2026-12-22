@@ -296,7 +296,8 @@ function destitucionesIA() {
       c.entrenador = nuevoEntrenador(c.nivel);
       c.entrenador.diasEnClub = 0;
       if (c.nivel <= 2 || Math.random() < 0.3) {
-        JG.noticias.push({ dia: JG.dia, txt: c.nombre + " destituye a " + viejo + ". " + c.entrenador.nombre + " toma el banquillo." });
+        const _txt = c.nombre + " destituye a " + viejo + ". " + c.entrenador.nombre + " toma el banquillo.";
+        JG.noticias.push({ dia: JG.dia, temporada: JG.temporada, tipo: "liga", titulo: "Relevo en el banquillo del " + c.nombre, texto: _txt, txt: _txt });
       }
     }
   }

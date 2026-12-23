@@ -11,6 +11,8 @@
 // A9. Recuentos de datos: clubes/jugadores/duplicados/cedidos (fase 2)
 // A10. simularPartidoAcciones con el fix de asistencias no rompe stats
 // ============================================================
+// v15: cabecera de documentación
+// Batería de regresión de las correcciones AUD-001..009 (asistencias, VAR, purga de rumores, guardado mínimo, esquema, validador, recuentos) ejecutando el juego en un vm.
 const path = require("path");
 const fs = require("fs");
 const vm = require("vm");

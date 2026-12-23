@@ -2,6 +2,8 @@
 // los monolíticos. Compara cada símbolo exportado por es/datos/index.js con
 // su homólogo cargado de los monolíticos en un vm aislado: igualdad profunda
 // por valor (JSON) — un solo byte divergente falla el test.
+// v15: cabecera de documentación
+// Paridad de datos (19/19): los módulos es/datos deben exportar exactamente lo mismo que los monolitos de datos.
 "use strict";
 const path = require("path");
 const fs = require("fs");

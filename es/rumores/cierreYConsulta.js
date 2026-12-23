@@ -1,6 +1,15 @@
 // FASES 3-5 — rumores.js (5/5). Conversión desde el monolítico
 // con cortes en fronteras de declaración VALIDADAS POR PARSER. Paridad:
 // tools/test_paridad_logica.js. El juego real carga los monolíticos.
+// v15: cabecera de documentación
+// Parte 5/5 de rumores: cierre de filtraciones, poda anual y consultas de texto para la UI.
+// Procede del monolítico rumores.js (misma lógica, paridad verificada por tests).
+// Contenido clave:
+//   - cerrarFiltracion: cierra la filtración al terminar la negociación y limpia pujas.
+//   - rumoresFinTemporada: poda el histórico a 8 y purga efectos huérfanos.
+//   - rumoresVivos: rumores no cerrados para la UI.
+//   - estadoRumorTxt: texto legible del estado del rumor.
+//   - fuenteTxt: texto legible de la fuente del rumor.
 import { PERIODISTAS } from "../prensa/index.js";
 import { rumoresInit } from "./estadoYFiabilidad.js";
 import { purgarEfectosRumor } from "./evolucionYEfectos.js";

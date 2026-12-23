@@ -10,6 +10,8 @@
 //   6. exportar formato v1.3 y reimportar (compatibilidad histórica)
 // La parte de localStorage/IndexedDB real está verificada en navegador
 // (docs FASE 8 navegador); Node no tiene DOM: aquí se prueba la LÓGICA.
+// v15: cabecera de documentación
+// Persistencia modular (P8-001/006): guardar/cargar partida funciona en la arquitectura es/ (12/12).
 "use strict";
 const path = require("path");
 

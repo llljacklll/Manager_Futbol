@@ -6,6 +6,8 @@
 // Comparación: JSON profundo de JG (clubes+jugadores del club del usuario+
 //   contadores CONT + resultado del partido + crónica de eventos).
 // El RNG del JUEGO no se toca (auditor §9): el stub vive SOLO en este test.
+// v15: cabecera de documentación
+// Paridad de semilla (P8-007): monolito y es/ generan mundos idénticos con la misma semilla.
 "use strict";
 const path = require("path");
 const fs = require("fs");

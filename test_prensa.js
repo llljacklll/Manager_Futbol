@@ -9,6 +9,8 @@
 // 7. Guardar y cargar conserva relaciones e historial
 // 8. Las noticias siguen vinculadas a hechos reales
 // ============================================================
+// v15: cabecera de documentación
+// Valida los 8 requisitos de prensa v2.7: memoria de declaraciones, reacciones por periodista, promesa incumplida, disculpa, relación vs noticias, persistencia y evolución entre temporadas.
 const path = require("path");
 const fs = require("fs");
 const vm = require("vm");

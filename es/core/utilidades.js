@@ -2,6 +2,22 @@
 // Cuerpos copiados VERBATIM de su fichero de origen (ver docs/auditoria/FUNCIONES_F1.json).
 // El juego real sigue cargando los monolíticos; paridad verificada por tests.
 
+// v15: cabecera de documentación
+// Utilidades puras: aleatorios, formateo es-ES, interpolación de sueldos/valores y generación de atributos y nombres.
+// Procede del monolítico engine.js (misma lógica, paridad verificada por tests).
+// Contenido clave:
+//   - rnd: real aleatorio en [a, b).
+//   - pick: elemento aleatorio de un array.
+//   - clamp: limita un valor entre a y b.
+//   - fmtM: formatea millones de euros (B€/M€/k€) a la española.
+//   - fmtNum: formatea números con separador es-ES.
+//   - fechaTexto: convierte día de juego en texto de fecha (base 10-ago-2026).
+//   - nombreTemporada: texto AAAA-AA de la n-ésima temporada.
+//   - nombreAleatorio: nombre español procedural (nombre + 1-2 apellidos).
+//   - mediaDesdeAtributos: media ponderada de un jugador según PESOS_MEDIA de su posición.
+//   - attrsDesdeMedia: genera atributos coherentes para una media/posición (corrección iterativa).
+//   - valorDesdeMedia: valor de mercado (M€) desde media y edad con factores juvenil/veterano.
+//   - sueldoDesdeMedia: sueldo anual interpolado por tabla según media, categoría y estrella.
 import { APELLIDOS, NOMBRES, PESOS_MEDIA } from "./constantes.js";
 
 function attrsDesdeMedia(pos, media) {

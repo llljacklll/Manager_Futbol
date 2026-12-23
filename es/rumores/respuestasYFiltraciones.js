@@ -1,6 +1,12 @@
 // FASES 3-5 — rumores.js (4/5). Conversión desde el monolítico
 // con cortes en fronteras de declaración VALIDADAS POR PARSER. Paridad:
 // tools/test_paridad_logica.js. El juego real carga los monolíticos.
+// v15: cabecera de documentación
+// Parte 4/5 de rumores: respuesta pública del entrenador a un rumor y filtración de negociaciones reales.
+// Procede del monolítico rumores.js (misma lógica, paridad verificada por tests).
+// Contenido clave:
+//   - responderRumor: respuesta del entrenador (confirmar/desmentir/evitar/interés/criticar).
+//   - filtrarNegociacion: filtra una puja real: endurece precio, abre puja y sube expectativa.
 import { PERIODISTAS, medioDe, noticia, periEfecto, periRegistrar } from "../prensa/index.js";
 import { fiabilidadPeriodista, rumoresInit } from "./estadoYFiabilidad.js";
 import { purgarEfectosRumor } from "./evolucionYEfectos.js";

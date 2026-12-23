@@ -1,6 +1,20 @@
 // FASES 3-5 — engine2.js (8/19). Conversión desde el monolítico
 // con cortes en fronteras de declaración VALIDADAS POR PARSER. Paridad:
 // tools/test_paridad_logica.js. El juego real carga los monolíticos.
+// v15: cabecera de documentación
+// Módulo 8/19 de temporada: IA de mercado (necesidades, refuerzos, ofertas al usuario), bandeja de ofertas, cesiones IA y ojeadores.
+// Procede del monolítico engine2.js (misma lógica, paridad verificada por tests).
+// Contenido clave:
+//   - iaFichajes: mercado IA: refuerzos probabilísticos por necesidad + relleno de emergencia.
+//   - analizarNecesidades: posición más necesitada del club IA (ideal, edad, contratos).
+//   - iaRefuerzo: la IA ficha agente libre o paga por un transferible/fin de contrato asequible.
+//   - decisionVendedor: umbral de venta del club IA según nivel, estrella, transferible y contrato.
+//   - registrarOfertaRecibida: crea oferta pendiente en la bandeja del usuario (expira a 30 días).
+//   - iaOfertasAUsuario: cada 14 días un club IA oferta por un transferible/barato del usuario.
+//   - responderOferta: acepta/rechaza una oferta recibida (ejecuta traspaso o baja moral).
+//   - iaCesiones: cada 60 días los clubes IA ceden jóvenes sin sitio a categorías afines.
+//   - nivelOjeadores: nivel de ojeo 1-5 derivado de la cantera.
+//   - buscarCanterano: lanza búsqueda de ojeadores por zona/posición con coste y espera.
 import { potencialEstimado, potencialReal } from "../cantera/index.js";
 import { JG, POSICIONES, POS_NOMBRE, clamp, clubUsuario, disponible, fechaTexto, fmtM, nombreAleatorio, nuevoJugador, pick, rnd, rndInt } from "../core/index.js";
 import { registrarMovimiento } from "./economiaDiariaYEventos.js";

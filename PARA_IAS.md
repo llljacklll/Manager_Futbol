@@ -64,7 +64,7 @@ abre un Pull Request y **no hagas push a `main`**. Mensajes de commit en españo
   mismo puesto**, tirador elegido por rol/definición, llegada al área de extremos y mediapuntas.
 - Pantalla «Resultado directo»: notas, minutos, goles, asistencias y tarjetas **del partido**.
 - Parches v4.2: sanciones que no caducaban (`cumplirSanciones`), `vistaOfertas` con variable inexistente,
-  ruta absoluta en `auditoria_equilibrio.js`, `tools/ci.sh` sin datos, `package.json`, `README_DATOS.md`.
+  ruta absoluta en `tools/auditoria/auditoria_equilibrio.js`, `tools/ci.sh` sin datos, `package.json`, `README_DATOS.md`.
 - Repo sin datos reales, historial reiniciado, licencia MIT (código).
 
 ## 7. Objetivos de calibración del motor (no los rompas)

@@ -1,6 +1,11 @@
 // FASES 3-5 — ui.js (8/26). Conversión desde el monolítico
 // con cortes en fronteras de declaración VALIDADAS POR PARSER. Paridad:
 // tools/test_paridad_logica.js. El juego real carga los monolíticos.
+// v15: cabecera de documentación
+// Vista principal de la pestaña táctica: monta el esqueleto (selects, campo, banquillo), arma el contexto con todas las dependencias y delega en la subvista Alineación o Táctica.
+// Procede del monolítico ui.js (misma lógica, paridad verificada por tests).
+// Contenido clave:
+//   - vistaTactica: pantalla táctica: alineación drag&drop + editor de posiciones.
 import { $, UI, el, esc, estadoJugador } from "./baseInterfazYInicio.js";
 import { pintarTodo } from "./panelPrincipalYResumen.js";
 import { getDragJid, setDragJid, opcionesLista, sincronizarOnceV3 } from "./formulariosJugadorYOnce.js";

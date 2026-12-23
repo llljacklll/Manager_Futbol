@@ -1,6 +1,17 @@
 // FASES 3-5 — ui.js (19/26). Conversión desde el monolítico
 // con cortes en fronteras de declaración VALIDADAS POR PARSER. Paridad:
 // tools/test_paridad_logica.js. El juego real carga los monolíticos.
+// v15: cabecera de documentación
+// Carga de partida (localStorage/IndexedDB) con migraciones secuenciales de esquema versionado, rehidratación de jugadores esqueletizados y eventos globales de la UI.
+// Procede del monolítico ui.js (misma lógica, paridad verificada por tests).
+// Contenido clave:
+//   - aplicarDatosPartida: aplica datos cargados con migraciones por esquema y rehidratación.
+//   - migrarEsquema2: migración v2.7→v2.8: reconstruye prensa/rumores y efectos.
+//   - cargarPartida: carga desde localStorage.
+//   - cargarPartidaIDB: carga desde IndexedDB (prioridad).
+//   - rehidratarJugador: reconstruye campos vitales de un jugador esqueletizado.
+//   - migrarPartidaV2: migración v1.x→v2.0: indicadores, entrenadores, capitanes, filiales.
+//   - iniciarEventos: bind de eventos de arranque.
 import { $, iniciarPartida, pintarInicio } from "./baseInterfazYInicio.js";
 import { cerrarModal } from "./fichaJugadorYModal.js";
 import { avanzarDiaUI } from "./noticiasAjustesYAvanceDia.js";

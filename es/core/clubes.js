@@ -2,6 +2,14 @@
 // Cuerpos copiados VERBATIM de su fichero de origen (ver docs/auditoria/FUNCIONES_F1.json).
 // El juego real sigue cargando los monolíticos; paridad verificada por tests.
 
+// v15: cabecera de documentación
+// Creación de clubes: objeto club completo con estadio, finanzas, táctica, instalaciones y directiva.
+// Procede del monolítico engine.js (misma lógica, paridad verificada por tests).
+// Contenido clave:
+//   - clausulaPorDefecto: cláusula por defecto según media y nivel.
+//   - coloresClub: par de colores determinista por hash del nombre.
+//   - nivelInstalacionBase: nivel inicial de instalaciones según fuerza del club.
+//   - nuevoClub: crea un club completo (estadio, instalaciones, táctica, directiva, colores).
 import { COMPETICIONES } from "../datos/index.js";
 import { APELLIDOS, NOMBRES, PALETA } from "./constantes.js";
 import { CONT, JG } from "./estadoGlobal.js";

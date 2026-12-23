@@ -1,6 +1,19 @@
 // FASES 3-5 — engine2.js (5/19). Conversión desde el monolítico
 // con cortes en fronteras de declaración VALIDADAS POR PARSER. Paridad:
 // tools/test_paridad_logica.js. El juego real carga los monolíticos.
+// v15: cabecera de documentación
+// Módulo 5/19 de temporada: evolución diaria de jugadores, finanzas diarias (sueldos, tienda, TV) y registro de movimientos.
+// Procede del monolítico engine2.js (misma lógica, paridad verificada por tests).
+// Contenido clave:
+//   - eventosDiariosJugadores: rutina diaria por jugador: lesiones, recuperación, contratos, entrenamientos y evolución.
+//   - aplicarEntrenamiento: progresión diaria de mediaBase para jóvenes según ritmo de entrenamiento.
+//   - registrarMovimiento: apunta un ingreso/gasto en finanzas del club (poda a 800 movimientos).
+//   - masaSalarialAnual: suma de sueldos de la plantilla propia (cedidos fuera excluidos).
+//   - finanzasDiarias: sueldos, mantenimiento, generales, comercial y tienda (1/365 diario).
+//   - ingresosTiendaDia: ingreso diario de tienda según aforo, estrellas, nivel y racha.
+//   - ingresosTV: ingreso anual de TV estimado por nivel y fuerza.
+//   - calcularPresupuestoSalarial: presupuesto salarial anual desde TV+comercial+taquilla (×0.6).
+//   - margenSalarial: presupuesto salarial menos masa actual.
 import { evolucionAtributosDiaria, indicadoresLesionDiaria, indicadoresSinJugar, recuperarEnergia } from "../cantera/index.js";
 import { entrenoAtributoDiario } from "../mundo/index.js";
 import { DIAS_ANIO, JG, clamp, minDesdeUltimoPartido } from "../core/index.js";

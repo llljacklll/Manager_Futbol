@@ -54,7 +54,7 @@ persistencia/ · datos(data_real/plantillas/libres)→datos/
 - `sha256sum -c CHECKSUMS.txt` en un clon público marcará `FAILED` los 181
   ficheros de `es/datos/` (no distribuidos): comportamiento esperado; en
   local con la capa presente da 457/457 OK.
-- `tools/auditoria_equilibrio.js` y los scripts de medición viven en `tools/`;
+- `tools/auditoria/auditoria_equilibrio.js` y los scripts de medición viven en `tools/mediciones/`;
   el calibrador legacy está DESACTIVADO con motor v4.1 (CALIB de fábrica de
   23 claves; lo detecta y sale sin tocar nada).
 - `es/package.json` (`{"type":"module"}`) es lo que permite a Node ≥16 parsear

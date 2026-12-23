@@ -1,6 +1,14 @@
 // FASES 3-5 — desarrollo.js (2/2). Conversión desde el monolítico
 // con cortes en fronteras de declaración VALIDADAS POR PARSER. Paridad:
 // tools/test_paridad_logica.js. El juego real carga los monolíticos.
+// v15: cabecera de documentación
+// Estado diario del jugador: indicadores tras partido, degradación por lesión/inactividad y recuperación de energía.
+// Procede del monolítico desarrollo.js (misma lógica, paridad verificada por tests).
+// Contenido clave:
+//   - indicadoresTrasPartido: actualiza forma, moral, confianza, ritmo y rachas tras cada partido.
+//   - indicadoresLesionDiaria: degradación diaria de forma/ritmo/confianza estando lesionado.
+//   - indicadoresSinJugar: pérdida lenta de ritmo y forma sano pero sin minutos.
+//   - recuperarEnergia: recuperación diaria de energía según edad, físico, médico y entreno.
 import { clamp, moralPct, personalidadDe } from "../core/index.js";
 ;
 

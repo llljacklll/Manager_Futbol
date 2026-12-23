@@ -1,6 +1,19 @@
 // FASES 3-5 — motor_partido.js (2/8). Conversión desde el monolítico
 // con cortes en fronteras de declaración VALIDADAS POR PARSER. Paridad:
 // tools/test_paridad_logica.js. El juego real carga los monolíticos.
+// v15: cabecera de documentación
+// Parte 2/8 del motor: construcción del equipo del motor desde alineación/táctica, lesiones sorteadas y sistema de 5 cambios en 3 ventanas.
+// Procede del monolítico motor_partido.js (misma lógica, paridad verificada por tests).
+// Contenido clave:
+//   - rollLesion: sortea el minuto de lesión según cansancio y nivel médico (máx 3 por equipo).
+//   - equipoMotor: monta el equipo del partido desde alineación y táctica v3 (huecos, banquillo, ventanas).
+//   - aplicarCambio: ejecuta sustitución: el entrante hereda rol/posición del salido.
+//   - mismoPuesto: compatibilidad natural/secundaria con el puesto.
+//   - elegirEntrante: elige suplente del mismo puesto (porteros solo por porteros).
+//   - cambioPorLesion: sustituye a un lesionado si quedan cambios.
+//   - ventanaCambios: IA de cambios en ventanas: cansancio, amonestados, lesionados y marcador.
+//   - dist: distancia euclídea.
+//   - q: atributo efectivo (attrs × factor estado).
 import { ANCHURAS, ESTILOS_JUEGO, LINEAS_DEF, MENTALIDADES_V3, PRESIONES_V3, RITMOS, ROL_POS, factorPosicion, nivelDe, normalizarTacticaV3, obtenerHuecosFormacion } from "../futbol/index.js";
 import { crearJugadorMotorBase, feActual } from "./arbitrajeYBaseJugador.js";
 import { JG, mediaEfectiva, rnd, rndInt } from "../core/index.js";

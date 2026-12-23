@@ -1,6 +1,14 @@
 // FASES 3-5 — engine2.js (14/19). Conversión desde el monolítico
 // con cortes en fronteras de declaración VALIDADAS POR PARSER. Paridad:
 // tools/test_paridad_logica.js. El juego real carga los monolíticos.
+// v15: cabecera de documentación
+// Módulo 14/19 de temporada: arranque de temporada (calendarios, tablas, TV, objetivos, copa) y creación del mundo completo.
+// Procede del monolítico engine2.js (misma lógica, paridad verificada por tests).
+// Contenido clave:
+//   - caducarOfertasRecibidas: expira ofertas pendientes y cesiones viejas al iniciar temporada.
+//   - iniciarTemporada: resetea día/resultados, genera calendarios, tablas, ingresos TV, objetivos y copa.
+//   - nuevaPartida: crea el mundo completo: clubes, filiales, plantillas reales, libres, entrenadores y temporada 1.
+//   - sustituirPorInventado: reemplaza un club por el inventado del usuario (colores, estadio, plantilla procedural).
 import { asignarEntrenadoresMundo, elegirCapitanes } from "../mundo/index.js";
 import { CONT, JG, cargarPlantillasReales, clubUsuario, generarCantera, generarPlantilla, nombreTemporada, nuevoClub, rellenarPlantilla } from "../core/index.js";
 import { generarCalendario, planificarTemporada } from "./calendario.js";

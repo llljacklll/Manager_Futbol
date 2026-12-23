@@ -8,6 +8,8 @@
 //     modules lo soporta con function declarations (live bindings).
 //   - ciclo PELIGROSO (uso del import en top-level ejecutable): exit 1.
 // Uso: node tools/test_verificarModulos.js
+// v15: cabecera de documentación
+// Fixtures del verificador de módulos (6/6): casos controlados de imports, ciclos y tamaños.
 "use strict";
 const fs = require("fs");
 const path = require("path");

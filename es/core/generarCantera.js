@@ -1,3 +1,8 @@
+// v15: cabecera de documentación
+// Generación de la cantera procedural del club.
+// Procede del monolítico engine.js (misma lógica, paridad verificada por tests).
+// Contenido clave:
+//   - generarCantera: crea 8-12 canteranos de 14-17 años según nivel de cantera.
 import { POSICIONES } from "./constantes.js";
 import { nuevoJugador } from "./jugadores.js";
 import { clamp, pick, rnd, rndInt } from "./utilidades.js";

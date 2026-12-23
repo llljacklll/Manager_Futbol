@@ -11,6 +11,8 @@
 // 9. Diez temporadas → no acumula rumores infinitos
 // 10. Club controlado por IA → también genera rumores
 // ============================================================
+// v15: cabecera de documentación
+// Valida los 10 requisitos de rumores v2.8: descontento→rumor, contrato corto, club sin dinero, falso desmentido, filtración con consecuencias, fiabilidad, caducidad, persistencia y poda.
 const path = require("path");
 const fs = require("fs");
 const vm = require("vm");

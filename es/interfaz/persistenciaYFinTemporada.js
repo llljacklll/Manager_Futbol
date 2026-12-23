@@ -1,6 +1,14 @@
 // FASES 3-5 — ui.js (18/26). Conversión desde el monolítico
 // con cortes en fronteras de declaración VALIDADAS POR PARSER. Paridad:
 // tools/test_paridad_logica.js. El juego real carga los monolíticos.
+// v15: cabecera de documentación
+// Cierre de temporada con modal de resumen y capa de persistencia: guardado asíncrono IndexedDB con espejo localStorage, compactación de JG y fallback.
+// Procede del monolítico ui.js (misma lógica, paridad verificada por tests).
+// Contenido clave:
+//   - finTemporadaUI: simula el resto y muestra modal de cierre de temporada.
+//   - idbDB: conexión singleton IndexedDB (managerFE, store saves).
+//   - guardarPartida: guardado asíncrono: IndexedDB con espejo localStorage y fallback.
+//   - compactarJGParaGuardado: compacta: replays del último partido, poda historiales, esqueletiza soloGestion.
 import { $, SCHEMA_V, el, esc } from "./baseInterfazYInicio.js";
 import { pintarTodo } from "./panelPrincipalYResumen.js";
 import { cerrarModal } from "./fichaJugadorYModal.js";

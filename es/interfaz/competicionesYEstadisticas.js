@@ -1,6 +1,11 @@
 // FASES 3-5 — ui.js (15/26). Conversión desde el monolítico
 // con cortes en fronteras de declaración VALIDADAS POR PARSER. Paridad:
 // tools/test_paridad_logica.js. El juego real carga los monolíticos.
+// v15: cabecera de documentación
+// Vista Competiciones: clasificación por competición con zonas de ascenso/descenso y desplegable de estadísticas (goleadores, asistencias, Zamora, tarjetas, notas).
+// Procede del monolítico ui.js (misma lógica, paridad verificada por tests).
+// Contenido clave:
+//   - vistaCompeticiones: clasificaciones con zonas y estadísticas.
 import { UI, el, esc, estClub } from "./baseInterfazYInicio.js";
 import { pintarTodo } from "./panelPrincipalYResumen.js";
 import { JG, clasificacion, clubUsuario } from "../core/index.js";

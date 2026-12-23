@@ -1,6 +1,16 @@
 // FASES 3-5 — prensa.js (5/5). Conversión desde el monolítico
 // con cortes en fronteras de declaración VALIDADAS POR PARSER. Paridad:
 // tools/test_paridad_logica.js. El juego real carga los monolíticos.
+// v15: cabecera de documentación
+// Parte 5/5 de prensa: respuesta de rueda con efectos, promesas de minutos, prensa IA de liga y evolución anual de periodistas.
+// Procede del monolítico prensa.js (misma lógica, paridad verificada por tests).
+// Contenido clave:
+//   - responderRueda: aplica la respuesta elegida: efectos, memoria, moral y noticia con tono.
+//   - titularDe: titular de noticia según el efecto de la respuesta.
+//   - prometerMinutos: registra promesa de minutos (moral +0.8, memoria de 2 periodistas).
+//   - prensaLigaDia: noticias IA diarias del estado de la liga (líder/colista).
+//   - evolucionPeriodistas: verano: deriva de influencia, rencor -6 y cambios de medio.
+//   - animoAficion: ánimo de la afición según expectativa (eufórica→indignada).
 import { PERIODISTAS, medioDe, periEfecto, periRegistrar, prensaInit } from "./periodistasYRelacionPrensa.js";
 import { noticia } from "./noticiasYFichajes.js";
 import { JG, clamp, clasificacion, clubUsuario, pick, rnd } from "../core/index.js";

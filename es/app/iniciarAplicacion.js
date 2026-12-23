@@ -5,6 +5,9 @@
 // El juego REAL (HTML autocontenido) sigue cargando los monolíticos: la
 // paridad funcional es la prueba de equivalencia entre ambos mundos.
 // Nunca ambos en la misma página (aislamiento, condición A del auditor).
+// v15: cabecera de documentación
+// Punto de entrada modular: publica puentes globalThis de solo lectura (familias ES y funciones clave) y ejecuta arranque().
+// Procede del monolítico ui.js (misma lógica, paridad verificada por tests).
 "use strict";
 
 export * from "./expuestos.js";

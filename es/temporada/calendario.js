@@ -1,6 +1,14 @@
 // FASES 3-5 — engine2.js (1/19). Conversión desde el monolítico
 // con cortes en fronteras de declaración VALIDADAS POR PARSER. Paridad:
 // tools/test_paridad_logica.js. El juego real carga los monolíticos.
+// v15: cabecera de documentación
+// Módulo 1/19 de temporada: calendario round-robin con localías alternas, plan de temporada en días aleatorios y huecos de formación.
+// Procede del monolítico engine2.js (misma lógica, paridad verificada por tests).
+// Contenido clave:
+//   - generarCalendario: calendario round-robin (método círculo) barajado con localías alternas.
+//   - planificarTemporada: asigna día de juego a cada jornada de cada competición.
+//   - sortearDiasJornadas: sortea n días crecientes con separación mínima por categoría.
+//   - huecosDelClub: huecos efectivos del club (huecosCustom editados o formación base).
 import { FORMACIONES_DATA, obtenerHuecosFormacion } from "../futbol/index.js";
 import { rnd, rndInt } from "../core/index.js";
 import { COMPETICIONES } from "../datos/index.js";

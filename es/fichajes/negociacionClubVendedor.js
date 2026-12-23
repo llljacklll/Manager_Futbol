@@ -1,6 +1,17 @@
 // FASES 3-5 — negociacion.js (1/3). Conversión desde el monolítico
 // con cortes en fronteras de declaración VALIDADAS POR PARSER. Paridad:
 // tools/test_paridad_logica.js. El juego real carga los monolíticos.
+// v15: cabecera de documentación
+// Fase 1 de las transferencias: negociación multi-ronda con el club vendedor (precios, estabilidad, cooldown y rupturas).
+// Procede del monolítico negociacion.js (misma lógica, paridad verificada por tests).
+// Contenido clave:
+//   - precioSolicitado: precio de partida del vendedor (valor ×1.25 ajustado por rumor/nivel/estrella).
+//   - flexibilidadVendedor: margen máximo de bajada del vendedor (5-45%).
+//   - sueldoPide: sueldo que pide el jugador según destino, personalidad y exposición.
+//   - negDe: estado persistente de la negociación por jugador (rondas, estabilidad, fase).
+//   - negEnCooldown: true si la negociación está en espera (7 días) tras ruptura.
+//   - diasCooldown: días restantes de cooldown.
+//   - negociarConClub: fase 1 con el vendedor: acepta/contraroferta/rechaza/rompe según estabilidad.
 import { cerrarFiltracion, filtrarNegociacion } from "../rumores/index.js";
 import { DIAS_ANIO, JG, clamp, fmtM, personalidadDe, rndInt, sueldoDesdeMedia, valorReal } from "../core/index.js";
 ;

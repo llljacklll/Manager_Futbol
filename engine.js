@@ -9,6 +9,33 @@
 //  · Obras de instalaciones con días de construcción
 //  · XI manual del usuario (drag & drop) + banquillo de 9
 // ============================================================
+// v15: cabecera de documentación
+// Motor 1/2: estado global (JG/CONT), utilidades, posiciones, valores/sueldos, lesiones, creación de jugadores y clubes, generación procedural y carga de plantillas reales 2026/27.
+// Contenido clave:
+//   - rnd: real aleatorio en [a, b).
+//   - pick: elemento aleatorio de un array.
+//   - clamp: limita un valor entre a y b.
+//   - fmtM: formatea millones de euros (B€/M€/k€) a la española.
+//   - fechaTexto: convierte día de juego en texto de fecha (base 10-ago-2026).
+//   - nombreAleatorio: nombre español procedural (nombre + 1-2 apellidos).
+//   - mediaDesdeAtributos: media ponderada de un jugador según PESOS_MEDIA de su posición.
+//   - attrsDesdeMedia: genera atributos coherentes para una media/posición (corrección iterativa).
+//   - valorDesdeMedia: valor de mercado (M€) desde media y edad con factores juvenil/veterano.
+//   - sueldoDesdeMedia: sueldo anual interpolado por tabla según media, categoría y estrella.
+//   - sortearLesion: sortea tipo y duración de lesión (días), ajustada por nivel médico.
+//   - nuevoJugador: crea y registra en JG un jugador completo (atributos, estado, contrato, historial).
+//   - posicionesDe: posiciones naturales + secundarias.
+//   - mediaEfectiva: media de hoy (base + forma/moral − fatiga).
+//   - disponible: true si no está lesionado ni sancionado.
+//   - cumplirSanciones: decae 1 partido de sanción a toda la plantilla tras alinear.
+//   - nuevoClub: crea un club completo (estadio, instalaciones, táctica, directiva, colores).
+//   - coloresClub: par de colores determinista por hash del nombre.
+//   - generarPlantilla: plantilla procedural por estructura de posiciones y fuerza del club.
+//   - clausulaPorDefecto: cláusula por defecto según media y nivel.
+//   - generarCantera: crea 8-12 canteranos de 14-17 años según nivel de cantera.
+//   - cargarPlantillasReales: vuelca plantillas reales 2026/27, resuelve cesiones A:/D:, deduplica y rellena.
+//   - estrellasRelativas: 0,5-5★ relativas entre el peor y el mejor once del juego (cacheado).
+//   - rellenarPlantilla: completa una plantilla corta cubriendo la posición más necesitada.
 "use strict";
 
 const JG = {}; // estado global

@@ -2,6 +2,16 @@
 // Cuerpos copiados VERBATIM de su fichero de origen (ver docs/auditoria/FUNCIONES_F1.json).
 // El juego real sigue cargando los monolíticos; paridad verificada por tests.
 
+// v15: cabecera de documentación
+// Personalidades y niveles GRL (base/actual/efectivo) más compatibilidad de moral con partidas viejas.
+// Procede del monolítico engine.js (misma lógica, paridad verificada por tests).
+// Contenido clave:
+//   - personalidadDe: asigna (una vez) y devuelve el id de personalidad del jugador.
+//   - descPersonalidad: texto descriptivo de una personalidad.
+//   - grlActual: GRL actual desde los atributos ponderados por posición.
+//   - grlBase: GRL estructural (media al fichar, cacheada).
+//   - grlEfectivo: GRL de hoy: actual + forma/energía/ritmo/confianza/moral (35-99).
+//   - moralPct: moral 0-100% con compatibilidad para partidas viejas (moral 0-10).
 import { clamp, mediaDesdeAtributos, pick } from "./utilidades.js";
 
 const PERSONALIDADES = [

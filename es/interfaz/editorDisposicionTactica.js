@@ -1,3 +1,8 @@
+// v15: cabecera de documentación
+// Subvista Táctica: editor de POSICIONES por franjas/zonas; arrastrar una posición a otra zona reasigna su rol al dominante de esa zona.
+// Procede del monolítico ui.js (misma lógica, paridad verificada por tests).
+// Contenido clave:
+//   - renderEditorDisposicionTactica: subvista Táctica: editor de posiciones por franjas/zonas.
 function renderEditorDisposicionTactica(ctx) {
 
   const {

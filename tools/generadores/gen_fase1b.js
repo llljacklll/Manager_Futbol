@@ -10,7 +10,7 @@
 const fs = require("fs");
 const path = require("path");
 
-const RAIZ = path.join(__dirname, ".."); // scripts/game
+const RAIZ = path.join(__dirname, "..", ".."); // scripts/game
 const MONO = path.join(RAIZ, "libres_reales.js");
 const DEST = path.join(RAIZ, "es", "datos", "libresReales.js");
 
@@ -20,7 +20,7 @@ if (!m) { console.error("✗ no se encontró el bloque const LIBRES_2026"); proc
 
 const modulo = `// FASE 1B — módulo ES de datos: agentes libres 2026/27.
 // PROPietario único del dato: es/datos/libresReales.js (generado desde el
-// monolítico libres_reales.js por tools/gen_fase1b.js; NO editar a mano).
+// monolítico libres_reales.js por tools/generadores/gen_fase1b.js; NO editar a mano).
 // El monolítico sigue existiendo para el juego concatenado (HTML autocon-
 // tenido) hasta que su fase de conversión lo retire de la concatenación.
 // El test de contrato es/tests/testLibresReales.js verifica la paridad

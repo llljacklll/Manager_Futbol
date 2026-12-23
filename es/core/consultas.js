@@ -2,6 +2,15 @@
 // Cuerpos copiados VERBATIM de su fichero de origen (ver docs/auditoria/FUNCIONES_F1.json).
 // El juego real sigue cargando los monolíticos; paridad verificada por tests.
 
+// v15: cabecera de documentación
+// Consultas de uso general sobre el estado global: clasificación, club del usuario, ventanas de fichajes y valor real.
+// Procede del monolítico engine2.js (misma lógica, paridad verificada por tests).
+// Contenido clave:
+//   - clasificacion: tabla ordenada por puntos, diferencia de goles y goles.
+//   - clubUsuario: club controlado por el usuario.
+//   - enVentanaFichajes: true en ventanas de agosto (días ≤30) y enero (180-225).
+//   - minDesdeUltimoPartido: días desde el último partido del jugador.
+//   - valorReal: valor ajustado por contrato corto y edad.
 import { DIAS_ANIO } from "./constantes.js";
 import { JG } from "./estadoGlobal.js";
 

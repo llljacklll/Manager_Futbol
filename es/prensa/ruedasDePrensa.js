@@ -1,6 +1,11 @@
 // FASES 3-5 — prensa.js (4/5). Conversión desde el monolítico
 // con cortes en fronteras de declaración VALIDADAS POR PARSER. Paridad:
 // tools/test_paridad_logica.js. El juego real carga los monolíticos.
+// v15: cabecera de documentación
+// Parte 4/5 de prensa: generación de la rueda de prensa con preguntas según contexto (racha, crisis, jugador, mercado, provocación).
+// Procede del monolítico prensa.js (misma lógica, paridad verificada por tests).
+// Contenido clave:
+//   - generarRuedaPrensa: genera hasta 4 preguntas contextuales con 3 respuestas cada una.
 import { PERIODISTAS, medioDe, prensaInit, tensionConPrensa } from "./periodistasYRelacionPrensa.js";
 import { JG, clubUsuario, enVentanaFichajes } from "../core/index.js";
 ;

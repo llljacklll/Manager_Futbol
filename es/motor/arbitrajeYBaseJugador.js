@@ -1,6 +1,18 @@
 // FASES 3-5 — motor_partido.js (1/8). Conversión desde el monolítico
 // con cortes en fronteras de declaración VALIDADAS POR PARSER. Paridad:
 // tools/test_paridad_logica.js. El juego real carga los monolíticos.
+// v15: cabecera de documentación
+// Parte 1/8 del motor: árbitros con criterio, penalti, calibración CALIB, atributos por posición y constructor base del jugador del motor.
+// Procede del monolítico motor_partido.js (misma lógica, paridad verificada por tests).
+// Contenido clave:
+//   - sortearArbitro: sortea árbitro con criterio permisivo/equilibrado/estricto (multiplicadores).
+//   - ejecutarPenalti: resuelve un penalti (xG por definición y portero) y registra suceso.
+//   - attrsMotor: atributos extendidos por posición (visión, centro, definición, colocación...).
+//   - factorEstado: multiplicador 0.78-1.06 por energía, forma, ritmo, confianza y moral.
+//   - factorEstadoC: versión cacheada por id de jugador.
+//   - crearJugadorMotorBase: estado del jugador en el partido (energía, fe, stats, coordenadas).
+//   - feActual: factor de estado en partido (localía +1.8%, lesionado ×0.75).
+//   - refrescarFe: recalcula fe de todos los jugadores del equipo.
 import { q } from "./equiposYCambios.js";
 import { clamp, moralPct, pick } from "../core/index.js";
 ;

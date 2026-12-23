@@ -1,6 +1,12 @@
 // FASES 3-5 — ui.js (11/26). Conversión desde el monolítico
 // con cortes en fronteras de declaración VALIDADAS POR PARSER. Paridad:
 // tools/test_paridad_logica.js. El juego real carga los monolíticos.
+// v15: cabecera de documentación
+// Vista Mercado: panel de filtros de fichajes (tipo, posición, media, valor, cláusula, edad, orden) y utilidad global de alertas temporales.
+// Procede del monolítico ui.js (misma lógica, paridad verificada por tests).
+// Contenido clave:
+//   - vistaMercado: mercado con filtros y paginación.
+//   - alerta: aviso global temporal.
 import { $, UI, el, esc } from "./baseInterfazYInicio.js";
 import { renderMercado } from "./resultadosMercadoYCesiones.js";
 import { q } from "../motor/index.js";

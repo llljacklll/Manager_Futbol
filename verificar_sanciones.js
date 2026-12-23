@@ -6,6 +6,8 @@
 //    (la roja de hoy no te libera hoy)
 // 5) masa: por partido del club, la suma decaea exactamente 1 por jugador
 //    sancionado del club (nadie decae doble)
+// v15: cabecera de documentación
+// Verificación del fix SAN-001: decay de 1 sanción por partido del club, sancionado fuera del once y retorno al cumplir.
 const fs = require("fs"), vm = require("vm"), path = require("path");
 const RAIZ = path.join(__dirname);
 const ctx = vm.createContext({ console, Math, JSON, Date, setTimeout });

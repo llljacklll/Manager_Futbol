@@ -1,6 +1,12 @@
 // FASES 3-5 — ui.js (14/26). Conversión desde el monolítico
 // con cortes en fronteras de declaración VALIDADAS POR PARSER. Paridad:
 // tools/test_paridad_logica.js. El juego real carga los monolíticos.
+// v15: cabecera de documentación
+// Vistas Finanzas (caja, masa salarial, conceptos y movimientos) e Instalaciones (estadio y 5 instalaciones con niveles y obras en curso).
+// Procede del monolítico ui.js (misma lógica, paridad verificada por tests).
+// Contenido clave:
+//   - vistaFinanzas: caja, masa salarial, conceptos y movimientos.
+//   - vistaInstalaciones: estadio y 5 instalaciones con obras.
 import { el, esc } from "./baseInterfazYInicio.js";
 import { pintarTodo } from "./panelPrincipalYResumen.js";
 import { alerta } from "./vistaMercadoYAlertas.js";

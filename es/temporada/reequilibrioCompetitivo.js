@@ -1,6 +1,12 @@
 // FASES 3-5 — engine2.js (13/19). Conversión desde el monolítico
 // con cortes en fronteras de declaración VALIDADAS POR PARSER. Paridad:
 // tools/test_paridad_logica.js. El juego real carga los monolíticos.
+// v15: cabecera de documentación
+// Módulo 13/19 de temporada: reequilibrio de las 9 competiciones por niveles, filiales y reparto por CCAA.
+// Procede del monolítico engine2.js (misma lógica, paridad verificada por tests).
+// Contenido clave:
+//   - gruposDeNivel: grupos RFEF por nivel (3 y 4).
+//   - reequilibrarLigas: ajusta filiales y tamaños exactos de las 9 competiciones por niveles y CCAA.
 import { nivelDe } from "../futbol/index.js";
 import { JG, clasificacion, rnd } from "../core/index.js";
 ;

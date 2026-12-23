@@ -4,6 +4,20 @@
 // mejora diaria con prob. que cae al acercarse al techo (potencial)
 // y al llevar muchos días en el mismo foco (monotonía).
 // ============================================================
+// v15: cabecera de documentación
+// Vestuario y mundo IA v2.2-2.4: entrenamiento por atributo con rendimientos decrecientes, liderazgo/capitanes, ánimo, conversaciones, entrenadores IA con destituciones.
+// Contenido clave:
+//   - asignarEntrenoAtributo: fija el foco de entrenamiento de atributo (reinicia monotonía al cambiar).
+//   - entrenoAtributoDiario: mejora diaria del atributo con decrecientes por monotonía y techo.
+//   - liderazgo: liderazgo 5-99: madurez, partidos, titularidad, calidad y personalidad.
+//   - elegirCapitanes: capitán y segundo por liderazgo entre los no cedidos.
+//   - animoVestuario: ánimo del grupo 0-100 ponderado por minutos con bonus del capitán.
+//   - descontentos: jugadores con motivo de queja (minutos, moral baja, impaciencia).
+//   - conversar: charla del entrenador (apoyo/exigencia/promesa) con cooldown de 7 días.
+//   - nuevoEntrenador: genera entrenador IA (táctica, jóvenes, vestuario, física, reputación).
+//   - asignarEntrenadoresMundo: asigna entrenador a todo club sin uno.
+//   - efectoEntrenador: efecto diario: desarrollo de jóvenes y recuperación de moral.
+//   - destitucionesIA: revisión mensual: destituye entrenadores IA con ≤3 puntos en 6 partidos.
 "use strict";
 
 // atributos entrenables por posición

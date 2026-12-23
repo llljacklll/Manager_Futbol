@@ -2,6 +2,9 @@
 // Cuerpos copiados VERBATIM de su fichero de origen (ver docs/auditoria/FUNCIONES_F1.json).
 // El juego real sigue cargando los monolíticos; paridad verificada por tests.
 
+// v15: cabecera de documentación
+// Constantes base del motor: nombres/apellidos procedurales, paleta de colores, posiciones, pesos de atributos y tipos de lesión.
+// Procede del monolítico engine.js (misma lógica, paridad verificada por tests).
 const APELLIDOS = ["García","Martínez","López","Sánchez","Pérez","Gómez","Fernández","Ruiz","Díaz","Moreno","Álvarez","Romero","Navarro","Torres","Domínguez","Vázquez","Ramos","Gil","Serrano","Blanco","Molina","Morales","Ortega","Delgado","Castro","Ortiz","Rubio","Marín","Sanz","Iglesias","Medina","Garrido","Cortés","Castillo","Santos","Lozano","Guerrero","Cano","Prieto","Méndez","Cruz","Calvo","Gallego","Vidal","León","Herrera","Peña","Flores","Cabrera","Campos","Vega","Fuentes","Carrasco","Díez","Caballero","Nieto","Reyes","Aguilar","Pascual","Herrero","Montero","Lobato","Ibarra","Soler","Bernal","Salas","Marcos","Carbajo","Cadenas","Freire","Fuster","Requena","Buendía","Planelles","Iborra","Tena","Chust","Villalba","Arruabarrena","Etxeberria","Zubiri","Guridi","Iturbe","Olaizola","Bengoetxea","Zaldua","Elustondo","Zubeldia","Aguirreche","Barrenetxea","Galarreta","Sancet","Vivian","Paredes","Jauregi","Prados","Serrano","Lucena","Alarcón","Vera","Bustos","Carmona","Bautista","Riquelme","Marín","España","Cifuentes","Castaño","Robles","Rosillo","Vílchez","Pereira","González","Barrios","Quintana","Ocampo","Mancuello","Acuña","Palacios","Correa","Villa","Ñíguez","Cazorla","Mata","Silva","Torreira","Vallejo","Hernández","Bellerín","Ceballos","Llorente","Morata","Olmo","Baena","Gutiérrez","Suárez","Trincão","Vinha","Costa","Ferreira","Da Silva","Nascimento","Oliveira","Cardoso","Fernandes","Gonçalves","Machado","Souza","Sant'Anna"];
 
 const DIAS_ANIO = 365;

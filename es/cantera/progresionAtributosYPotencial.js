@@ -1,6 +1,19 @@
 // FASES 3-5 — desarrollo.js (1/2). Conversión desde el monolítico
 // con cortes en fronteras de declaración VALIDADAS POR PARSER. Paridad:
 // tools/test_paridad_logica.js. El juego real carga los monolíticos.
+// v15: cabecera de documentación
+// Desarrollo del jugador: perfiles de progresión, potencial oculto/estimado, GRL y evolución diaria de atributos.
+// Procede del monolítico desarrollo.js (misma lógica, paridad verificada por tests).
+// Contenido clave:
+//   - perfilDesarrollo: fija el perfil de evolución (25% precoz, 53% normal, resto tardío).
+//   - edadPico: edad pico según posición y perfil (porteros duran más).
+//   - velDesarrollo: velocidad individual de desarrollo (talento × bonus profesional).
+//   - potencialReal: calcula y cachea el potencial real oculto (respeta el declarado ±3).
+//   - potencialEstimado: estima el potencial con error según nivel de ojeadores.
+//   - grlActual: GRL actual desde los atributos ponderados por posición.
+//   - grlEfectivo: GRL de hoy: actual + forma/energía/ritmo/confianza/moral (35-99).
+//   - probMejoraAtributo: probabilidad diaria de +1 atributo según edad, potencial e instalaciones.
+//   - evolucionAtributosDiaria: mejora diaria del atributo en foco y declive físico por edad.
 import { PESOS_MEDIA, clamp, mediaDesdeAtributos, moralPct, personalidadDe, pick, rnd } from "../core/index.js";
 import { nivelOjeadores, recalcularMediaBase } from "../temporada/index.js";
 ;

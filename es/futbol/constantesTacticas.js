@@ -2,6 +2,9 @@
 // Cuerpos copiados VERBATIM de su fichero de origen (ver docs/auditoria/FUNCIONES_F1.json).
 // El juego real sigue cargando los monolíticos; paridad verificada por tests.
 
+// v15: cabecera de documentación
+// Constantes del sistema táctico v3: selectores de 5 niveles, roles y mapeos rol-posición.
+// Procede del monolítico tactica.js (misma lógica, paridad verificada por tests).
 const ANCHURAS = ["muy_estrecha", "estrecha", "equilibrada", "amplia", "muy_amplia"];
 
 const ESTILOS_JUEGO = ["posesion", "equilibrado", "contraataque", "directo"];

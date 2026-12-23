@@ -1,6 +1,11 @@
 // FASES 3-5 — ui.js (4/26). Conversión desde el monolítico
 // con cortes en fronteras de declaración VALIDADAS POR PARSER. Paridad:
 // tools/test_paridad_logica.js. El juego real carga los monolíticos.
+// v15: cabecera de documentación
+// Vista Calendario: rejilla mensual con partidos de liga/copa/supercopa; jugados clicables y futuros con simulación hasta la fecha.
+// Procede del monolítico ui.js (misma lógica, paridad verificada por tests).
+// Contenido clave:
+//   - vistaPartidos: calendario mensual con resultados y simulación hasta fecha.
 import { UI, el, esc } from "./baseInterfazYInicio.js";
 import { pintarTodo } from "./panelPrincipalYResumen.js";
 import { abrirPartido } from "./detallePartido.js";

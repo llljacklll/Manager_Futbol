@@ -1,6 +1,12 @@
 // FASES 3-5 — negociacion.js (3/3). Conversión desde el monolítico
 // con cortes en fronteras de declaración VALIDADAS POR PARSER. Paridad:
 // tools/test_paridad_logica.js. El juego real carga los monolíticos.
+// v15: cabecera de documentación
+// Ejecución de cesiones: aceptación negociada de ofertas recibidas y cesión directa al club elegido por el usuario.
+// Procede del monolítico negociacion.js (misma lógica, paridad verificada por tests).
+// Contenido clave:
+//   - aceptarOfertaCesion: acepta/negocia oferta de cesión recibida (máx 3 rondas).
+//   - cederJugadorNegociado: cede al club elegido si el destino muestra interés.
 ;
 import { JG, clamp, clubUsuario, disponible, enVentanaFichajes, fmtM, rnd, valorReal } from "../core/index.js";
 import { registrarMovimiento } from "../temporada/index.js";

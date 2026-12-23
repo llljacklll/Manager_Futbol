@@ -10,10 +10,10 @@ const fs = require("fs"), path = require("path"), vm = require("vm");
 const ctx = vm.createContext({ console, Math, JSON, Date, setTimeout, process });
 for (const f of ["tactica.js", "data_real.js", "plantillas27.js", "plantillas_r1r2.js", "libres_reales.js",
   "engine.js", "engine2.js", "desarrollo.js", "vestuario_mundo.js", "negociacion.js", "prensa.js", "rumores.js"]) {
-  vm.runInContext(fs.readFileSync(path.join(__dirname, "..", f), "utf8"), ctx, { filename: f });
+  vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "..", f), "utf8"), ctx, { filename: f });
 }
 // motor con hooks de observación (strings únicos verificados)
-let MT = fs.readFileSync(path.join(__dirname, "..", "motor_partido.js"), "utf8");
+let MT = fs.readFileSync(path.join(__dirname, "..", "..", "motor_partido.js"), "utf8");
 MT = MT.replace("const r = centrar(eqAtk, eqDef, portador, balon, min, sucesos, marcador, esCasa);",
   "const r = centrar(eqAtk, eqDef, portador, balon, min, sucesos, marcador, esCasa);\n      if (globalThis._AUD) globalThis._AUD.centro(r && r.motivo);");
 MT = MT.replace("const res = simularPosesion(eqAtk, eqDef, balon, min, sucesos, marcador, esCasa);",

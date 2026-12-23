@@ -2,6 +2,16 @@
 // Cuerpos copiados VERBATIM de su fichero de origen (ver docs/auditoria/FUNCIONES_F1.json).
 // El juego real sigue cargando los monolíticos; paridad verificada por tests.
 
+// v15: cabecera de documentación
+// Cálculo del once y banquillo: prioriza once del usuario (V3 o clásico) y si no selección automática por huecos con emergencias.
+// Procede del monolítico engine2.js (misma lógica, paridad verificada por tests).
+// Contenido clave:
+//   - alineacion: arma el once: onceV3/onceManual del usuario o automático por huecos con emergencias.
+//   - completarAlineacion: construye el banquillo de 9 cubriendo cada puesto del once.
+//   - estrellasRelativas: 0,5-5★ relativas entre el peor y el mejor once del juego (cacheado).
+//   - factorPosicion: factor de rendimiento al jugar fuera de posición (secundaria 1, afín 0.97, POR 0.55).
+//   - fuerzaOnce: fuerza del once: media efectiva × factor posición + ciudad deportiva + localía.
+//   - huecosDelClub: huecos efectivos del club (huecosCustom editados o formación base).
 import { JG, POS_AFIN, POS_LINEA, clamp, disponible, mediaEfectiva } from "../core/index.js";
 import { ROL_AFIN, ROL_POS } from "./constantesTacticas.js";
 import { obtenerHuecosFormacion } from "./huecosFormacion.js";

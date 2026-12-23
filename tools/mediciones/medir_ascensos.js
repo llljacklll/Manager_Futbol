@@ -1,7 +1,7 @@
 const fs = require('fs'), vm = require('vm'), path = require('path');
 const ctx = vm.createContext({ console, Math, JSON, Date, process });
 for (const f of ['tactica.js','data_real.js','plantillas27.js','plantillas_r1r2.js','libres_reales.js','engine.js','engine2.js','motor_partido.js','desarrollo.js','vestuario_mundo.js','negociacion.js','prensa.js','rumores.js']) {
-  vm.runInContext(fs.readFileSync(path.join(__dirname, "..", f), 'utf8'), ctx, { filename: f });
+  vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "..", f), 'utf8'), ctx, { filename: f });
 }
 vm.runInContext(`
   globalThis._SIN_SNAPSHOTS = true;

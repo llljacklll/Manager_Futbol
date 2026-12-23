@@ -2,6 +2,9 @@
 // F1: engine.00/01/04 disueltos; sus símbolos viven en los módulos nuevos.
 // engine.01 reducido (generarPlantilla), engine.02 (generarCantera) y
 // engine.03 (cargarPlantillasReales) esperan a F3.
+// v15: cabecera de documentación
+// Barrel de core: agrega estado, constantes, utilidades, jugadores, clubes, consultas y generadores.
+// Procede del monolítico engine.js (misma lógica, paridad verificada por tests).
 export * from "./estadoGlobal.js";
 export * from "./constantes.js";
 export * from "./utilidades.js";

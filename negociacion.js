@@ -16,6 +16,20 @@
 //  · Al pedir una cesión, el club dueño puede pedir un coste y
 //    negociar; también puede rechazar.
 // ============================================================
+// v15: cabecera de documentación
+// Negociaciones v2.2: transferencias en dos fases (club → contrato con jugador) con estabilidad/cooldown de 7 días, agentes libres convergentes y cesiones con ofertas IA.
+// Contenido clave:
+//   - precioSolicitado: precio de partida del vendedor (valor ×1.25 ajustado por rumor/nivel/estrella).
+//   - flexibilidadVendedor: margen máximo de bajada del vendedor (5-45%).
+//   - sueldoPide: sueldo que pide el jugador según destino, personalidad y exposición.
+//   - negDe: estado persistente de la negociación por jugador (rondas, estabilidad, fase).
+//   - negEnCooldown: true si la negociación está en espera (7 días) tras ruptura.
+//   - negociarConClub: fase 1 con el vendedor: acepta/contraroferta/rechaza/rompe según estabilidad.
+//   - negociarContratoJugador: fase 2: contrato con el jugador (contraofertas convergentes, máx 4 rondas).
+//   - negociarLibre: negociación convergente con agente libre por sueldo.
+//   - iaOfertasCesiones: oferta de cesión de un club IA por un jugador cedible del usuario.
+//   - aceptarOfertaCesion: acepta/negocia oferta de cesión recibida (máx 3 rondas).
+//   - cederJugadorNegociado: cede al club elegido si el destino muestra interés.
 "use strict";
 
 // ---------- utilidades de negociación ----------

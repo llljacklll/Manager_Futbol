@@ -1,6 +1,16 @@
 // FASES 3-5 — engine2.js (7/19). Conversión desde el monolítico
 // con cortes en fronteras de declaración VALIDADAS POR PARSER. Paridad:
 // tools/test_paridad_logica.js. El juego real carga los monolíticos.
+// v15: cabecera de documentación
+// Módulo 7/19 de temporada: ventana de fichajes, oferta del usuario a club/jugador y ejecución de traspasos y cesiones.
+// Procede del monolítico engine2.js (misma lógica, paridad verificada por tests).
+// Contenido clave:
+//   - ofertaUsuarioAJugador: oferta del usuario: agente libre (negociarLibre) o club (fase 1 negociarConClub).
+//   - traspasoLibre: ficha un agente libre (contrato en días, noticia, cierre de filtración).
+//   - ejecutarTraspaso: traspaso entre clubes: plantillas, contrato, movimientos financieros y registro.
+//   - cederJugador: cesión a destino elegido (delega en negociación).
+//   - listarClubesParaCesion: destinos válidos de cesión para el usuario.
+//   - generarLibresIniciales: crea los ~50 agentes libres 2026/27 desde LIBRES_2026.
 import { cederJugadorNegociado, sueldoPide } from "../fichajes/index.js";
 import { prensaFichaje } from "../prensa/index.js";
 import { cerrarFiltracion, rumorFichajeReal } from "../rumores/index.js";

@@ -8,7 +8,7 @@ const fs = require("fs");
 const path = require("path");
 const { execSync } = require("child_process");
 
-const RAIZ = path.join(__dirname, "..");
+const RAIZ = path.join(__dirname, "..", "..");
 
 // lista real: asignaciones window.X = al inicio de línea en ui.js
 const src = fs.readFileSync(path.join(RAIZ, "ui.js"), "utf8");
@@ -34,7 +34,7 @@ if (faltan.length) {
 // declaración function: para esos, el módulo de interfaz exporta la arrow
 // como const. Verificar que la exportación exista es lo de arriba.
 const modulo = `// FASE 6 — puente globalThis de los handlers onclick inline (diseño 1C.1).
-// Generado por tools/gen_fase6_ui.js desde la lista REAL de window.* de
+// Generado por tools/generadores/gen_fase6_ui.js desde la lista REAL de window.* de
 // ui.js (${handlers.length} handlers). ÚNICO sitio autorizado de escritura al
 // global (condición A del auditor: el módulo ES es la fuente; el global es
 // referencia para los onclick="..." de los template strings de la UI).

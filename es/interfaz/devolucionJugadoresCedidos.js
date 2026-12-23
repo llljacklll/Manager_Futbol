@@ -1,6 +1,9 @@
 // FASES 3-5 — ui.js (21/26). Conversión desde el monolítico
 // con cortes en fronteras de declaración VALIDADAS POR PARSER. Paridad:
 // tools/test_paridad_logica.js. El juego real carga los monolíticos.
+// v15: cabecera de documentación
+// Acción de devolver al club dueño un jugador cedido en el club del usuario.
+// Procede del monolítico ui.js (misma lógica, paridad verificada por tests).
 import { esc } from "./baseInterfazYInicio.js";
 import { pintarTodo } from "./panelPrincipalYResumen.js";
 import { cerrarModal, msgFicha } from "./fichaJugadorYModal.js";

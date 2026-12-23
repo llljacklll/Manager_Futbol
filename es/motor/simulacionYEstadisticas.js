@@ -1,6 +1,13 @@
 // FASES 3-5 — motor_partido.js (8/8). Conversión desde el monolítico
 // con cortes en fronteras de declaración VALIDADAS POR PARSER. Paridad:
 // tools/test_paridad_logica.js. El juego real carga los monolíticos.
+// v15: cabecera de documentación
+// Parte 8/8 del motor: bucle principal del partido (90'+descuento), snapshots para replay y estadísticas/notas finales.
+// Procede del monolítico motor_partido.js (misma lógica, paridad verificada por tests).
+// Contenido clave:
+//   - simularPartidoAcciones: bucle principal del partido (90'+descuento): posesiones, snapshots, stats.
+//   - resumenStats: stats de equipo (posesión, disparos, xG, pases, tarjetas) desde el motor.
+//   - notasDelPartido: nota por jugador desde su participación real.
 import { ARBITRO, _cacheFactor, refrescarFe, sortearArbitro } from "./arbitrajeYBaseJugador.js";
 import { equipoMotor, ventanaCambios } from "./equiposYCambios.js";
 import { _mco } from "./probabilidadesYModeloXG.js";

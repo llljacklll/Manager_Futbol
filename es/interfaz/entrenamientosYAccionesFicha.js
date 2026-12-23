@@ -1,6 +1,12 @@
 // FASES 3-5 — ui.js (20/26). Conversión desde el monolítico
 // con cortes en fronteras de declaración VALIDADAS POR PARSER. Paridad:
 // tools/test_paridad_logica.js. El juego real carga los monolíticos.
+// v15: cabecera de documentación
+// Vista Entrenamientos (ritmo global, focos colectivos e individuales) y botones extra de la ficha (recuperar cedido, subir/bajar/fijar filial).
+// Procede del monolítico ui.js (misma lógica, paridad verificada por tests).
+// Contenido clave:
+//   - vistaEntrenamientos: focos individuales + ritmo global + foco colectivo.
+//   - accionesExtraFicha: botones contextuales de ficha (cedido, filial).
 import { el, esc, estadoJugador, medCls } from "./baseInterfazYInicio.js";
 import { pintarTodo } from "./panelPrincipalYResumen.js";
 import { energiaTxt, formaTxt, moralTxt, pctTxt } from "./plantillaYEstadoJugador.js";

@@ -1,6 +1,14 @@
 // FASES 3-5 — engine2.js (18/19). Conversión desde el monolítico
 // con cortes en fronteras de declaración VALIDADAS POR PARSER. Paridad:
 // tools/test_paridad_logica.js. El juego real carga los monolíticos.
+// v15: cabecera de documentación
+// Módulo 18/19 de temporada: flujo filial↔primer equipo (subir/bajar/fijar) y confianza mensual de la directiva.
+// Procede del monolítico engine2.js (misma lógica, paridad verificada por tests).
+// Contenido clave:
+//   - subirAlPrimerEquipo: sube del filial al primer equipo con marcas delFilial.
+//   - bajarAlFilial: baja al filial (solo subidos no fijados).
+//   - fijarEnPrimerEquipo: fija para siempre en el primer equipo.
+//   - minDesdeUltimoPartido: días desde el último partido del jugador.
 import { DIAS_ANIO, JG, clamp, disponible, enVentanaFichajes, fmtM, posicionesDe, rnd, sueldoDesdeMedia, valorReal } from "../core/index.js";
 ;
 

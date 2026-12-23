@@ -9,13 +9,13 @@
 //   · Se descartan candidatos cuyo corte deixe un local cruzado REASIGNADO
 //     en la cola (la copia del parámetro no propagaría la reasignación).
 //   · Si la cola contiene `return`, la cadena propaga el return.
-// Ejecutar DESPUÉS de gen_fases35_logica.js (parte del pipeline es/).
+// Ejecutar DESPUÉS de generadores/gen_fases35_logica.js (parte del pipeline es/).
 "use strict";
 const fs = require("fs");
 const path = require("path");
 const { execFileSync } = require("child_process");
 
-const RAIZ = path.join(__dirname, "..");
+const RAIZ = path.join(__dirname, "..", "..");
 const LIMITE = 10240;
 
 function compila(texto, etiqueta) {

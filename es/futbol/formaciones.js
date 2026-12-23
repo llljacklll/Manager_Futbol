@@ -2,6 +2,9 @@
 // Cuerpos copiados VERBATIM de su fichero de origen (ver docs/auditoria/FUNCIONES_F1.json).
 // El juego real sigue cargando los monolíticos; paridad verificada por tests.
 
+// v15: cabecera de documentación
+// Definición de las 15 formaciones con rol y coordenadas x/y de sus 11 huecos.
+// Procede del monolítico tactica.js (misma lógica, paridad verificada por tests).
 const FORMACIONES_DATA = {
   "4-3-3": [
     ["por", 50, 5], ["ld", 84, 22], ["dfc", 64, 19], ["dfc", 36, 19], ["li", 16, 22],

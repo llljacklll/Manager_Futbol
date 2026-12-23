@@ -1,6 +1,12 @@
 // FASES 3-5 — prensa.js (3/5). Conversión desde el monolítico
 // con cortes en fronteras de declaración VALIDADAS POR PARSER. Paridad:
 // tools/test_paridad_logica.js. El juego real carga los monolíticos.
+// v15: cabecera de documentación
+// Parte 3/5 de prensa: constructor de noticias, contraste de declaraciones con la realidad y gancho de fichajes.
+// Procede del monolítico prensa.js (misma lógica, paridad verificada por tests).
+// Contenido clave:
+//   - prensaFichaje: noticia y expectativa al fichar (bombazo o apuesta de futuro).
+//   - noticia: constructor de noticia (id, tipo, título, texto, día, temporada).
 import { PERIODISTAS, medioDe, prensaInit } from "./periodistasYRelacionPrensa.js";
 import { JG, clamp, clubUsuario, fmtM } from "../core/index.js";
 

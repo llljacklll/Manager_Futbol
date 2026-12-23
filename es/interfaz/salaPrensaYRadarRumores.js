@@ -1,6 +1,11 @@
 // FASES 3-5 — ui.js (25/26). Conversión desde el monolítico
 // con cortes en fronteras de declaración VALIDADAS POR PARSER. Paridad:
 // tools/test_paridad_logica.js. El juego real carga los monolíticos.
+// v15: cabecera de documentación
+// Vista Prensa: ambiente (afición, expectativa, tensión), rueda de prensa interactiva, radar de rumores vivos con respuestas, relaciones con los 7 periodistas y titulares.
+// Procede del monolítico ui.js (misma lógica, paridad verificada por tests).
+// Contenido clave:
+//   - vistaPrensa: sala de prensa: rueda, radar de rumores, relaciones y titulares.
 import { UI, el, esc } from "./baseInterfazYInicio.js";
 import { responder } from "./ofertasRecibidasYCesiones.js";
 import { diaActual, responderPrensa, responderRumorUI, verHistorialPeriodista } from "./respuestasPrensaYPeriodistas.js";

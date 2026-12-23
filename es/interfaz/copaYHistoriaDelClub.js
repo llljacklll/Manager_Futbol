@@ -1,6 +1,12 @@
 // FASES 3-5 — ui.js (16/26). Conversión desde el monolítico
 // con cortes en fronteras de declaración VALIDADAS POR PARSER. Paridad:
 // tools/test_paridad_logica.js. El juego real carga los monolíticos.
+// v15: cabecera de documentación
+// Vistas Copa (bracket por rondas, Supercopa y palmarés) e Historia (palmarés del club, leyendas goleadoras y campeones recientes).
+// Procede del monolítico ui.js (misma lógica, paridad verificada por tests).
+// Contenido clave:
+//   - vistaCopa: bracket de copa, Supercopa y palmarés.
+//   - vistaHistoria: palmarés, leyendas y títulos del año pasado.
 import { el, esc } from "./baseInterfazYInicio.js";
 import { JG, clubUsuario, fechaTexto, nombreTemporada } from "../core/index.js";
 import { COPA_FASES } from "../temporada/index.js";

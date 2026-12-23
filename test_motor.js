@@ -1,6 +1,8 @@
 // ============================================================
 // TEST MOTOR v1.3 — feedback del usuario punto por punto
 // ============================================================
+// v15: cabecera de documentación
+// Test integral del motor v1.3-2.1 punto por punto (F1-F22) con RNG determinista mulberry32 solo en tests.
 const path = require("path");
 const fs = require("fs");
 const vm = require("vm");

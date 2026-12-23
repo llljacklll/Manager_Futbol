@@ -1,6 +1,17 @@
 // FASES 3-5 — ui.js (1/26). Conversión desde el monolítico
 // con cortes en fronteras de declaración VALIDADAS POR PARSER. Paridad:
 // tools/test_paridad_logica.js. El juego real carga los monolíticos.
+// v15: cabecera de documentación
+// Base de la interfaz: estado UI, pestañas del menú, utilidades de render (DOM, escape, colores), pantalla de inicio y helpers de jugador (contrato, cesión, estado).
+// Procede del monolítico ui.js (misma lógica, paridad verificada por tests).
+// Contenido clave:
+//   - pintarInicio: pantalla de selección de equipo con filtro de búsqueda.
+//   - iniciarPartida: arranca nuevaPartida con club elegido/inventado.
+//   - pintarMenu: pestañas del menú con badge de ofertas pendientes.
+//   - contratoTexto: texto de contrato restante (aviso <6m).
+//   - etiquetaCesion: etiquetas Cedido a/por.
+//   - estadoJugador: badge de lesión o sanción.
+//   - estrellasHTML: 5 estrellas a partir de valor decimal.
 import { solicitarPintado } from "./repintado.js";
 import { guardarPartida } from "./persistenciaYFinTemporada.js";
 import { q } from "../motor/index.js";

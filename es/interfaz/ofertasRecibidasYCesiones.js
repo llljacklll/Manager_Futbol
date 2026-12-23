@@ -1,6 +1,11 @@
 // FASES 3-5 — ui.js (13/26). Conversión desde el monolítico
 // con cortes en fronteras de declaración VALIDADAS POR PARSER. Paridad:
 // tools/test_paridad_logica.js. El juego real carga los monolíticos.
+// v15: cabecera de documentación
+// Vista Ofertas: ofertas de compra recibidas, cierre de contratos de fichajes propios (fase jugador) y ofertas de cesión con negociación de coste.
+// Procede del monolítico ui.js (misma lógica, paridad verificada por tests).
+// Contenido clave:
+//   - vistaOfertas: ofertas recibidas, cierre de fichajes y ofertas de cesión.
 import { $, el, esc } from "./baseInterfazYInicio.js";
 import { pintarTodo } from "./panelPrincipalYResumen.js";
 import { cerrarModal } from "./fichaJugadorYModal.js";

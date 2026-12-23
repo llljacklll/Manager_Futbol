@@ -2,6 +2,8 @@
 // FASE 0 (auditor, punto 10): comprueba que ningún fichero de código supera
 // 10 KB. Uso: node tools/comprobarTamanoArchivos.js [raíz]
 // Sale con código 1 si hay infracciones (apto para CI).
+// v15: cabecera de documentación
+// Comprueba que ningún .js/.html supere 10 KB (límite del auditor); exit 1 si hay infracciones.
 const fs = require("fs"), path = require("path");
 const raiz = path.resolve(process.argv[2] || path.join(__dirname, ".."));
 const LIMITE = 10 * 1024;

@@ -1,6 +1,15 @@
 // FASES 3-5 — engine2.js (17/19). Conversión desde el monolítico
 // con cortes en fronteras de declaración VALIDADAS POR PARSER. Paridad:
 // tools/test_paridad_logica.js. El juego real carga los monolíticos.
+// v15: cabecera de documentación
+// Módulo 17/19 de temporada: foco de posición, recuperación de cedidos con coste, mercado de cedibles y cesión negociada.
+// Procede del monolítico engine2.js (misma lógica, paridad verificada por tests).
+// Contenido clave:
+//   - asignarEntrenoPosicion: fija la posición objetivo del reentrenamiento (porteros excluidos).
+//   - costeRecuperarCedido: coste de recuperar un cedido (salario restante + indemnización).
+//   - recuperarCedido: trae de vuelta al cedido pagando la penalización.
+//   - listarCedibles: mercado de jugadores que otros clubes prestarían.
+//   - pedirCesion: cesión entrante negociada: % sueldo, duración, opción y contraoferta del dueño.
 import { DIAS_ANIO, DIAS_TEMPORADA, JG, POS_LINEA, POS_NOMBRE, clamp, clubUsuario, fmtM, mediaDesdeAtributos, pick, posicionesDe } from "../core/index.js";
 import { registrarMovimiento } from "./economiaDiariaYEventos.js";
 ;

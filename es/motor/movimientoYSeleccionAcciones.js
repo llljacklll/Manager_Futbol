@@ -1,6 +1,22 @@
 // FASES 3-5 — motor_partido.js (4/8). Conversión desde el monolítico
 // con cortes en fronteras de declaración VALIDADAS POR PARSER. Paridad:
 // tools/test_paridad_logica.js. El juego real carga los monolíticos.
+// v15: cabecera de documentación
+// Parte 4/8 del motor: movimiento defensivo, volteo de marco, selección de receptor/tirador y tiempos de acciones.
+// Procede del monolítico motor_partido.js (misma lógica, paridad verificada por tests).
+// Contenido clave:
+//   - destinoDefensor: forma defensiva espejo: línea, compactidad, presión y cobertura.
+//   - moverJugadores: interpola posiciones de los 22 hacia sus destinos y baja cooldowns.
+//   - voltearMarco: espeja todas las posiciones y el balón al cambiar la posesión.
+//   - jugadorMasCercanoExcepto: jugador más cercano a un punto excluyendo un rol.
+//   - lineaPaseBloqueada: muestrea el segmento de pase buscando interceptadores a <7.
+//   - elegirReceptor: puntúa receptores: avance, sesgo por rol, presión, línea cortada y visión.
+//   - segAccion: segundos que consume una acción según ritmo y contraataque.
+//   - muertoTras: tiempo muerto tras cada final de jugada.
+//   - elegirPonderado: elección aleatoria ponderada por función de peso.
+//   - mejorLanzador: mejor lanzador de balón parado (centro/definición/visión).
+//   - lanzadorPenalti: top-3 definidores ponderado al cuadrado.
+//   - elegirTirador: quién dispara: ponderación por rol y definición; el portador pasa a asistente.
 import { CALIB } from "./arbitrajeYBaseJugador.js";
 import { dist, q } from "./equiposYCambios.js";
 import { _mco, destinoAtacante, lerpV, limitarCampo, presionEn } from "./probabilidadesYModeloXG.js";

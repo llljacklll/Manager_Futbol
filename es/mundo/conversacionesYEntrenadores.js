@@ -1,6 +1,15 @@
 // FASES 3-5 — vestuario_mundo.js (2/2). Conversión desde el monolítico
 // con cortes en fronteras de declaración VALIDADAS POR PARSER. Paridad:
 // tools/test_paridad_logica.js. El juego real carga los monolíticos.
+// v15: cabecera de documentación
+// Conversaciones del entrenador con jugadores y sistema de entrenadores IA (creación, efecto diario y destituciones).
+// Procede del monolítico vestuario_mundo.js (misma lógica, paridad verificada por tests).
+// Contenido clave:
+//   - conversar: charla del entrenador (apoyo/exigencia/promesa) con cooldown de 7 días.
+//   - nuevoEntrenador: genera entrenador IA (táctica, jóvenes, vestuario, física, reputación).
+//   - asignarEntrenadoresMundo: asigna entrenador a todo club sin uno.
+//   - efectoEntrenador: efecto diario: desarrollo de jóvenes y recuperación de moral.
+//   - destitucionesIA: revisión mensual: destituye entrenadores IA con ≤3 puntos en 6 partidos.
 import { JG, PESOS_MEDIA, clamp, clubUsuario, moralPct, personalidadDe, pick, rnd } from "../core/index.js";
 import { recalcularMediaBase } from "../temporada/index.js";
 ;

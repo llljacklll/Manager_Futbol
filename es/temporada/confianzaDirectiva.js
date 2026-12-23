@@ -1,6 +1,11 @@
 // FASES 3-5 — engine2.js (19/19). Conversión desde el monolítico
 // con cortes en fronteras de declaración VALIDADAS POR PARSER. Paridad:
 // tools/test_paridad_logica.js. El juego real carga los monolíticos.
+// v15: cabecera de documentación
+// Módulo 19/19 de temporada: revisión mensual de confianza del presidente según posición vs objetivo y racha.
+// Procede del monolítico engine2.js (misma lógica, paridad verificada por tests).
+// Contenido clave:
+//   - evaluarConfianzaMensual: confianza de directiva mensual según posición vs objetivo y racha.
 import { JG, clamp, clasificacion } from "../core/index.js";
 ;
 

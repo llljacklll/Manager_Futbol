@@ -13,6 +13,24 @@
 //   sim (simpatía), con (confianza), res (respeto), ren (rencor),
 //   inf (influencia) — evolucionan. Fijos: agresividad,
 //   profesionalidad. personalidad: cómo ponderan cada respuesta.
+// v15: cabecera de documentación
+// Prensa v2.7: 7 periodistas con personalidad, memoria de declaraciones y atributos evolutivos (simpatía/confianza/respeto/rencor/influencia), noticias contextuales y ruedas de prensa interactivas.
+// Contenido clave:
+//   - prensaInit: inicializa el estado persistente JG.prensa (periodistas, rachas, séquito).
+//   - medioDe: medio actual del periodista (respeta traspasos entre temporadas).
+//   - periRegistrar: guarda en la memoria del periodista (últimas 25 interacciones).
+//   - periEfecto: aplica a los atributos del periodista el efecto de una respuesta.
+//   - tensionConPrensa: tensión global con la prensa ponderada por influencia.
+//   - prensaTrasPartido: gancho tras el partido: rachas, expectativa, verificación de declaraciones, noticias.
+//   - verificarDeclaraciones: contrasta declaraciones pasadas con los hechos (rescates, defensas, exigencias).
+//   - prensaFichaje: noticia y expectativa al fichar (bombazo o apuesta de futuro).
+//   - noticia: constructor de noticia (id, tipo, título, texto, día, temporada).
+//   - generarRuedaPrensa: genera hasta 4 preguntas contextuales con 3 respuestas cada una.
+//   - responderRueda: aplica la respuesta elegida: efectos, memoria, moral y noticia con tono.
+//   - prometerMinutos: registra promesa de minutos (moral +0.8, memoria de 2 periodistas).
+//   - prensaLigaDia: noticias IA diarias del estado de la liga (líder/colista).
+//   - evolucionPeriodistas: verano: deriva de influencia, rencor -6 y cambios de medio.
+//   - animoAficion: ánimo de la afición según expectativa (eufórica→indignada).
 const PERIODISTAS = [
   { id: 1, nombre: "Tomás Roncero", medio: "Diario Deportivo", personalidad: "provocador",
     descripcion: "Busca contradicciones y titulares llamativos. Recuerda sobre todo las respuestas hostiles.",

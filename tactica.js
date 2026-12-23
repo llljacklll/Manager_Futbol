@@ -9,6 +9,14 @@
 // rival. Coherente con PUESTO_XY/motor anterior, pero por HUECO, no
 // por puesto: dos MC de un 4-4-2 ya no se solapan (AUD-TAC-002).
 // ============================================================
+// v15: cabecera de documentación
+// Sistema táctico v3: fuente única de las 15 formaciones con 11 huecos (x%, y%, rol), escalas de mentalidad/presión/línea/anchura/ritmo/estilo y normalización de tácticas v3.
+// Contenido clave:
+//   - obtenerHuecosFormacion: devuelve los 11 huecos {indice, rol, x, y, lado} de una formación.
+//   - huecosFormacionValidos: valida 11 huecos, coordenadas únicas y exactamente 1 portero.
+//   - posDeHueco: posición natural que cubre cada rol.
+//   - nivelDe: índice 0-4 de un selector táctico (default 2, equilibrada).
+//   - normalizarTacticaV3: normaliza tácticas antiguas a los 5 niveles v3 (incluye onceV3/onceManual).
 "use strict";
 
 // roles tácticos de cada hueco (determinan movimiento y decisiones)

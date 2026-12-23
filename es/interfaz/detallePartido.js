@@ -1,6 +1,11 @@
 // FASES 3-5 — ui.js (3/26). Conversión desde el monolítico
 // con cortes en fronteras de declaración VALIDADAS POR PARSER. Paridad:
 // tools/test_paridad_logica.js. El juego real carga los monolíticos.
+// v15: cabecera de documentación
+// Modal de resumen de un partido jugado: marcador, crónica minuto a minuto, stats comparadas con barras, onces con notas y botón de replay.
+// Procede del monolítico ui.js (misma lógica, paridad verificada por tests).
+// Contenido clave:
+//   - abrirPartido: modal de partido: crónica, stats, alineaciones y botón de replay.
 import { $, el, esc } from "./baseInterfazYInicio.js";
 import { cerrarModal } from "./fichaJugadorYModal.js";
 import { abrirReplay } from "./reproduccionPartido.js";

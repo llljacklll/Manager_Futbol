@@ -1,6 +1,16 @@
 // FASES 3-5 — ui.js (5/26). Conversión desde el monolítico
 // con cortes en fronteras de declaración VALIDADAS POR PARSER. Paridad:
 // tools/test_paridad_logica.js. El juego real carga los monolíticos.
+// v15: cabecera de documentación
+// Vista Plantilla: tabla completa con indicadores (energía, forma, moral, ritmo, confianza), etiquetas de cesión, aviso de contratos y sección de cedidos con coste de recuperación.
+// Procede del monolítico ui.js (misma lógica, paridad verificada por tests).
+// Contenido clave:
+//   - vistaPlantilla: tabla de plantilla con indicadores y sección de cedidos.
+//   - energiaTxt: celda coloreada de energía.
+//   - formaTxt: celda coloreada de forma.
+//   - moralTxt: celda coloreada de moral.
+//   - pctTxt: celda de porcentaje.
+//   - tendencia: flecha ▲▼ si el valor cambió respecto a ayer.
 import { contratoTexto, el, esc, estadoJugador, etiquetaCesion, medCls } from "./baseInterfazYInicio.js";
 import { abrirFichaJugador } from "./fichaJugadorYModal.js";
 import { recuperarCedidoUI } from "./entrenamientosYAccionesFicha.js";

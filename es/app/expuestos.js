@@ -1,8 +1,11 @@
 // FASE 6 — puente globalThis de los handlers onclick inline (diseño 1C.1).
-// Generado por tools/gen_fase6_ui.js desde la lista REAL de window.* de
+// Generado por tools/generadores/gen_fase6_ui.js desde la lista REAL de window.* de
 // ui.js (46 handlers). ÚNICO sitio autorizado de escritura al
 // global (condición A del auditor: el módulo ES es la fuente; el global es
 // referencia para los onclick="..." de los template strings de la UI).
+// v15: cabecera de documentación
+// Puente globalThis de los 46 handlers onclick inline de la UI más API de persistencia/render (única escritura autorizada al global).
+// Procede del monolítico ui.js (misma lógica, paridad verificada por tests).
 "use strict";
 
 import { abandonarFichaje, abrirFichaJugador, abrirPartido, abrirReplay, aceptarContraCesion, bajarFilialUI, borrarOnceManual, buscarOjeadores, cargarOnceGuardado, cerrarContrato, cerrarModal, contraoferta, devolverCedidoUI, enviarPedirCesion, exportarPartida, ficharOjeado, fijar1erUI, formCeder, formOferta, formRenovar, guardarOnceManual, guardarTacticaPersonalizada, hablarCon, hacerCesion, hacerCesionOferta, hacerConversacion, hacerOferta, hacerRenovar, jugarMiPartidoUI, mPag, mejorar, pedirCesionUI, promover, rechazarCesion, recuperarCedidoUI, reiniciarPartida, responder, responderCesion, responderPrensa, responderRumorUI, subir1erUI, toggleEditarTactica, toggleTransferible, verHistorialPeriodista, verResultadoDirecto, verSimulacionPartido } from "../interfaz/index.js";

@@ -3,6 +3,56 @@
 // aleatorias, alineaciones por posición específica, XI manual,
 // partidos con sustituciones (5 en 3 ventanas) y eventos.
 // ============================================================
+// v15: cabecera de documentación
+// Motor 2/2: calendario, alineaciones, simulación de partido, avance diario (prensa, mercado IA, finanzas, obras, copa), fin de temporada con ascensos/descensos y acciones de gestión del usuario.
+// Contenido clave:
+//   - generarCalendario: calendario round-robin (método círculo) barajado con localías alternas.
+//   - planificarTemporada: asigna día de juego a cada jornada de cada competición.
+//   - alineacion: arma el once: onceV3/onceManual del usuario o automático por huecos con emergencias.
+//   - completarAlineacion: construye el banquillo de 9 cubriendo cada puesto del once.
+//   - factorPosicion: factor de rendimiento al jugar fuera de posición (secundaria 1, afín 0.97, POR 0.55).
+//   - fuerzaOnce: fuerza del once: media efectiva × factor posición + ciudad deportiva + localía.
+//   - cumplirSanciones: decae 1 partido de sanción a toda la plantilla tras alinear.
+//   - simularPartido: partido completo: motor de acciones + volcado de minutos/fatiga/tarjetas + taquilla + tablas.
+//   - aplicarGolesDelMotor: vuelca los sucesos del motor a la crónica clásica ordenada por minuto.
+//   - notaJugadorMotor: nota 3-10 del jugador desde su participación real (goles, pases, paradas, faltas).
+//   - jugarPartidoEquipo: aplica minutos, desgaste, tarjetas/sanciones, nota e indicadores a cada participante.
+//   - avanzarDia: un día de juego: entrenadores, cesiones IA, confianza, ojeadores, jornadas, copa, prensa, rumores, finanzas, mercado IA, obras.
+//   - eventosDiariosJugadores: rutina diaria por jugador: lesiones, recuperación, contratos, entrenamientos y evolución.
+//   - registrarMovimiento: apunta un ingreso/gasto en finanzas del club (poda a 800 movimientos).
+//   - finanzasDiarias: sueldos, mantenimiento, generales, comercial y tienda (1/365 diario).
+//   - ingresosTiendaDia: ingreso diario de tienda según aforo, estrellas, nivel y racha.
+//   - ingresosTV: ingreso anual de TV estimado por nivel y fuerza.
+//   - calcularPresupuestoSalarial: presupuesto salarial anual desde TV+comercial+taquilla (×0.6).
+//   - mejorarInstalacion: inicia una obra validando duplicado, máximo, coste y caja.
+//   - avanzarObras: descuenta días de obras y aplica niveles terminados (estadio +5000 localidades).
+//   - valorReal: valor ajustado por contrato corto y edad.
+//   - enVentanaFichajes: true en ventanas de agosto (días ≤30) y enero (180-225).
+//   - generarLibresIniciales: crea los ~50 agentes libres 2026/27 desde LIBRES_2026.
+//   - ofertaUsuarioAJugador: oferta del usuario: agente libre (negociarLibre) o club (fase 1 negociarConClub).
+//   - traspasoLibre: ficha un agente libre (contrato en días, noticia, cierre de filtración).
+//   - ejecutarTraspaso: traspaso entre clubes: plantillas, contrato, movimientos financieros y registro.
+//   - iaFichajes: mercado IA: refuerzos probabilísticos por necesidad + relleno de emergencia.
+//   - decisionVendedor: umbral de venta del club IA según nivel, estrella, transferible y contrato.
+//   - registrarOfertaRecibida: crea oferta pendiente en la bandeja del usuario (expira a 30 días).
+//   - responderOferta: acepta/rechaza una oferta recibida (ejecuta traspaso o baja moral).
+//   - iaCesiones: cada 60 días los clubes IA ceden jóvenes sin sitio a categorías afines.
+//   - buscarCanterano: lanza búsqueda de ojeadores por zona/posición con coste y espera.
+//   - iniciarCopa: sortea la Copa del Rey (L1+L2+14 R1, cruces aleatorios).
+//   - jugarCopaSiToca: juega la ronda de copa del día con prórroga/penaltis y avanza cruces.
+//   - jugarSupercopaSiToca: Supercopa (día 285) entre campeón de Liga y de Copa.
+//   - clasificacion: tabla ordenada por puntos, diferencia de goles y goles.
+//   - finDeTemporada: cierre: títulos, premios, ascensos/descensos, envejecimiento, contratos y arranque de la siguiente.
+//   - premiosIndividuales: pichichi, mejor joven y top goleadores por competición.
+//   - reequilibrarLigas: ajusta filiales y tamaños exactos de las 9 competiciones por niveles y CCAA.
+//   - iniciarTemporada: resetea día/resultados, genera calendarios, tablas, ingresos TV, objetivos y copa.
+//   - nuevaPartida: crea el mundo completo: clubes, filiales, plantillas reales, libres, entrenadores y temporada 1.
+//   - renovarJugador: renueva respetando presupuesto salarial; admite jugadores del filial.
+//   - validarEstado: validador global: plantillas duplicadas, alineaciones, goles, tamaños de liga, filiales, deuda.
+//   - entrenamientoDiario: foco individual diario: energía, forma, adaptación de posición y +1 atributos con techo.
+//   - recuperarCedido: trae de vuelta al cedido pagando la penalización.
+//   - pedirCesion: cesión entrante negociada: % sueldo, duración, opción y contraoferta del dueño.
+//   - evaluarConfianzaMensual: confianza de directiva mensual según posición vs objetivo y racha.
 "use strict";
 
 // ---------- calendario round-robin ----------

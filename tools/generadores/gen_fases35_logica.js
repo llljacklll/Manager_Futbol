@@ -24,7 +24,7 @@ const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
 
-const RAIZ = path.join(__dirname, "..");
+const RAIZ = path.join(__dirname, "..", "..");
 const ES = path.join(RAIZ, "es");
 const LIMITE = 10240;
 

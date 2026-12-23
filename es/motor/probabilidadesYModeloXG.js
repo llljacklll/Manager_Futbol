@@ -1,6 +1,19 @@
 // FASES 3-5 — motor_partido.js (3/8). Conversión desde el monolítico
 // con cortes en fronteras de declaración VALIDADAS POR PARSER. Paridad:
 // tools/test_paridad_logica.js. El juego real carga los monolíticos.
+// v15: cabecera de documentación
+// Parte 3/8 del motor: probabilidades núcleo (presión, pase, regate, xG, parada) y movimiento ofensivo con desmarques.
+// Procede del monolítico motor_partido.js (misma lógica, paridad verificada por tests).
+// Contenido clave:
+//   - presionEn: presión de los 3 defensores más cercanos escalada por intensidad táctica.
+//   - probPase: probabilidad de acierto de pase según calidad, distancia, presión y estilo.
+//   - probRegate: probabilidad de superar al defensor (regate vs entrada + ritmo).
+//   - xgDisparo: xG condicionado por distancia, ángulo, presión, definición y organización rival.
+//   - probParada: probabilidad de parada del portero desde xG y habilidad.
+//   - lerpV: interpolación lineal entre dos puntos.
+//   - limitarCampo: confinamiento al campo 3-97.
+//   - avanceRol: avance de línea por rol según mentalidad.
+//   - destinoAtacante: destino del jugador con balón: basculación, anchura, desmarque, apoyo.
 import { CALIB } from "./arbitrajeYBaseJugador.js";
 import { dist, q } from "./equiposYCambios.js";
 import { clamp, rnd } from "../core/index.js";

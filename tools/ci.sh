@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # FASE 8 — CI: cadena completa de validación con códigos de salida.
 # Uso: bash tools/ci.sh   (falla con exit != 0 ante cualquier incumplimiento)
+# v15: cabecera de documentación
+# CI completo: verificador de módulos, paridades, contratos (lesiones/sanciones) y tests del juego con reintentos para flaky y salida CI PARCIAL si faltan los datos reales.
 set -u
 cd "$(dirname "$0")/.."
 FALLOS=0

@@ -2,6 +2,39 @@
 // UI v1.3 — Parte 1: base, resumen con partidos clicables,
 // plantilla con etiquetas de cesión, ficha, mercado paginado.
 // ============================================================
+// v15: cabecera de documentación
+// Interfaz completa: pantallas (inicio, resumen, calendario, plantilla, táctica drag&drop, entrenamientos, vestuario, prensa, cantera, mercado, ofertas, finanzas, instalaciones, competiciones, copa, historia, noticias, ajustes), replay 2D, guardado/carga IndexedDB+localStorage con migraciones y flujo de jugar mi partido.
+// Contenido clave:
+//   - pintarInicio: pantalla de selección de equipo con filtro de búsqueda.
+//   - iniciarPartida: arranca nuevaPartida con club elegido/inventado.
+//   - pintarMenu: pestañas del menú con badge de ofertas pendientes.
+//   - pintarTodo: repintado completo: topbar, botón único Avanzar/Jugar, vista activa y autoguardado.
+//   - vistaResumen: resumen del club y últimos/próximos partidos clicables.
+//   - abrirPartido: modal de partido: crónica, stats, alineaciones y botón de replay.
+//   - vistaPartidos: calendario mensual con resultados y simulación hasta fecha.
+//   - vistaPlantilla: tabla de plantilla con indicadores y sección de cedidos.
+//   - abrirFichaJugador: ficha completa: GRLs, atributos, historial y acciones.
+//   - vistaTactica: pantalla táctica: alineación drag&drop + editor de posiciones.
+//   - vistaCantera: cantera, ojeadores y filial.
+//   - vistaMercado: mercado con filtros y paginación.
+//   - vistaOfertas: ofertas recibidas, cierre de fichajes y ofertas de cesión.
+//   - vistaFinanzas: caja, masa salarial, conceptos y movimientos.
+//   - vistaInstalaciones: estadio y 5 instalaciones con obras.
+//   - vistaCompeticiones: clasificaciones con zonas y estadísticas.
+//   - vistaCopa: bracket de copa, Supercopa y palmarés.
+//   - vistaHistoria: palmarés, leyendas y títulos del año pasado.
+//   - vistaNoticias: noticias deduplicadas y movimientos.
+//   - vistaAjustes: exportar/importar JSON y borrar partida.
+//   - avanzarDiaUI: avanza un día bloqueando si el partido de hoy está pendiente/sin ver.
+//   - finTemporadaUI: simula el resto y muestra modal de cierre de temporada.
+//   - guardarPartida: guardado asíncrono: IndexedDB con espejo localStorage y fallback.
+//   - cargarPartida: carga desde localStorage.
+//   - aplicarDatosPartida: aplica datos cargados con migraciones por esquema y rehidratación.
+//   - abrirReplay: replay 2D en canvas: interpola snapshots con overlays.
+//   - jugarMiPartidoUI: avanza hasta el partido, lo simula y ofrece ver simulación o resultado.
+//   - vistaVestuario: ánimo, capitanes, cuerpo técnico, descontentos y conversaciones.
+//   - vistaPrensa: sala de prensa: rueda, radar de rumores, relaciones y titulares.
+//   - vistaEntrenamientos: focos individuales + ritmo global + foco colectivo.
 "use strict";
 
 const UI = { pestana: "resumen", clubSel: null, filtros: {}, mercado: { pagina: 1, porPagina: 20 } };

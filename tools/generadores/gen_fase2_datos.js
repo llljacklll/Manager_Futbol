@@ -17,7 +17,7 @@ const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
 
-const RAIZ = path.join(__dirname, "..");
+const RAIZ = path.join(__dirname, "..", "..");
 const DEST = path.join(RAIZ, "es", "datos");
 fs.mkdirSync(DEST, { recursive: true });
 
@@ -32,7 +32,7 @@ function cargar(fichero, simbolos) {
 
 function escribir(nombre, simbolos, descripcion, extra = "") {
   const lineas = [`// FASE 2 — módulo ES de datos: ${descripcion}`,
-    "// Generado por tools/gen_fase2_datos.js desde el monolítico (fuente única).",
+    "// Generado por tools/generadores/gen_fase2_datos.js desde el monolítico (fuente única).",
     "// NO editar a mano: regenerar con la tool. Test de paridad: tools/test_datosModulares.js.",
     ""];
   for (const [nombreSim, valor] of Object.entries(simbolos)) {

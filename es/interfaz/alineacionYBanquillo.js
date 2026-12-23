@@ -1,3 +1,8 @@
+// v15: cabecera de documentación
+// Subvista Alineación: campo 2D con los 11 titulares en sus huecos v3 y banquillo de suplentes con toda la interacción (drag&drop, selección por toque, selects de formación e instrucciones).
+// Procede del monolítico ui.js (misma lógica, paridad verificada por tests).
+// Contenido clave:
+//   - renderAlineacionYBanquillo: subvista Alineación: campo 2D con 11 huecos v3 + banquillo (drag&drop).
 function renderAlineacionYBanquillo(ctx) {
 
   const {

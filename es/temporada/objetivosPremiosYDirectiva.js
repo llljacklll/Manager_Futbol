@@ -1,6 +1,13 @@
 // FASES 3-5 — engine2.js (12/19). Conversión desde el monolítico
 // con cortes en fronteras de declaración VALIDADAS POR PARSER. Paridad:
 // tools/test_paridad_logica.js. El juego real carga los monolíticos.
+// v15: cabecera de documentación
+// Módulo 12/19 de temporada: premios individuales (pichichi, mejor joven), objetivos de directiva y evaluación de cumplimiento.
+// Procede del monolítico engine2.js (misma lógica, paridad verificada por tests).
+// Contenido clave:
+//   - premiosIndividuales: pichichi, mejor joven y top goleadores por competición.
+//   - fijarObjetivos: objetivo de directiva según fuerza relativa del club.
+//   - evaluarDirectivas: evalúa cumplimiento del objetivo (confianza usuario / reputación IA).
 import { JG, clamp, clasificacion } from "../core/index.js";
 ;
 import { COMPETICIONES } from "../datos/index.js";

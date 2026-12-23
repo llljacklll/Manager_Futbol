@@ -1,6 +1,11 @@
 // FASES 3-5 — ui.js (22/26). Conversión desde el monolítico
 // con cortes en fronteras de declaración VALIDADAS POR PARSER. Paridad:
 // tools/test_paridad_logica.js. El juego real carga los monolíticos.
+// v15: cabecera de documentación
+// Panel del replay 2D: crea el DOM (canvas del campo, marcador, botones) y delega la cola de animación en reproduccionCola.js.
+// Procede del monolítico ui.js (misma lógica, paridad verificada por tests).
+// Contenido clave:
+//   - abrirReplay: replay 2D en canvas: interpola snapshots con overlays.
 import { $, el, esc } from "./baseInterfazYInicio.js";
 import { abrirPartido } from "./detallePartido.js";
 import { cerrarModal } from "./fichaJugadorYModal.js";

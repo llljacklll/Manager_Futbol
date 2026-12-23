@@ -2,6 +2,8 @@
 // 1) tasa por partido (~0.2-0.5), 2) el lesionado sale de eq.jug,
 // 3) registro conserva sus stats, 4) la IA lo sustituye si puede,
 // 5) M6 (goles sucesos==registro) sigue en 0, 6) lesionDias queda fijado.
+// v15: cabecera de documentación
+// Verificación del contrato de lesiones v4.1: tasa por partido, lesionDias fijado en ficha, lesionado mermado o sustituido, y goles de sucesos == registro.
 const fs = require("fs"), vm = require("vm");
 const ctx = vm.createContext({ console, Math, JSON, Date, setTimeout });
 for (const f of ["tactica.js", "data_real.js", "plantillas27.js", "plantillas_r1r2.js", "libres_reales.js",

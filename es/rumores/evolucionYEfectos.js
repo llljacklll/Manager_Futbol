@@ -1,6 +1,13 @@
 // FASES 3-5 — rumores.js (3/5). Conversión desde el monolítico
 // con cortes en fronteras de declaración VALIDADAS POR PARSER. Paridad:
 // tools/test_paridad_logica.js. El juego real carga los monolíticos.
+// v15: cabecera de documentación
+// Parte 3/5 de rumores: evolución diaria (caducidad, reconciliación, cadena rumor→negociación→acuerdo) y purga idempotente de efectos.
+// Procede del monolítico rumores.js (misma lógica, paridad verificada por tests).
+// Contenido clave:
+//   - evolucionarRumores: evolución diaria: caducidad, apagado si el motivo desaparece, cadena de estados.
+//   - purgarEfectosRumor: recalcula idempotentemente _precioEndurecido/_extraSalario desde los vivos.
+//   - rumorFichajeReal: hook del motor: cierra como confirmado el rumor de un fichaje real.
 import { PERIODISTAS, noticia } from "../prensa/index.js";
 import { rumoresInit } from "./estadoYFiabilidad.js";
 import { rumoresVivos } from "./cierreYConsulta.js";

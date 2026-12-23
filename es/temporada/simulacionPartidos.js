@@ -1,6 +1,15 @@
 // FASES 3-5 — engine2.js (3/19). Conversión desde el monolítico
 // con cortes en fronteras de declaración VALIDADAS POR PARSER. Paridad:
 // tools/test_paridad_logica.js. El juego real carga los monolíticos.
+// v15: cabecera de documentación
+// Módulo 3/19 de temporada: simulación de partido (motor + volcado a crónica), notas por jugador y minutaje/fatiga/sanciones.
+// Procede del monolítico engine2.js (misma lógica, paridad verificada por tests).
+// Contenido clave:
+//   - cumplirSanciones: decae 1 partido de sanción a toda la plantilla tras alinear.
+//   - simularPartido: partido completo: motor de acciones + volcado de minutos/fatiga/tarjetas + taquilla + tablas.
+//   - aplicarGolesDelMotor: vuelca los sucesos del motor a la crónica clásica ordenada por minuto.
+//   - notaJugadorMotor: nota 3-10 del jugador desde su participación real (goles, pases, paradas, faltas).
+//   - jugarPartidoEquipo: aplica minutos, desgaste, tarjetas/sanciones, nota e indicadores a cada participante.
 import { simularPartidoAcciones } from "../motor/index.js";
 import { CONT, JG, clamp, mediaEfectiva, rnd } from "../core/index.js";
 ;

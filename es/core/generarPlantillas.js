@@ -1,5 +1,10 @@
 // FASE 1 — core/generarPlantillas.js reducido: SOLO generarPlantilla (F3 lo moverá a
 // temporada/generarMundo.js). El resto de sus símbolos viven en los módulos F1.
+// v15: cabecera de documentación
+// Generación de plantilla procedural completa de un club.
+// Procede del monolítico engine.js (misma lógica, paridad verificada por tests).
+// Contenido clave:
+//   - generarPlantilla: plantilla procedural por estructura de posiciones y fuerza del club.
 "use strict";
 
 import { DIAS_ANIO, POSICIONES, clamp, clausulaPorDefecto, nuevoJugador, rnd, rndInt, sueldoDesdeMedia } from "./index.js";

@@ -1,6 +1,11 @@
 // FASES 3-5 — rumores.js (2/5). Conversión desde el monolítico
 // con cortes en fronteras de declaración VALIDADAS POR PARSER. Paridad:
 // tools/test_paridad_logica.js. El juego real carga los monolíticos.
+// v15: cabecera de documentación
+// Parte 2/5 de rumores: generación diaria desde 6 estados reales del simulador, con fuente, credibilidad, urgencia e impacto.
+// Procede del monolítico rumores.js (misma lógica, paridad verificada por tests).
+// Contenido clave:
+//   - generarRumoresDia: genera (≤12 vivos, ~30% de días) un rumor desde 6 estados reales.
 import { PERIODISTAS, medioDe, noticia } from "../prensa/index.js";
 import { fiabilidadPeriodista, rumoresInit } from "./estadoYFiabilidad.js";
 import { JG, clamp, clubUsuario, moralPct, pick, rnd } from "../core/index.js";

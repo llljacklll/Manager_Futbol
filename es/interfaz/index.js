@@ -1,4 +1,7 @@
 // FASES 3-5 — índice de interfaz/ (API de ui.js).
+// v15: cabecera de documentación
+// Punto de entrada del paquete interfaz: reexporta todo lo público de los módulos como API única (equivalente al antiguo ui.js).
+// Procede del monolítico ui.js (misma lógica, paridad verificada por tests).
 export * from "./baseInterfazYInicio.js";
 export * from "./panelPrincipalYResumen.js";
 export * from "./detallePartido.js";

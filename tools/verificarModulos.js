@@ -7,6 +7,8 @@
 // Ante cualquier caso que no sepa analizar, falla de forma CONSERVADORA
 // (exit 1 + mensaje): nunca declara "sin ciclos" por no poder mirar.
 // Uso: node tools/verificarModulos.js [raiz]   (raíz por defecto: ../es)
+// v15: cabecera de documentación
+// Verificador de es/: resuelve imports estáticos como el navegador, grafo completo, ciclos (DFS), sintaxis con parser real y bytes ≤10.240, fallando de forma conservadora.
 "use strict";
 const fs = require("fs");
 const path = require("path");

@@ -2,6 +2,11 @@
 // Cuerpos copiados VERBATIM de su fichero de origen (ver docs/auditoria/FUNCIONES_F1.json).
 // El juego real sigue cargando los monolíticos; paridad verificada por tests.
 
+// v15: cabecera de documentación
+// Relleno de plantillas procedurales cubriendo la posición más necesitada.
+// Procede del monolítico engine.js (misma lógica, paridad verificada por tests).
+// Contenido clave:
+//   - rellenarPlantilla: completa una plantilla corta cubriendo la posición más necesitada.
 import { DIAS_ANIO, POSICIONES } from "./constantes.js";
 import { JG } from "./estadoGlobal.js";
 import { nuevoJugador } from "./jugadores.js";

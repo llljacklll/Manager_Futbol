@@ -1,6 +1,15 @@
 // FASES 3-5 — ui.js (23/26). Conversión desde el monolítico
 // con cortes en fronteras de declaración VALIDADAS POR PARSER. Paridad:
 // tools/test_paridad_logica.js. El juego real carga los monolíticos.
+// v15: cabecera de documentación
+// Flujo del partido del usuario: avanzar hasta el partido y elegir simulación 2D o resultado directo, detección de partido pendiente y ordenación por columnas.
+// Procede del monolítico ui.js (misma lógica, paridad verificada por tests).
+// Contenido clave:
+//   - jugarMiPartidoUI: avanza hasta el partido, lo simula y ofrece ver simulación o resultado.
+//   - jugarMiPartidoPendiente: simula el partido de hoy pendiente y abre el modal.
+//   - abrirModalPartidoJugado: modal Es día de partido (simulación 2D o resultado).
+//   - miPartidoHoyPendiente: detecta partido del usuario hoy sin jugar (liga/copa).
+//   - habilitarOrden: tablas ordenables por clic en cabecera.
 import { $, el, esc } from "./baseInterfazYInicio.js";
 import { pintarTodo } from "./panelPrincipalYResumen.js";
 import { abrirPartido } from "./detallePartido.js";

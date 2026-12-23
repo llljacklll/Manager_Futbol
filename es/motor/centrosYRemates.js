@@ -1,6 +1,13 @@
 // FASES 3-5 — motor_partido.js (6/8). Conversión desde el monolítico
 // con cortes en fronteras de declaración VALIDADAS POR PARSER. Paridad:
 // tools/test_paridad_logica.js. El juego real carga los monolíticos.
+// v15: cabecera de documentación
+// Parte 6/8 del motor: resolución del disparo (bloqueo/fuera/parada/gol con VAR) y centros al área.
+// Procede del monolítico motor_partido.js (misma lógica, paridad verificada por tests).
+// Contenido clave:
+//   - disparar: dispara: bloqueo→córner, fuera, parada→córner, VAR (7%) o gol con asistente.
+//   - rematadorAereo: alias de elegirRematador sin exclusión.
+//   - centrar: centro desde banda: remate del destinatario, córner o despeje.
 import { CALIB } from "./arbitrajeYBaseJugador.js";
 import { q } from "./equiposYCambios.js";
 import { lerpV, presionEn, probParada, xgDisparo } from "./probabilidadesYModeloXG.js";

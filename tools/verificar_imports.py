@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """F1 verificación post-switch: sintaxis + resolución completa de imports.
 
+# v15: cabecera de documentación
+# Auditoría complementaria de es/: valida con node --check y resuelve cada símbolo importado contra los exports reales de su destino (con alias y barrels).
 Soporta import { X as Y }, export { X as Y } y export * from.
 Recorre TODO es/ y comprueba que cada símbolo importado existe en su destino.
 """

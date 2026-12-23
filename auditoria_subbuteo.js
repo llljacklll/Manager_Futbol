@@ -19,6 +19,8 @@
 //     estilos, localía, distribución de marcadores, fatiga,
 //     lesiones, sustituciones)
 // ============================================================
+// v15: cabecera de documentación
+// Auditoría independiente del comportamiento futbolístico del motor (bloques A-G: formaciones, ofensiva, defensiva, táctica, calidad individual, replay y equilibrio) ejecutando el juego en un vm.
 const path = require("path");
 const fs = require("fs");
 const vm = require("vm");

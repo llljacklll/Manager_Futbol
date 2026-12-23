@@ -4,6 +4,8 @@
 // un ciclo con TDZ/orden de evaluación real lanzaría ReferenceError aquí.
 // Además ejecuta un circuito de vida completo (crear→jugar→guardar→cargar)
 // en el propio grafo, no solo en la lógica.
+// v15: cabecera de documentación
+// Grafo de dependencias completo (P8-003): comprueba la estructura de imports cruzados de las familias es/.
 "use strict";
 const path = require("path");
 

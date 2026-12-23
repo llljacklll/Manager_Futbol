@@ -1,6 +1,12 @@
 // FASES 3-5 — ui.js (24/26). Conversión desde el monolítico
 // con cortes en fronteras de declaración VALIDADAS POR PARSER. Paridad:
 // tools/test_paridad_logica.js. El juego real carga los monolíticos.
+// v15: cabecera de documentación
+// Vista Vestuario (ánimo, capitanes, cuerpo técnico, descontentos, conversaciones) y acciones de cierre/abandono de fichajes propios.
+// Procede del monolítico ui.js (misma lógica, paridad verificada por tests).
+// Contenido clave:
+//   - vistaVestuario: ánimo, capitanes, cuerpo técnico, descontentos y conversaciones.
+//   - nombrePersonalidad: nombre legible de la personalidad.
 import { $, el, esc } from "./baseInterfazYInicio.js";
 import { pintarTodo } from "./panelPrincipalYResumen.js";
 import { pctTxt } from "./plantillaYEstadoJugador.js";

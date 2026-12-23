@@ -1,6 +1,13 @@
 // FASES 3-5 — ui.js (6/26). Conversión desde el monolítico
 // con cortes en fronteras de declaración VALIDADAS POR PARSER. Paridad:
 // tools/test_paridad_logica.js. El juego real carga los monolíticos.
+// v15: cabecera de documentación
+// Ficha de jugador en modal: GRLs, estados, atributos, historial, personalidad y acciones según propiedad (transferible, renovar, ceder, entrenar, oferta).
+// Procede del monolítico ui.js (misma lógica, paridad verificada por tests).
+// Contenido clave:
+//   - abrirFichaJugador: ficha completa: GRLs, atributos, historial y acciones.
+//   - cerrarModal: quita la clase del modal global.
+//   - msgFicha: mensajes de la ficha.
 import { $, contratoTexto, el, esc, etiquetaCesion, medCls } from "./baseInterfazYInicio.js";
 import { pintarTodo } from "./panelPrincipalYResumen.js";
 import { formCeder, formOferta, formRenovar } from "./formulariosJugadorYOnce.js";

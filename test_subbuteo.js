@@ -19,6 +19,8 @@
 //  S16. Masiva: equipo 80 vs 65 bien organizado — gana más pero no siempre
 //  S17. Determinismo con semilla (misma semilla = mismo resultado)
 // ============================================================
+// v15: cabecera de documentación
+// Batería AUD-TAC del sistema táctico y motor v3 (S1-S17): formaciones, paridad UI=motor, sustituciones con rol heredado, correlación calidad-posesión, fatiga, replay y determinismo con semilla.
 const path = require("path");
 const fs = require("fs");
 const vm = require("vm");

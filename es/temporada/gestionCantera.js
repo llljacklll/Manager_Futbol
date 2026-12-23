@@ -1,6 +1,16 @@
 // FASES 3-5 — engine2.js (15/19). Conversión desde el monolítico
 // con cortes en fronteras de declaración VALIDADAS POR PARSER. Paridad:
 // tools/test_paridad_logica.js. El juego real carga los monolíticos.
+// v15: cabecera de documentación
+// Módulo 15/19 de temporada: acciones de gestión del usuario (transferible, renovar, promover canteranos) y validador global de estado.
+// Procede del monolítico engine2.js (misma lógica, paridad verificada por tests).
+// Contenido clave:
+//   - ponerTransferible: marca/desmarca un jugador del mercado.
+//   - renovarJugador: renueva respetando presupuesto salarial; admite jugadores del filial.
+//   - promoverCanteranoUsuario: sube canterano del usuario a primer equipo o filial.
+//   - promoverCanterano: promoción IA de canterano a plantilla o filial.
+//   - liberarCanterano: libera canterano como agente libre.
+//   - validarEstado: validador global: plantillas duplicadas, alineaciones, goles, tamaños de liga, filiales, deuda.
 import { DIAS_ANIO, JG, clamp, fmtM, rndInt, sueldoDesdeMedia } from "../core/index.js";
 ;
 import { masaSalarialAnual } from "./economiaDiariaYEventos.js";

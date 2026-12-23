@@ -2,6 +2,12 @@
 // Cuerpos copiados VERBATIM de su fichero de origen (ver docs/auditoria/FUNCIONES_F1.json).
 // El juego real sigue cargando los monolíticos; paridad verificada por tests.
 
+// v15: cabecera de documentación
+// Normalización de tácticas de partidas antiguas (3 niveles) al esquema v3 (5 niveles).
+// Procede del monolítico tactica.js (misma lógica, paridad verificada por tests).
+// Contenido clave:
+//   - nivelDe: índice 0-4 de un selector táctico (default 2, equilibrada).
+//   - normalizarTacticaV3: normaliza tácticas antiguas a los 5 niveles v3 (incluye onceV3/onceManual).
 import { ANCHURAS, ESTILOS_JUEGO, LINEAS_DEF, MENTALIDADES_V3, NIVEL_TXT, PRESIONES_V3, RITMOS, ROLES_TACTICOS, ROL_AFIN, ROL_POS } from "./constantesTacticas.js";
 import { FORMACIONES_DATA } from "./formaciones.js";
 import { huecosFormacionValidos, obtenerHuecosFormacion, posDeHueco } from "./huecosFormacion.js";

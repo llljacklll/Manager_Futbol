@@ -1,6 +1,11 @@
 // P8-002 — función auxiliar extraída de reproduccionPartido.js (abrirReplay)
 // con contrato explícito. Cuerpo byte a byte de la sección original;
 // parámetros = locales del closure original (r, wrap, cv, ctx2, snaps, nombres, estado).
+// v15: cabecera de documentación
+// Motor de animación del replay 2D: interpola snapshots minuto a minuto, overlays de gol/VAR/penalti/amarilla con pausas y modos completo/momentos clave.
+// Procede del monolítico ui.js (misma lógica, paridad verificada por tests).
+// Contenido clave:
+//   - abrirReplayCola: cola de animación del replay (modos completo/momentos).
 function abrirReplayCola(r, wrap, cv, ctx2, snaps, nombres, estado) {
 
   let gCasa = 0, gFuera = 0;

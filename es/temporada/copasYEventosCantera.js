@@ -1,6 +1,18 @@
 // FASES 3-5 — engine2.js (9/19). Conversión desde el monolítico
 // con cortes en fronteras de declaración VALIDADAS POR PARSER. Paridad:
 // tools/test_paridad_logica.js. El juego real carga los monolíticos.
+// v15: cabecera de documentación
+// Módulo 9/19 de temporada: fin del ojeador, generación de cantera periódica, Copa del Rey por rondas y Supercopa.
+// Procede del monolítico engine2.js (misma lógica, paridad verificada por tests).
+// Contenido clave:
+//   - resolverBusquedaOjeadores: resuelve la búsqueda: hallazgo con potencial estimado o informe vacío.
+//   - ficharCanteranoEncontrado: paga la prima y añade al joven ojeado a la cantera.
+//   - eventoCantera: generación periódica de canteranos para todos los clubes.
+//   - iniciarCopa: sortea la Copa del Rey (L1+L2+14 R1, cruces aleatorios).
+//   - goleadorDe: goleador plausible para prórrogas de copa.
+//   - jugarCopaSiToca: juega la ronda de copa del día con prórroga/penaltis y avanza cruces.
+//   - jugarSupercopaSiToca: Supercopa (día 285) entre campeón de Liga y de Copa.
+//   - clasificacion: tabla ordenada por puntos, diferencia de goles y goles.
 import { JG, POSICIONES, clamp, nombreTemporada, nuevoJugador, pick, rnd, rndInt } from "../core/index.js";
 import { poisson } from "./alineaciones.js";
 import { simularPartido } from "./simulacionPartidos.js";

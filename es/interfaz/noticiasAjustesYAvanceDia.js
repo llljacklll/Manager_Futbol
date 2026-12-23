@@ -1,6 +1,13 @@
 // FASES 3-5 — ui.js (17/26). Conversión desde el monolítico
 // con cortes en fronteras de declaración VALIDADAS POR PARSER. Paridad:
 // tools/test_paridad_logica.js. El juego real carga los monolíticos.
+// v15: cabecera de documentación
+// Vistas Noticias y Ajustes (exportar/importar/reiniciar) y la acción de avanzar un día con bloqueo del día de partido.
+// Procede del monolítico ui.js (misma lógica, paridad verificada por tests).
+// Contenido clave:
+//   - vistaNoticias: noticias deduplicadas y movimientos.
+//   - vistaAjustes: exportar/importar JSON y borrar partida.
+//   - avanzarDiaUI: avanza un día bloqueando si el partido de hoy está pendiente/sin ver.
 import { el, esc } from "./baseInterfazYInicio.js";
 import { pintarTodo } from "./panelPrincipalYResumen.js";
 import { abrirPartido } from "./detallePartido.js";

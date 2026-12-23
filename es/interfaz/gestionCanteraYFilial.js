@@ -1,6 +1,12 @@
 // FASES 3-5 — ui.js (10/26). Conversión desde el monolítico
 // con cortes en fronteras de declaración VALIDADAS POR PARSER. Paridad:
 // tools/test_paridad_logica.js. El juego real carga los monolíticos.
+// v15: cabecera de documentación
+// Vista Cantera y filial: canteranos con promoción, panel de ojeadores (búsqueda con informe) y filial con subida al primer equipo.
+// Procede del monolítico ui.js (misma lógica, paridad verificada por tests).
+// Contenido clave:
+//   - vistaCantera: cantera, ojeadores y filial.
+//   - informeOjeadoresHTML: tabla del informe de ojeadores.
 import { $, UI, contratoTexto, el, esc, estadoJugador, etiquetaCesion, medCls } from "./baseInterfazYInicio.js";
 import { pintarTodo } from "./panelPrincipalYResumen.js";
 import { energiaTxt, formaTxt } from "./plantillaYEstadoJugador.js";

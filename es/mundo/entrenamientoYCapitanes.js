@@ -1,6 +1,16 @@
 // FASES 3-5 — vestuario_mundo.js (1/2). Conversión desde el monolítico
 // con cortes en fronteras de declaración VALIDADAS POR PARSER. Paridad:
 // tools/test_paridad_logica.js. El juego real carga los monolíticos.
+// v15: cabecera de documentación
+// Entrenamiento por atributo con rendimientos decrecientes, liderazgo/capitanes y ánimo del vestuario.
+// Procede del monolítico vestuario_mundo.js (misma lógica, paridad verificada por tests).
+// Contenido clave:
+//   - asignarEntrenoAtributo: fija el foco de entrenamiento de atributo (reinicia monotonía al cambiar).
+//   - entrenoAtributoDiario: mejora diaria del atributo con decrecientes por monotonía y techo.
+//   - liderazgo: liderazgo 5-99: madurez, partidos, titularidad, calidad y personalidad.
+//   - elegirCapitanes: capitán y segundo por liderazgo entre los no cedidos.
+//   - animoVestuario: ánimo del grupo 0-100 ponderado por minutos con bonus del capitán.
+//   - descontentos: jugadores con motivo de queja (minutos, moral baja, impaciencia).
 import { potencialReal, probMejoraAtributo } from "../cantera/index.js";
 import { JG, clamp, moralPct } from "../core/index.js";
 import { recalcularMediaBase } from "../temporada/index.js";

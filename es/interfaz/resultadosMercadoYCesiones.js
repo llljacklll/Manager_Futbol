@@ -1,6 +1,11 @@
 // FASES 3-5 — ui.js (12/26). Conversión desde el monolítico
 // con cortes en fronteras de declaración VALIDADAS POR PARSER. Paridad:
 // tools/test_paridad_logica.js. El juego real carga los monolíticos.
+// v15: cabecera de documentación
+// Render del listado de mercado (filtros, orden, paginación) y flujo de pedir una cesión negociada (% sueldo, duración, opción de compra).
+// Procede del monolítico ui.js (misma lógica, paridad verificada por tests).
+// Contenido clave:
+//   - renderMercado: filtra, ordena y pinta la página de resultados.
 import { $, UI, contratoTexto, el, esc, medCls } from "./baseInterfazYInicio.js";
 import { pintarTodo } from "./panelPrincipalYResumen.js";
 import { abrirFichaJugador, cerrarModal } from "./fichaJugadorYModal.js";

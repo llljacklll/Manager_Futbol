@@ -1,6 +1,18 @@
 // FASES 3-5 — motor_partido.js (5/8). Conversión desde el monolítico
 // con cortes en fronteras de declaración VALIDADAS POR PARSER. Paridad:
 // tools/test_paridad_logica.js. El juego real carga los monolíticos.
+// v15: cabecera de documentación
+// Parte 5/8 del motor: faltas, tarjetas/expulsiones, penaltis, golpes francos y córners con remate.
+// Procede del monolítico motor_partido.js (misma lógica, paridad verificada por tests).
+// Contenido clave:
+//   - elegirRematador: rematador aéreo para córner (aerial^3, bonus DFC/atacantes).
+//   - elegirCulpable: defensor que comete falta (cercanía, rol defensivo, competitivo).
+//   - expulsar: roja directa/doble: saca al jugador y resuelve portería.
+//   - tarjetaPorFalta: sortea amarilla/roja según árbitro, zona, localía y antecedentes.
+//   - resolverFalta: falta: tarjeta, penalti en área, golpe franco directo o centrado.
+//   - ejecutarCorner: córner con lanzador y remate/despeje/segunda jugada.
+//   - balonParado: remate de balón parado (cabeceo 80%), despeje y posible contraataque.
+//   - regatear: resuelve regate: ok, robo o falta sobre el portador.
 import { ARBITRO, CALIB, ejecutarPenalti } from "./arbitrajeYBaseJugador.js";
 import { aplicarCambio, dist, q } from "./equiposYCambios.js";
 import { lerpV, probRegate } from "./probabilidadesYModeloXG.js";

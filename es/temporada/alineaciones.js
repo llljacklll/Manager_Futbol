@@ -1,6 +1,15 @@
 // FASES 3-5 — engine2.js (2/19). Conversión desde el monolítico
 // con cortes en fronteras de declaración VALIDADAS POR PARSER. Paridad:
 // tools/test_paridad_logica.js. El juego real carga los monolíticos.
+// v15: cabecera de documentación
+// Módulo 2/19 de temporada: el once (con emergencias por lesiones/cantera), banquillo que cubre puestos, factor por posición y fuerza del once.
+// Procede del monolítico engine2.js (misma lógica, paridad verificada por tests).
+// Contenido clave:
+//   - alineacion: arma el once: onceV3/onceManual del usuario o automático por huecos con emergencias.
+//   - completarAlineacion: construye el banquillo de 9 cubriendo cada puesto del once.
+//   - factorPosicion: factor de rendimiento al jugar fuera de posición (secundaria 1, afín 0.97, POR 0.55).
+//   - fuerzaOnce: fuerza del once: media efectiva × factor posición + ciudad deportiva + localía.
+//   - poisson: muestreo Poisson para prórrogas de copa.
 import { ROL_AFIN, ROL_POS, huecosDelClub, normalizarTacticaV3 } from "../futbol/index.js";
 import { JG, POS_AFIN, POS_LINEA, disponible, mediaEfectiva } from "../core/index.js";
 ;

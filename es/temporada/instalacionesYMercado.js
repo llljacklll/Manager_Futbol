@@ -1,6 +1,18 @@
 // FASES 3-5 — engine2.js (6/19). Conversión desde el monolítico
 // con cortes en fronteras de declaración VALIDADAS POR PARSER. Paridad:
 // tools/test_paridad_logica.js. El juego real carga los monolíticos.
+// v15: cabecera de documentación
+// Módulo 6/19 de temporada: definiciones de instalaciones, costes/duración de obras, mejoras y arranque del mercado de libres.
+// Procede del monolítico engine2.js (misma lógica, paridad verificada por tests).
+// Contenido clave:
+//   - costeMejora: coste de subir un nivel de instalación (crecimiento exponencial).
+//   - diasObra: duración de la obra según nivel actual.
+//   - factorNivelDinero: factor de precios por nivel de categoría del club.
+//   - mejorarInstalacion: inicia una obra validando duplicado, máximo, coste y caja.
+//   - avanzarObras: descuenta días de obras y aplica niveles terminados (estadio +5000 localidades).
+//   - jugadoresLibres: agentes libres de 16-38 años.
+//   - presupuestoDisponible: min(presupuestoFichajes, dinero).
+//   - enVentanaFichajes: true en ventanas de agosto (días ≤30) y enero (180-225).
 import { diasCooldown, negDe, negEnCooldown, negociarConClub, negociarLibre, sueldoPide } from "../fichajes/index.js";
 import { DIAS_ANIO, JG, clubUsuario, disponible, fmtM, nuevoJugador } from "../core/index.js";
 import { INSTALACIONES_DEF, margenSalarial, registrarMovimiento } from "./economiaDiariaYEventos.js";

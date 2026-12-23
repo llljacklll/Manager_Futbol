@@ -3,6 +3,8 @@
 //   goles/partido 2.4-2.9 · disparos/eq 10-16 · a puerta 3-6
 //   empates 20-27% · partidos con gol 85-92% · precisión 72-90%
 // Uso: node calibrar_motor.js
+// v15: cabecera de documentación
+// Calibrador del motor: búsqueda dirigida de parámetros CALIB para meter goles/disparos/puerta/empates en rangos objetivo; se autodesactiva con el CALIB v4.1 de fábrica.
 const fs = require("fs"), vm = require("vm");
 // v1.3: vive en tools/; sus rutas son de raíz → chdir al proyecto
 process.chdir(require("path").join(__dirname, ".."));

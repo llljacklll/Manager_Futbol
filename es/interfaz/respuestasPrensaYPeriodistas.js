@@ -1,6 +1,12 @@
 // FASES 3-5 — ui.js (26/26). Conversión desde el monolítico
 // con cortes en fronteras de declaración VALIDADAS POR PARSER. Paridad:
 // tools/test_paridad_logica.js. El juego real carga los monolíticos.
+// v15: cabecera de documentación
+// Handlers de prensa: respuesta de rueda (avance pregunta a pregunta), respuesta a rumores del radar y modal de historial de cada periodista.
+// Procede del monolítico ui.js (misma lógica, paridad verificada por tests).
+// Contenido clave:
+//   - pintarModal: modal HTML genérico.
+//   - diaActual: día actual para claves de estado.
 import { UI, esc } from "./baseInterfazYInicio.js";
 import { pintarTodo } from "./panelPrincipalYResumen.js";
 import { q } from "../motor/index.js";

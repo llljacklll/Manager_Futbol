@@ -1,6 +1,15 @@
 // FASES 3-5 — ui.js (9/26). Conversión desde el monolítico
 // con cortes en fronteras de declaración VALIDADAS POR PARSER. Paridad:
 // tools/test_paridad_logica.js. El juego real carga los monolíticos.
+// v15: cabecera de documentación
+// Lógica de interacción de la pestaña táctica (sin pintar): táctica personalizada, once manual/automático, intercambios campo-banquillo y drag&drop.
+// Procede del monolítico ui.js (misma lógica, paridad verificada por tests).
+// Contenido clave:
+//   - intercambiar: titular↔suplente ocupando el mismo hueco.
+//   - entrarAlOnce: mete un jugador al once en el hueco más cercano.
+//   - habilitarDrag: activa draggable e intercambia huecos al soltar.
+//   - soltarEnCampo: suelta en coordenadas libres: hueco más cercano o entra al once.
+//   - alertaTactica: mensaje en zona táctica.
 import { $, UI, esc } from "./baseInterfazYInicio.js";
 import { pintarTodo } from "./panelPrincipalYResumen.js";
 import { getDragJid, setDragJid, sincronizarOnceV3 } from "./formulariosJugadorYOnce.js";

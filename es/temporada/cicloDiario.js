@@ -1,6 +1,13 @@
 // FASES 3-5 — engine2.js (4/19). Conversión desde el monolítico
 // con cortes en fronteras de declaración VALIDADAS POR PARSER. Paridad:
 // tools/test_paridad_logica.js. El juego real carga los monolíticos.
+// v15: cabecera de documentación
+// Módulo 4/19 de temporada: avance diario completo (jornadas, copa, prensa, finanzas, mercado IA) y rutina diaria por jugador.
+// Procede del monolítico engine2.js (misma lógica, paridad verificada por tests).
+// Contenido clave:
+//   - avanzarDia: un día de juego: entrenadores, cesiones IA, confianza, ojeadores, jornadas, copa, prensa, rumores, finanzas, mercado IA, obras.
+//   - proximoDiaPartido: próximo día con partido de liga o copa del club.
+//   - jugarPartidoEquipo: aplica minutos, desgaste, tarjetas/sanciones, nota e indicadores a cada participante.
 import { indicadoresTrasPartido } from "../cantera/index.js";
 import { destitucionesIA, efectoEntrenador } from "../mundo/index.js";
 import { iaOfertasCesiones } from "../fichajes/index.js";

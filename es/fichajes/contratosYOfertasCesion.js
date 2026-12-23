@@ -1,6 +1,13 @@
 // FASES 3-5 — negociacion.js (2/3). Conversión desde el monolítico
 // con cortes en fronteras de declaración VALIDADAS POR PARSER. Paridad:
 // tools/test_paridad_logica.js. El juego real carga los monolíticos.
+// v15: cabecera de documentación
+// Fase 2 de transferencias (contrato con jugador y agentes libres) y generación de ofertas de cesión de la IA.
+// Procede del monolítico negociacion.js (misma lógica, paridad verificada por tests).
+// Contenido clave:
+//   - negociarContratoJugador: fase 2: contrato con el jugador (contraofertas convergentes, máx 4 rondas).
+//   - negociarLibre: negociación convergente con agente libre por sueldo.
+//   - iaOfertasCesiones: oferta de cesión de un club IA por un jugador cedible del usuario.
 import { diasCooldown, negDe, negEnCooldown, sueldoPide } from "./negociacionClubVendedor.js";
 import { JG, clamp, clubUsuario, enVentanaFichajes, fmtM, pick, rnd, sueldoDesdeMedia, valorReal } from "../core/index.js";
 import { ejecutarTraspaso, margenSalarial, presupuestoDisponible, traspasoLibre } from "../temporada/index.js";

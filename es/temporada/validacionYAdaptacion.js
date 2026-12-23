@@ -1,6 +1,15 @@
 // FASES 3-5 — engine2.js (16/19). Conversión desde el monolítico
 // con cortes en fronteras de declaración VALIDADAS POR PARSER. Paridad:
 // tools/test_paridad_logica.js. El juego real carga los monolíticos.
+// v15: cabecera de documentación
+// Módulo 16/19 de temporada: validación por subsistemas (AUD-005) y entrenamientos individuales con reentrenamiento de posición.
+// Procede del monolítico engine2.js (misma lógica, paridad verificada por tests).
+// Contenido clave:
+//   - validarEstadoSubsistemas: checks por subsistema: contratos, cesiones, rumores, calendario, estadísticas, IDs.
+//   - diasAdaptacionPosicion: días de reentreno según cercanía de línea, banda, polivalencia y edad.
+//   - entrenamientoDiario: foco individual diario: energía, forma, adaptación de posición y +1 atributos con techo.
+//   - recalcularMediaBase: recalcula mediaBase tras subir atributos (respetando potencial).
+//   - asignarEntreno: fija el foco de entreno del jugador.
 import { DIAS_ANIO, DIAS_TEMPORADA, JG, POS_LINEA, clubUsuario } from "../core/index.js";
 ;
 import { COMPETICIONES } from "../datos/index.js";

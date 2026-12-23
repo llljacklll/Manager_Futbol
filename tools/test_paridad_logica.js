@@ -5,6 +5,8 @@
 // Además verifica la regla de ciclos: ningún módulo usa imports en código
 // top-level EJECUTABLE (solo declaraciones) — se verifica observando que la
 // importación no lanza TDZ/ReferenceError (se evaluarían en ese momento).
+// v15: cabecera de documentación
+// Paridad lógica (34/34): las funciones de es/ deben comportarse igual que las del monolito con los mismos inputs.
 "use strict";
 const path = require("path");
 const fs = require("fs");

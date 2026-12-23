@@ -1,6 +1,11 @@
 // FASES 3-5 — engine.js (4/5). Conversión desde el monolítico
 // con cortes en fronteras de declaración VALIDADAS POR PARSER. Paridad:
 // tools/test_paridad_logica.js. El juego real carga los monolíticos.
+// v15: cabecera de documentación
+// Sustituye plantillas procedurales por las reales 2026/27 resolviendo cesiones A:/D:, deduplicando globalmente y rellenando las cortas.
+// Procede del monolítico engine.js (misma lógica, paridad verificada por tests).
+// Contenido clave:
+//   - cargarPlantillasReales: vuelca plantillas reales 2026/27, resuelve cesiones A:/D:, deduplica y rellena.
 ;
 ;
 ;

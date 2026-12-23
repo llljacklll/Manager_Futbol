@@ -2,6 +2,13 @@
 // Cuerpos copiados VERBATIM de su fichero de origen (ver docs/auditoria/FUNCIONES_F1.json).
 // El juego real sigue cargando los monolíticos; paridad verificada por tests.
 
+// v15: cabecera de documentación
+// Utilidades sobre los huecos de una formación: obtención, validación y posición asociada.
+// Procede del monolítico tactica.js (misma lógica, paridad verificada por tests).
+// Contenido clave:
+//   - huecosFormacionValidos: valida 11 huecos, coordenadas únicas y exactamente 1 portero.
+//   - obtenerHuecosFormacion: devuelve los 11 huecos {indice, rol, x, y, lado} de una formación.
+//   - posDeHueco: posición natural que cubre cada rol.
 import { ROL_POS } from "./constantesTacticas.js";
 import { FORMACIONES_DATA } from "./formaciones.js";
 

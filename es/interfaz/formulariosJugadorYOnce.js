@@ -1,6 +1,12 @@
 // FASES 3-5 — ui.js (7/26). Conversión desde el monolítico
 // con cortes en fronteras de declaración VALIDADAS POR PARSER. Paridad:
 // tools/test_paridad_logica.js. El juego real carga los monolíticos.
+// v15: cabecera de documentación
+// Formularios de negociación de la ficha (renovación, cesión, oferta con contraofertas) más utilidades tácticas: estado del arrastre, options de selects y sincronización del once v3.
+// Procede del monolítico ui.js (misma lógica, paridad verificada por tests).
+// Contenido clave:
+//   - opcionesLista: options de select táctico.
+//   - sincronizarOnceV3: guarda el once como onceV3 [{id, hueco}].
 import { $, el, esc } from "./baseInterfazYInicio.js";
 import { pintarTodo } from "./panelPrincipalYResumen.js";
 import { cerrarModal, msgFicha } from "./fichaJugadorYModal.js";

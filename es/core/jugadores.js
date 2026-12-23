@@ -2,6 +2,16 @@
 // Cuerpos copiados VERBATIM de su fichero de origen (ver docs/auditoria/FUNCIONES_F1.json).
 // El juego real sigue cargando los monolíticos; paridad verificada por tests.
 
+// v15: cabecera de documentación
+// Creación y estado básico de jugadores: constructor, disponibilidad, media efectiva, sanciones y lesiones.
+// Procede del monolítico engine.js (misma lógica, paridad verificada por tests).
+// Contenido clave:
+//   - disponible: true si no está lesionado ni sancionado.
+//   - cumplirSanciones: decae 1 partido de sanción a toda la plantilla tras alinear.
+//   - mediaEfectiva: media de hoy (base + forma/moral − fatiga).
+//   - nuevoJugador: crea y registra en JG un jugador completo (atributos, estado, contrato, historial).
+//   - posicionesDe: posiciones naturales + secundarias.
+//   - sortearLesion: sortea tipo y duración de lesión (días), ajustada por nivel médico.
 import { POS_AFIN, TIPOS_LESION } from "./constantes.js";
 import { CONT, JG } from "./estadoGlobal.js";
 import { moralPct, personalidadDe } from "./jugadoresComunes.js";

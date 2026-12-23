@@ -1,6 +1,16 @@
 // FASES 3-5 — prensa.js (1/5). Conversión desde el monolítico
 // con cortes en fronteras de declaración VALIDADAS POR PARSER. Paridad:
 // tools/test_paridad_logica.js. El juego real carga los monolíticos.
+// v15: cabecera de documentación
+// Parte 1/5 de prensa: plantilla de 7 periodistas con personalidad, memoria y relación con el entrenador.
+// Procede del monolítico prensa.js (misma lógica, paridad verificada por tests).
+// Contenido clave:
+//   - prensaInit: inicializa el estado persistente JG.prensa (periodistas, rachas, séquito).
+//   - medioDe: medio actual del periodista (respeta traspasos entre temporadas).
+//   - periRegistrar: guarda en la memoria del periodista (últimas 25 interacciones).
+//   - periEfecto: aplica a los atributos del periodista el efecto de una respuesta.
+//   - tensionConPrensa: tensión global con la prensa ponderada por influencia.
+//   - relacionTexto: relación en texto (rencorosa→excelente).
 import { JG, clamp } from "../core/index.js";
 
 // ============================================================

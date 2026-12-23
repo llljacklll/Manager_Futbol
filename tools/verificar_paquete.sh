@@ -3,6 +3,8 @@
 # Se ejecuta sobre el directorio que se va a subir a GitHub. Sale 0 si TODO verde.
 # Uso: bash tools/verificar_paquete.sh [directorio]  (default: el propio repo)
 # Requisitos: node, python3, navegador (usa Playwright si está disponible).
+# v15: cabecera de documentación
+# Validación pre-subida: estructura, puntos de entrada, sintaxis JS, imports ES, tamaños de es/, batería Node y smoke de navegador materializando smoke_juego.js desde payload base85.
 set -uo pipefail
 DIR="${1:-$(cd "$(dirname "$0")/.." && pwd)}"
 cd "$DIR" || exit 1

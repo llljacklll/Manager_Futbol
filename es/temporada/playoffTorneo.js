@@ -1,6 +1,12 @@
 // FASES 3-5 — engine2.js (10/19). Conversión desde el monolítico
 // con cortes en fronteras de declaración VALIDADAS POR PARSER. Paridad:
 // tools/test_paridad_logica.js. El juego real carga los monolíticos.
+// v15: cabecera de documentación
+// Módulo 10/19 de temporada: playoffs por eliminatorias de ida/vuelta y torneos hasta n ganadores.
+// Procede del monolítico engine2.js (misma lógica, paridad verificada por tests).
+// Contenido clave:
+//   - playoffEliminar: eliminatoria de ida/vuelta de playoff con prórroga y penaltis.
+//   - playoffTorneo: torneo de playoffs hasta n ganadores.
 import { playoffEliminar } from "./copasYEventosCantera.js";
 
 function playoffTorneo(candidatos, nGanadores) {

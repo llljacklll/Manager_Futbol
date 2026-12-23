@@ -1,8 +1,4 @@
-// v15: cabecera de documentación
-// Subvista Táctica: editor de POSICIONES por franjas/zonas; arrastrar una posición a otra zona reasigna su rol al dominante de esa zona.
-// Procede del monolítico ui.js (misma lógica, paridad verificada por tests).
-// Contenido clave:
-//   - renderEditorDisposicionTactica: subvista Táctica: editor de posiciones por franjas/zonas.
+// Subvista Táctica: editor de posiciones por franjas/zonas.
 function renderEditorDisposicionTactica(ctx) {
 
   const {
@@ -23,23 +19,13 @@ function renderEditorDisposicionTactica(ctx) {
       '<div class="c2linea c2medio"></div><div class="c2circulo"></div>' +
       '<div class="c2area c2arSup"></div><div class="c2area c2arInf"></div>' +
       '<div class="c2areaCh c2arChSup"></div><div class="c2areaCh c2arChInf"></div><div class="c2punto"></div>' +
-      '<div class="zonatac" style="top:0;left:0;width:25%;height:18%;border-right:1px dashed rgba(255,255,255,.16)">LI</div>' +
-      '<div class="zonatac" style="top:0;left:25%;width:50%;height:18%;border-right:1px dashed rgba(255,255,255,.16)">DEFENSA · DFC</div>' +
-      '<div class="zonatac" style="top:0;left:75%;width:25%;height:18%">LD</div>' +
-      '<div class="zonatac" style="top:18%;left:0;width:22%;height:26%;border-right:1px dashed rgba(255,255,255,.16)">CAR / II</div>' +
-      '<div class="zonatac" style="top:18%;left:22%;width:56%;height:26%;border-right:1px dashed rgba(255,255,255,.16)">MEDIOCAMPO · MCD/MC</div>' +
-      '<div class="zonatac" style="top:18%;left:78%;width:22%;height:26%">CAR / ID</div>' +
-      '<div class="zonatac" style="top:44%;left:0;width:24%;height:30%;border-right:1px dashed rgba(255,255,255,.16)">BI</div>' +
-      '<div class="zonatac" style="top:44%;left:24%;width:52%;height:30%;border-right:1px dashed rgba(255,255,255,.16)">CREACIÓN · ORG/MP</div>' +
-      '<div class="zonatac" style="top:44%;left:76%;width:24%;height:30%">BD</div>' +
-      '<div class="zonatac" style="top:74%;left:0;width:28%;height:26%;border-right:1px dashed rgba(255,255,255,.18)">EI</div>' +
-      '<div class="zonatac" style="top:74%;left:28%;width:44%;height:26%;border-right:1px dashed rgba(255,255,255,.18)">DC</div>' +
-      '<div class="zonatac" style="top:74%;left:72%;width:28%;height:26%">ED</div>' +
+      [["0,0,25,18","LI"],["0,25,50,18","POR / DFC"],["0,75,25,18","LD"],["18,0,22,26","CAR / II"],["18,22,56,26","MEDIOCAMPO · MCD/MC"],["18,78,22,26","CAR / ID"],["44,0,24,30","BI"],["44,24,52,30","CREACIÓN · ORG/MP"],["44,76,24,30","BD"],["74,0,28,26","EI"],["74,28,44,26","ATAQUE · DC"],["74,72,28,26","ED"]].map(([g,t],i)=>{const[tp,l,w,h]=g.split(",");return`<div class="zonatac" style="top:${tp}%;left:${l}%;width:${w}%;height:${h}%${i%3<2?";border-right:1px dashed rgba(255,255,255,.16)":""}">${t}</div>`;}).join("")+
       "</div></div>" +
       '<p style="color:var(--tx2);font-size:.78rem;margin-top:8px">Franjas: defensa · mediocampo · creación · ataque. Al soltar una posición dentro de una franja se reasigna al rol típico de esa zona.</p>';
     // pintar los huecos (solo el rol, sin jugador) — efectivos: si hay
     // posiciones editadas se muestran esas (huecosCustom)
     const campoEd = p.querySelector("#campoEditorTact");
+    const ROL_TXT={por:"POR",lib:"POR-L",ld:"LD",li:"LI",dfc:"DFC",dfcLib:"L",carr:"CAR",mcd:"MCD",mc:"MC",box:"INT",org:"ORG",mp:"MP",ei:"EI",ed:"ED",dc:"DC",seg:"SD"};
     const huecosEd = huecosDelClub(c);
     huecosEd.forEach((h, i) => {
       const d = el("div", "huedit");
@@ -47,9 +33,48 @@ function renderEditorDisposicionTactica(ctx) {
       d.style.top = h.y + "%";
       d.dataset.ix = i;
       d.draggable = true;
-      d.innerHTML = '<span class="dot2">' + ({ por: "POR", lib: "POR-L", ld: "LD", li: "LI", dfc: "DFC", dfcLib: "L", carr: "CAR", mcd: "MCD", mc: "MC", box: "INT", org: "ORG", mp: "MP", ei: "EI", ed: "ED", dc: "DC", seg: "SD" }[h.rol] || h.rol.toUpperCase()) + "</span>";
+      d.innerHTML = '<span class="dot2">' + (ROL_TXT[h.rol] || h.rol.toUpperCase()) + "</span>";
       d.title = (rolNombre[h.rol] || h.rol) + " — arrastra a otra zona";
       campoEd.appendChild(d);
+    });
+        const aplicarHuecoEn = (ix, clientX, clientY) => {
+      if (ix == null || Number.isNaN(ix)) return;
+      const rect = campoEd.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const x = clamp(((clientX - rect.left) / rect.width) * 100, 4, 96);
+      const y = clamp(((clientY - rect.top) / rect.height) * 100, 4, 96);
+      const rolDeZona = y < 18 ? (Math.abs(x - 50) > 30 ? (x < 50 ? "li" : "ld") : "dfc")
+        : y < 44 ? (Math.abs(x - 50) > 30 ? (x < 50 ? "ei" : "ed") : (y < 30 ? "mcd" : "mc"))
+        : y < 74 ? (Math.abs(x - 50) > 30 ? (x < 50 ? "ei" : "ed") : (y < 60 ? "org" : "mp"))
+        : (Math.abs(x - 50) > 30 ? (x < 50 ? "ei" : "ed") : (y < 84 ? "seg" : "dc"));
+      const huecos = huecosDelClub(c).slice();
+      huecos[ix] = { x: Math.round(x), y: Math.round(y), rol: rolDeZona };
+      guardarTacticaPersonalizada(c, huecos);
+      pintarTodo();
+    };
+    let ptrIx = null, ptrMoved = false;
+    campoEd.querySelectorAll(".huedit").forEach(hd => {
+      hd.addEventListener("pointerdown", e => {
+        if (e.button !== 0) return;
+        ptrIx = +hd.dataset.ix;
+        ptrMoved = false;
+        hd.setPointerCapture?.(e.pointerId);
+      });
+      hd.addEventListener("pointermove", e => {
+        if (ptrIx !== +hd.dataset.ix) return;
+        ptrMoved = true;
+        const rect = campoEd.getBoundingClientRect();
+        hd.style.left = clamp(((e.clientX - rect.left) / rect.width) * 100, 4, 96) + "%";
+        hd.style.top = clamp(((e.clientY - rect.top) / rect.height) * 100, 4, 96) + "%";
+      });
+      hd.addEventListener("pointerup", e => {
+        if (ptrIx !== +hd.dataset.ix) return;
+        const ix = ptrIx;
+        const moved = ptrMoved;
+        ptrIx = null;
+        ptrMoved = false;
+        if (moved) aplicarHuecoEn(ix, e.clientX, e.clientY);
+      });
     });
     let dragIx = null;
     campoEd.querySelectorAll(".huedit").forEach(hd => {
@@ -57,6 +82,7 @@ function renderEditorDisposicionTactica(ctx) {
     });
     let _zonaActiva = null;
     const _limpiarZonas = () => campoEd.querySelectorAll('.zonatac').forEach(z => { z.style.background = ''; z.style.outline = ''; });
+    campoEd.ondragenter = e => e.preventDefault();
     campoEd.ondragover = e => {
       e.preventDefault();
       const rect = campoEd.getBoundingClientRect();
@@ -75,19 +101,7 @@ function renderEditorDisposicionTactica(ctx) {
     campoEd.ondrop = e => {
       e.preventDefault();
       if (dragIx == null) return;
-      const rect = campoEd.getBoundingClientRect();
-      const x = clamp(((e.clientX - rect.left) / rect.width) * 100, 4, 96);
-      const y = clamp(((e.clientY - rect.top) / rect.height) * 100, 4, 96);
-      // rol dominante de la zona donde se suelta
-      const rolDeZona = y < 18 ? (Math.abs(x - 50) > 30 ? (x < 50 ? "li" : "ld") : "dfc")
-        : y < 44 ? (Math.abs(x - 50) > 30 ? (x < 50 ? "ei" : "ed") : (y < 30 ? "mcd" : "mc"))
-        : y < 74 ? (Math.abs(x - 50) > 30 ? (x < 50 ? "ei" : "ed") : (y < 60 ? "org" : "mp"))
-        : (Math.abs(x - 50) > 30 ? (x < 50 ? "ei" : "ed") : (y < 84 ? "seg" : "dc"));
-      const huecos = huecosDelClub(c).slice();
-      huecos[dragIx] = { x: Math.round(x), y: Math.round(y), rol: rolDeZona };
-      guardarTacticaPersonalizada(c, huecos);
-      dragIx = null;
-      pintarTodo();
+      const ix=dragIx;dragIx=null;mover(ix,e.clientX,e.clientY);
     };
     p.querySelector("#selFormacion").onchange = e => {
       c.tactica.formacion = e.target.value;

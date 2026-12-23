@@ -851,7 +851,7 @@ function vistaTactica() {
       '<div class="c2area c2arSup"></div><div class="c2area c2arInf"></div>' +
       '<div class="c2areaCh c2arChSup"></div><div class="c2areaCh c2arChInf"></div><div class="c2punto"></div>' +
       '<div class="zonatac" style="top:0;left:0;width:25%;height:18%;border-right:1px dashed rgba(255,255,255,.16)">LI</div>' +
-      '<div class="zonatac" style="top:0;left:25%;width:50%;height:18%;border-right:1px dashed rgba(255,255,255,.16)">DEFENSA · DFC</div>' +
+      '<div class="zonatac" style="top:0;left:25%;width:50%;height:18%;border-right:1px dashed rgba(255,255,255,.16)">POR / DFC</div>' +
       '<div class="zonatac" style="top:0;left:75%;width:25%;height:18%">LD</div>' +
       '<div class="zonatac" style="top:18%;left:0;width:22%;height:26%;border-right:1px dashed rgba(255,255,255,.16)">CAR / II</div>' +
       '<div class="zonatac" style="top:18%;left:22%;width:56%;height:26%;border-right:1px dashed rgba(255,255,255,.16)">MEDIOCAMPO · MCD/MC</div>' +
@@ -860,7 +860,7 @@ function vistaTactica() {
       '<div class="zonatac" style="top:44%;left:24%;width:52%;height:30%;border-right:1px dashed rgba(255,255,255,.16)">CREACIÓN · ORG/MP</div>' +
       '<div class="zonatac" style="top:44%;left:76%;width:24%;height:30%">BD</div>' +
       '<div class="zonatac" style="top:74%;left:0;width:28%;height:26%;border-right:1px dashed rgba(255,255,255,.18)">EI</div>' +
-      '<div class="zonatac" style="top:74%;left:28%;width:44%;height:26%;border-right:1px dashed rgba(255,255,255,.18)">DC</div>' +
+      '<div class="zonatac" style="top:74%;left:28%;width:44%;height:26%;border-right:1px dashed rgba(255,255,255,.18)">ATAQUE · DC</div>' +
       '<div class="zonatac" style="top:74%;left:72%;width:28%;height:26%">ED</div>' +
       "</div></div>" +
       '<p style="color:var(--tx2);font-size:.78rem;margin-top:8px">Franjas: defensa · mediocampo · creación · ataque. Al soltar una posición dentro de una franja se reasigna al rol típico de esa zona.</p>';
@@ -878,12 +878,52 @@ function vistaTactica() {
       d.title = (rolNombre[h.rol] || h.rol) + " — arrastra a otra zona";
       campoEd.appendChild(d);
     });
+        const aplicarHuecoEn = (ix, clientX, clientY) => {
+      if (ix == null || Number.isNaN(ix)) return;
+      const rect = campoEd.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const x = clamp(((clientX - rect.left) / rect.width) * 100, 4, 96);
+      const y = clamp(((clientY - rect.top) / rect.height) * 100, 4, 96);
+      const rolDeZona = y < 18 ? (Math.abs(x - 50) > 30 ? (x < 50 ? "li" : "ld") : "dfc")
+        : y < 44 ? (Math.abs(x - 50) > 30 ? (x < 50 ? "ei" : "ed") : (y < 30 ? "mcd" : "mc"))
+        : y < 74 ? (Math.abs(x - 50) > 30 ? (x < 50 ? "ei" : "ed") : (y < 60 ? "org" : "mp"))
+        : (Math.abs(x - 50) > 30 ? (x < 50 ? "ei" : "ed") : (y < 84 ? "seg" : "dc"));
+      const huecos = huecosDelClub(c).slice();
+      huecos[ix] = { x: Math.round(x), y: Math.round(y), rol: rolDeZona };
+      guardarTacticaPersonalizada(c, huecos);
+      pintarTodo();
+    };
+    let ptrIx = null, ptrMoved = false;
+    campoEd.querySelectorAll(".huedit").forEach(hd => {
+      hd.addEventListener("pointerdown", e => {
+        if (e.button !== 0) return;
+        ptrIx = +hd.dataset.ix;
+        ptrMoved = false;
+        hd.setPointerCapture?.(e.pointerId);
+      });
+      hd.addEventListener("pointermove", e => {
+        if (ptrIx !== +hd.dataset.ix) return;
+        ptrMoved = true;
+        const rect = campoEd.getBoundingClientRect();
+        hd.style.left = clamp(((e.clientX - rect.left) / rect.width) * 100, 4, 96) + "%";
+        hd.style.top = clamp(((e.clientY - rect.top) / rect.height) * 100, 4, 96) + "%";
+      });
+      hd.addEventListener("pointerup", e => {
+        if (ptrIx !== +hd.dataset.ix) return;
+        const ix = ptrIx;
+        const moved = ptrMoved;
+        ptrIx = null;
+        ptrMoved = false;
+        if (moved) aplicarHuecoEn(ix, e.clientX, e.clientY);
+      });
+    });
     let dragIx = null;
     campoEd.querySelectorAll(".huedit").forEach(hd => {
       hd.addEventListener("dragstart", e => { dragIx = +hd.dataset.ix; e.dataTransfer.setData("text/plain", "" + dragIx); });
     });
     let _zonaActiva = null;
     const _limpiarZonas = () => campoEd.querySelectorAll('.zonatac').forEach(z => { z.style.background = ''; z.style.outline = ''; });
+    campoEd.ondragenter = e => e.preventDefault();
     campoEd.ondragover = e => {
       e.preventDefault();
       const rect = campoEd.getBoundingClientRect();
@@ -980,7 +1020,8 @@ function vistaTactica() {
     jug.title = j.nombre + " · " + j.pos + (j.posicionesAlt && j.posicionesAlt.length ? " / " + j.posicionesAlt.join(" / ") : "") +
       "\nRinde al " + Math.round(factor * 100) + "% como " + rolTxt +
       (repos ? "\n(reubicado: " + repos + ")" : "") + "\nEnergía " + Math.round(j.energia) + "% · Forma " + Math.round(j.forma || 50) + "%";
-    jug.innerHTML = '<div class="dot2' + (factor < 1 ? " dotwarn" : "") + '">' + Math.round(mediaEfectiva(j) * (repos ? 0.97 : 1)) + "</div>" +
+    const mediaPos = Math.round(mediaEfectiva(j) * factor);
+    jug.innerHTML = '<div class="dot2' + (factor < 1 ? " dotwarn" : "") + '">' + mediaPos + "</div>" +
       '<span class="jpuesto">' + esc(puesto) + "</span><span>" + esc(j.nombre.split(" ").slice(-1)[0]) + "</span>";
     if (factor < 0.95) jug.classList.add("fueraPuesto");
     habilitarDrag(jug, true);

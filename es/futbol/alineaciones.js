@@ -193,13 +193,14 @@ function estrellasRelativas(club) {
 
 function factorPosicion(j, posJugada) {
   if (!posJugada || posJugada === j.pos) return 1;
-  // v3.2 (feedback usuario): la posición SECUNDARIA no penaliza — un
-  // jugador rinde igual en sus posiciones naturales alternativas
   if ((j.posicionesAlt || []).includes(posJugada)) return 1;
   if (posJugada === "POR" || j.pos === "POR") return 0.55;
-  if ((POS_AFIN[posJugada] || []).includes(j.pos)) return 0.97;   // afin
-  const dl = Math.abs(POS_LINEA[j.pos] - POS_LINEA[posJugada]);
-  return dl === 1 ? 0.88 : 0.78;
+  const dl = Math.abs((POS_LINEA[j.pos] ?? 2) - (POS_LINEA[posJugada] ?? 2));
+  const afin = (POS_AFIN[posJugada] || []).includes(j.pos);
+  if (dl === 0) return afin ? 0.96 : 0.92;
+  if (dl === 1) return afin ? 0.90 : 0.84;
+  if (dl === 2) return 0.74;
+  return 0.62;
 }
 
 function fuerzaOnce(club, alin, esLocal) {

@@ -40,7 +40,8 @@ function renderAlineacionYBanquillo(ctx) {
       jug.title = j.nombre + " · " + j.pos + (j.posicionesAlt && j.posicionesAlt.length ? " / " + j.posicionesAlt.join(" / ") : "") +
         "\nRinde al " + Math.round(factor * 100) + "% como " + rolTxt +
         (repos ? "\n(reubicado: " + repos + ")" : "") + "\nEnergía " + Math.round(j.energia) + "% · Forma " + Math.round(j.forma || 50) + "%";
-      jug.innerHTML = '<div class="dot2' + (factor < 1 ? " dotwarn" : "") + '">' + Math.round(mediaEfectiva(j) * (repos ? 0.97 : 1)) + "</div>" +
+      const mediaPos = Math.round(mediaEfectiva(j) * factor);
+      jug.innerHTML = '<div class="dot2' + (factor < 1 ? " dotwarn" : "") + '">' + mediaPos + "</div>" +
         '<span class="jpuesto">' + esc(puesto) + "</span><span>" + esc(j.nombre.split(" ").slice(-1)[0]) + "</span>";
       if (factor < 0.95) jug.classList.add("fueraPuesto");
       habilitarDrag(jug, true);

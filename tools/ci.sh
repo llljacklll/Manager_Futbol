@@ -31,7 +31,7 @@ if [ ! -f data_real.js ] || [ ! -f plantillas27.js ] || [ ! -f es/datos/index.js
   if [ $FALLOS -gt 0 ]; then echo "✗ CI: $FALLOS paso(s) fallidos"; exit 1; fi
   echo "✅ CI PARCIAL (sin datos) VERDE"; exit 0
 fi
-paso "verificador módulos es/ (imports+ciclos+sintaxis+tamaño, 1 excepción formal)" node tools/verificarModulos.js
+paso "verificador módulos es/ (imports+ciclos+sintaxis+tamaño, sin excepciones)" node tools/verificarModulos.js
 paso "resolución de símbolos importados (auditoría complementaria)" python3 tools/verificar_imports.py
 paso "fixtures verificador (6/6)" node tools/test_verificarModulos.js
 paso "paridad datos (19/19)" node tools/test_datosModulares.js

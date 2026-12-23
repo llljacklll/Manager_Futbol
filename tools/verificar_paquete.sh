@@ -39,7 +39,7 @@ done < <(find . -name "*.js" -not -path "./src/*" -print0)
 seccion "4. Imports ES rotos / símbolos sin exportar (es/)"
 python3 tools/verificar_imports.py >/dev/null 2>&1 && pasa "imports resueltos" || fallo "imports rotos (ejecutar tools/verificar_imports.py)"
 
-seccion "5. Tamaños ≤10.240 B (es/, con excepciones documentadas)"
+seccion "5. Tamaños ≤10.240 B (es/, sin excepciones)"
 python3 - "$PWD" <<'PY' && pasa "tamaños OK" || fallo "tamaño >10.240 B sin excepción"
 import os, sys, json
 raiz = sys.argv[1]
@@ -50,7 +50,6 @@ for f in ("EXCEPCIONES_TAMANO.json",):
     if os.path.exists(p):
         excp = {x["fichero"] for x in json.load(open(p))} if f.endswith(".json") else set()
 # fallback: la excepción conocida de FASE8 es ui.07
-excp.add("es/interfaz/ui.07.js")
 mal = []
 for root, _, files in os.walk(os.path.join(raiz, "es")):
     for x in files:

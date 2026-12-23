@@ -50,7 +50,9 @@ async function main() {
 
   // vista: las funciones extraídas P8-002 existen en el grafo
   check(typeof fams.interfaz.vistaTactica === "function", "vistaTactica en el grafo");
-  // vistaTactica queda como excepción formal (sin división); abrirReplay sí dividida
+  check(typeof fams.interfaz.renderEditorDisposicionTactica === "function", "editor de disposición táctica en el grafo");
+  check(typeof fams.interfaz.renderAlineacionYBanquillo === "function", "alineación y banquillo en el grafo");
+  // vistaTactica y abrirReplay están divididas en módulos funcionales.
   check(typeof fams.interfaz.abrirReplayCola === "function", "P8-002: abrirReplayCola extraída");
 
   // 3. handlers: los 46 publicados apuntan a funciones reales del grafo
@@ -71,7 +73,7 @@ async function main() {
       else if (e.name.endsWith(".js") && fs.statSync(pp).size > 10240) { malos++; console.log(`    >10.240: ${path.relative(RAIZ, pp)} ${fs.statSync(pp).size}B`); }
     }
   })(path.join(RAIZ, "es"));
-  check(malos <= 1, "P8-002: módulos >10.240 B en es/ ≤ excepción formal documentada (ui.07, FASE8_TAMANO_MODULOS.md)", `${malos}`);
+  check(malos === 0, "módulos >10.240 B en es/: ninguno", `${malos}`);
 
   console.log(fallos === 0 ? "\n✅ P8-003: GRAFO COMPLETO validado (todas las familias + app + persistencia, ejecutado)" : `\n✗ ${fallos} fallos`);
   process.exit(fallos === 0 ? 0 : 1);

@@ -1,21 +1,35 @@
-# FASE 8 — Tamaño de módulos (P8-002)
+# FASE 8 — Tamaño de módulos
 
-Límite: 10.240 B UTF-8 por fichero. Resultado: TODOS los módulos de es/ lo
-cumplen EXCEPTO 1 excepción formal:
+## Regla vigente
 
-## Excepción formal: es/interfaz/ui.07.js (vistaTactica, 19.660 B)
-- Función: vistaTactica() — 18,5 KB de cuerpo en UNA función.
-- Alternativas estudiadas:
-  1. Corte por frontera de statement: NO existe frontera con cabeza en
-     [7.600, 9.500] (siguiente frontera: 11.812 → +cabecera excede; la
-     anterior: ~6.900 → cola 13.686 excede como módulo).
-  2. División en 3 partes: los 3 bloques compartirían 6+ locales
-     (c, frag, p, campo, huecosV3, onceActual) CON reasignaciones cruzadas
-     — el paso por parámetro no propagaría las reasignaciones (corrupto).
-  3. Cortar el statement de ~4 KB (bloque html+= del editor): partiría un
-     literal de plantilla — sintaxis inválida.
-- Riesgo de forzarlo: corrupción silenciosa del estado de la vista táctica
-  (la alternativa 2) o módulo ilegible. Beneficio: 0 (el verificador la
-  registra; es la ÚNICA excepción de 269+ módulos).
-- ui.21 (abrirReplay) SÍ se dividió: 3.724 + 7.875 B (corte @2.853,
-  params: r, wrap, cv, ctx2, snaps, nombres, estado).
+Todos los módulos JavaScript de `es/` deben medir como máximo 10.240 bytes
+(10 KiB, medidos en bytes UTF-8).
+
+**Excepciones: ninguna.**
+
+La regla se comprueba mediante dos verificaciones:
+
+- `node tools/verificarModulos.js`: comprueba tamaño, sintaxis, imports y grafo.
+- `node tools/test_grafo_completo.js`: comprueba que no queda ningún módulo
+  JavaScript por encima de 10.240 bytes y ejecuta el grafo completo.
+
+## Modularización de interfaz P8-002
+
+La antigua `es/interfaz/ui.07.js` se dividió en tres módulos:
+
+- `tactica.js`: función de entrada `vistaTactica()`.
+- `editorDisposicionTactica.js`: editor de disposición táctica.
+- `alineacionYBanquillo.js`: alineación y banquillo.
+
+La reproducción también está separada:
+
+- `reproduccionPartido.js`: orquestación de la vista de reproducción.
+- `reproduccionCola.js`: reproducción y presentación de la secuencia.
+
+Los módulos resultantes están por debajo del límite de 10.240 bytes.
+
+## Criterio de mantenimiento
+
+No se permiten excepciones silenciosas ni excepciones históricas que ya no
+correspondan al código actual. Cualquier futura división debe conservar
+imports, exports y comportamiento, y superar las verificaciones del grafo.

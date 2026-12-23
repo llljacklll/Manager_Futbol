@@ -14,11 +14,6 @@ const vm = require("vm");
 
 const raiz = path.resolve(process.argv[2] || path.join(__dirname, "..", "es"));
 const LIMITE_BYTES = 10240; // 10 KiB exactos, bytes UTF-8 del fichero en disco
-// EXCEPCIONES DOCUMENTADAS (FASE 6, HISTORIAL_MIGRACIONES): funciones de
-// vista de ui.js indivisibles sin partir cuerpos (paridad byte a byte prima).
-const EXCEPCIONES_TAMANO = new Set([
-  "interfaz/ui.07.js",  // P8-002: EXCEPCIÓN FORMAL documentada (FASE8_TAMANO_MODULOS.md): vistaTactica 19,2 KB sin frontera de división viable; alternativas estudiadas y descartadas con análisis
-]);
 
 // ---------- 1. inventario de ficheros ----------
 if (!fs.existsSync(raiz)) {
@@ -108,7 +103,7 @@ const noAnalizable = [];
 for (const f of ficheros) {
   const src = fs.readFileSync(f, "utf8");
   const bytes = fs.statSync(f).size;
-  if (bytes > LIMITE_BYTES && !EXCEPCIONES_TAMANO.has(path.relative(raiz, f))) {
+  if (bytes > LIMITE_BYTES) {
     errores.push(`TAMAÑO ${bytes} B > 10.240 B: ${path.relative(raiz, f)}`);
   }
   const sin = checkSintaxis(src, path.relative(raiz, f));
@@ -309,4 +304,4 @@ if (errores.length) {
   console.log(`✗ verificarModulos: ${errores.length} problema(s)`);
   process.exit(1);
 }
-console.log(`✅ imports resueltos, sintaxis OK, todos ≤${LIMITE_BYTES} B (1 excepción formal documentada) · ciclos: ${ciclosSeguros} seguros, ${ciclosPeligrosos} sospechosos-heurísticos (prueba autoritativa = grafo completo que EJECUTA)`);
+console.log(`✅ imports resueltos, sintaxis OK, todos ≤${LIMITE_BYTES} B (sin excepciones) · ciclos: ${ciclosSeguros} seguros, ${ciclosPeligrosos} sospechosos-heurísticos (prueba autoritativa = grafo completo que EJECUTA)`);

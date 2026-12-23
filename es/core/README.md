@@ -12,8 +12,8 @@
 | `clubes.js` | `nuevoClub, coloresClub…` |
 | `consultas.js` | `clasificacion, valorReal, enVentanaFichajes…` (consultas puras de JG) |
 | `generarMundo.js` | `rellenarPlantilla` (world-gen puro) |
-| `engine.01.js` | SOLO `generarPlantilla` (F3 lo moverá a temporada) |
-| `engine.02.js` / `engine.03.js` | `generarCantera` / `cargarPlantillasReales` (F3) |
+| `generarPlantillas.js` | SOLO `generarPlantilla` (F3 lo moverá a temporada) |
+| `generarCantera.js` / `cargarPlantillasReales.js` | `generarCantera` / `cargarPlantillasReales` (F3) |
 
 - Origen: monolítico `engine.js` (intacto; el juego real lo sigue cargando).
 - F1 disolvió `engine.00.js` y `engine.04.js`; los cuerpos están copiados

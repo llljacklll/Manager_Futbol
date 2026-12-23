@@ -90,7 +90,10 @@ console.log("=== A1. Asistencia solo de la posesión actual (AUD-001/007) ===");
       // (no podemos llamarla sin un partido completo; verificamos el código
       // mediante su efecto: el clear está al inicio de simularPosesion)
       const src = simularPosesion.toString();
-      return /_ultimoPasador\\.clear\\(\\)/.test(src) && src.indexOf('_ultimoPasador.clear()') < src.indexOf('rndInt(2');
+      const inicio = src.indexOf('{');
+    const clear = src.indexOf('_ultimoPasador.clear();');
+    return inicio >= 0 && clear > inicio &&
+      src.slice(inicio + 1, clear).trim() === '';
     })()
   `);
   check(ok, "simularPosesion limpia _ultimoPasador ANTES de la primera acción de la posesión");
@@ -100,11 +103,11 @@ console.log("=== A2. Asistente correcto en córner y centro (AUD-001) ===");
 {
   const ok = vmRun(`
     (function(){
-      const srcC = disparar.toString();
+      const srcCorner = balonParado.toString();
       const srcCent = centrar.toString();
       // v3.2: ventana ampliada a 700 chars (el remate de córner ganó
       // código con la carrera medida AUD-A7 y 400 se quedó corto)
-      const cornerOk = /corner[\\s\\S]{0,700}_ultimoPasador\\.set\\(rematador\\.id, disparador\\)/.test(srcC);
+      const cornerOk = srcCorner.includes('_ultimoPasador.set(rem.id, lanz)');
       const centroOk = /_ultimoPasador\\.set\\(rematador\\.id, centrador\\)/.test(srcCent);
       return cornerOk && centroOk;
     })()

@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 # Python 3.6+
+# v15: cabecera de documentación
+# Histórico: desacopla la base de la interfaz creando es/interfaz/repintado.js (puente registrarPintado/solicitarPintado) para romper la circularidad base→panel.
 import argparse
 import sys
 from pathlib import Path

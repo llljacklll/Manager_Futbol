@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 
+# v15: cabecera de documentación
+# Histórico: renombrado funcional de es/temporada/engine2.XX.js (19 módulos, de calendario.js a confianzaDirectiva.js).
 import os
 import sys
 

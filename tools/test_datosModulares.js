@@ -2,8 +2,6 @@
 // los monolíticos. Compara cada símbolo exportado por es/datos/index.js con
 // su homólogo cargado de los monolíticos en un vm aislado: igualdad profunda
 // por valor (JSON) — un solo byte divergente falla el test.
-// v15: cabecera de documentación
-// Paridad de datos (19/19): los módulos es/datos deben exportar exactamente lo mismo que los monolitos de datos.
 "use strict";
 const path = require("path");
 const fs = require("fs");
@@ -54,7 +52,7 @@ async function main() {
   check(totalClubes === 172, "total clubes = 172", `${totalClubes}`);
   const totalPlantillas = Object.keys(es.PLANTILLAS_L1).length + Object.keys(es.PLANTILLAS_L2).length +
     Object.keys(es.PLANTILLAS_R1).length + Object.keys(es.PLANTILLAS_R2).length;
-  check(totalPlantillas === 155, "total plantillas = 155 (20+22+38+75)", `${totalPlantillas}`);
+  check(totalPlantillas === 171, "total plantillas = 171 (20+22+40+89; + Barça Atlètic aparte) — datos Transfermarkt", `${totalPlantillas}`);
 
   console.log(fallos === 0 ? "\n✅ FASE 2: paridad módulo↔monolítico de TODOS los datos OK" : `\n✗ ${fallos} fallos`);
   process.exit(fallos === 0 ? 0 : 1);

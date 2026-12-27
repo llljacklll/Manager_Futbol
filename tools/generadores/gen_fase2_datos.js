@@ -12,6 +12,8 @@
 // es una serialización exacta.
 // Los monolíticos NO se tocan (siguen siendo la fuente del juego real hasta
 // la fase de switchover). Test de contrato: tools/test_datosModulares.js.
+// v15: cabecera de documentación
+// FASE 2: convierte los 4 ficheros de datos puros a módulos ES divididos por club/competición (límite 10 KiB) con barrel index.js; corre desde tools/generadores/.
 "use strict";
 const fs = require("fs");
 const path = require("path");

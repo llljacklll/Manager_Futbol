@@ -223,6 +223,7 @@ function cargarPlantillasReales() {
         clubId: club.id,
         dorsal: dorsal++,
       });
+      aplicarExtrasFila(j, fila);
       if (cesion) {
         if (cesion.startsWith("A:")) {
           // cedido a otro club: pertenece a este club pero juega fuera

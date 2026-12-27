@@ -6,6 +6,8 @@
 // La unicidad de la fuente se garantiza: este generador es el único que
 // escribe el módulo, y el test de contrato (es/tests/) verifica la paridad
 // módulo↔monolítico en cada corrida.
+// v15: cabecera de documentación
+// FASE 1B: genera es/datos/libresReales.js extrayendo LIBRES_2026 del monolítico (fuente única); corre desde tools/generadores/.
 "use strict";
 const fs = require("fs");
 const path = require("path");

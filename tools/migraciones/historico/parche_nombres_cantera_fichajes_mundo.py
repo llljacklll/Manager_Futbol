@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 
+# v15: cabecera de documentación
+# Histórico: renombrado funcional de cantera/desarrollo.0X.js, fichajes/negociacion.0X.js y mundo/vestuario.0X.js (mapa viejo→nuevo).
 import os
 import sys
 

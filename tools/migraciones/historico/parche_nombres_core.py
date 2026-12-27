@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 
+# v15: cabecera de documentación
+# Histórico: renombrado funcional de es/core/engine.0X.js (constantes, utilidades, clubes, generadores, cargarPlantillasReales...).
 import os
 import sys
 

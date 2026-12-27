@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 
+# v15: cabecera de documentación
+# Histórico: reescribe el listener dragstart del banquillo en alineacionYBanquillo.js a forma multilínea con jid local.
 import argparse
 from pathlib import Path
 

@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# v15: cabecera de documentación
+# Parche de test_subbuteo.js: actualiza aserciones y texto tras los cambios de táctica y motor v3.
 import sys
 
 PATH = "test_subbuteo.js"

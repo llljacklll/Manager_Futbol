@@ -3,6 +3,8 @@
 # Parche reversible por Git: CI rapido y test_motor completo bajo demanda.
 # Compatible con Python 3.6.
 
+# v15: cabecera de documentación
+# Parche de CI rápido: conmuta test_motor.js a modo rápido (F16 reservado) dentro de tools/ci.sh para acelerar la pasada local.
 import argparse
 import os
 import sys

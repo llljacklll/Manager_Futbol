@@ -1,6 +1,8 @@
 // Diagnóstico del balance de energía: ¿por qué los onces acaban a 30
 // tras una temporada? Mide por jugador: energía antes/después de un
 // partido (motor + coste suave), recuperación diaria y ritmo de partidos.
+// v15: cabecera de documentación
+// Diagnóstico del balance energético: coste por partido, recuperación diaria y días entre jornadas; corre desde tools/diagnostico/.
 const fs = require("fs"), vm = require("vm");
 const ctx = vm.createContext({ console, Math, JSON, Date, setTimeout });
 for (const f of ["tactica.js", "data_real.js", "plantillas27.js", "plantillas_r1r2.js", "libres_reales.js",

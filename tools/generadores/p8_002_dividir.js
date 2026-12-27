@@ -10,6 +10,8 @@
 //     en la cola (la copia del parámetro no propagaría la reasignación).
 //   · Si la cola contiene `return`, la cadena propaga el return.
 // Ejecutar DESPUÉS de generadores/gen_fases35_logica.js (parte del pipeline es/).
+// v15: cabecera de documentación
+// P8-002: divide funciones de vista gigantes de es/interfaz en dos módulos con cortes brace-balanceados y locales cruzados como parámetros; corre desde tools/generadores/.
 "use strict";
 const fs = require("fs");
 const path = require("path");

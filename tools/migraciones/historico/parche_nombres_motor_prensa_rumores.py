@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 
+# v15: cabecera de documentación
+# Histórico: renombrado funcional de motor/partido.0X.js y prensa/rumores a nombres por funcionalidad.
 import os
 import sys
 

@@ -1,3 +1,5 @@
+// v15: cabecera de documentación
+// Mide en 8 temporadas la tasa de re-descenso inmediato de ascendidos a L1; corre desde tools/mediciones/.
 const fs = require('fs'), vm = require('vm'), path = require('path');
 const ctx = vm.createContext({ console, Math, JSON, Date, process });
 for (const f of ['tactica.js','data_real.js','plantillas27.js','plantillas_r1r2.js','libres_reales.js','engine.js','engine2.js','motor_partido.js','desarrollo.js','vestuario_mundo.js','negociacion.js','prensa.js','rumores.js']) {

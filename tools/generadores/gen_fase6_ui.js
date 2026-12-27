@@ -3,6 +3,8 @@
 // onclick inline) desde la lista REAL de window.* de ui.js (grep exhaustivo,
 // 46 handlers). Cada handler se importa de es/interfaz/index.js y se publica
 // en globalThis: único sitio autorizado de escritura al global (diseño 1C.1).
+// v15: cabecera de documentación
+// FASE 6: genera es/app/expuestos.js, el puente globalThis de los handlers onclick, detectando la lista real de window.* de ui.js; corre desde tools/generadores/.
 "use strict";
 const fs = require("fs");
 const path = require("path");

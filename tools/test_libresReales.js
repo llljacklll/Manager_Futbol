@@ -4,6 +4,8 @@
 // export es inmutable (mutar lanza TypeError en modo strict), (3) el
 // puente globalThis apunta al MISMO objeto (sin copias divergentes).
 // Corre con Node >= 20 (import dinámico del módulo + vm para el monolítico).
+// v15: cabecera de documentación
+// FASE 1B — test de contrato del módulo piloto es/datos/libresReales.js: paridad exacta módulo↔monolítico (número de jugadores, nombres en orden y campos fila a fila) y validación de las claves exportadas.
 "use strict";
 const path = require("path");
 const fs = require("fs");

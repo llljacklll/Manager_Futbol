@@ -16,3 +16,4 @@ export * from "./generarMundo.js";
 export * from "./generarPlantillas.js";
 export * from "./generarCantera.js";
 export * from "./cargarPlantillasReales.js";
+export * from "./extrasFila.js";

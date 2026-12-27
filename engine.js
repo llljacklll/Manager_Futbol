@@ -367,6 +367,30 @@ function generarCantera(club, cantidad) {
   }
 }
 
+// v4.3: extras de Transfermarkt en las filas de plantilla: {n: nacionalidad, ns: [todas], c: "AAAA-MM-DD", id: id Transfermarkt}
+const USAR_CONTRATOS_TM = false;  // true = usa el vencimiento real de TM para el contador de contrato (ver LEEME_DATOS.md); false = contratos aleatorios como antes
+function contratoDesdeFecha(fin) {
+  // el calendario del juego tiene 300 días por temporada (10 ago → fin de temporada = 30 jun):
+  // un contrato que vence el 30-jun-Y caduca justo al acabar la temporada Y.
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(fin || "");
+  if (!m) return null;
+  const t = Date.UTC(+m[1], +m[2] - 1, +m[3]);
+  const finT = y => Date.UTC(y, 5, 30);
+  let y = 2027;
+  while (t > finT(y) && y < 2045) y++;
+  const ini = y === 2027 ? Date.UTC(2026, 7, 10) : finT(y - 1);
+  const frac = Math.max(0.05, Math.min(1, (t - ini) / (finT(y) - ini)));
+  return Math.max(15, Math.round(DIAS_TEMPORADA * ((y - 2027) + frac)));
+}
+function aplicarExtrasFila(j, fila) {
+  const ex = fila.find(x => x && typeof x === "object" && !Array.isArray(x));
+  if (!ex) return;
+  if (ex.n) { j.nacionalidad = ex.n; j.nacionalidades = ex.ns || [ex.n]; }
+  if (ex.id) j.tmId = ex.id;
+  if (ex.c) j.finContratoTM = ex.c;   // el vencimiento real de TM se guarda siempre (dato de la BD)
+  if (USAR_CONTRATOS_TM && ex.c) { const d = contratoDesdeFecha(ex.c); if (d != null) j.contrato = d; }
+}
+
 // ---------- cargar plantillas reales 2026/27 ----------
 function cargarPlantillasReales() {
   let cedidosFuera = [];
@@ -408,6 +432,7 @@ function cargarPlantillasReales() {
         clubId: club.id,
         dorsal: dorsal++,
       });
+      aplicarExtrasFila(j, fila);
       if (cesion) {
         if (cesion.startsWith("A:")) {
           // cedido a otro club: pertenece a este club pero juega fuera
@@ -464,13 +489,15 @@ function cargarPlantillasReales() {
     barcaB.plantilla = [];
     barcaB.plantillaGenerada = false;
     let dorsal = 1;
-    for (const [nombre, edad, pos, media, valorM] of PLANTILLA_BARCA_ATLETIC) {
+    for (const fila of PLANTILLA_BARCA_ATLETIC) {
+      const [nombre, edad, pos, media, valorM] = fila;
       const j = nuevoJugador({
         nombre, edad, pos, media, valor: valorM,
         sueldo: sueldoDesdeMedia(media, 4, false),
         contrato: rndInt(1, 3) * DIAS_ANIO, clausula: 0,
         clubId: barcaB.id, dorsal: dorsal++,
       });
+      aplicarExtrasFila(j, fila);
       barcaB.plantilla.push(j.id);
     }
   }  // v2.8: 1ª y 2ª RFEF reales (Wikipedia ES 2026/27)
@@ -497,6 +524,7 @@ function cargarPlantillasReales() {
           contrato: rndInt(1, 4) * DIAS_ANIO + rndInt(0, 200),
           clubId: club.id, dorsal: dorsal++,
         });
+        aplicarExtrasFila(j, fila);
         club.plantilla.push(j.id);
       }
       // los filiales reconocen a sus canteranos
@@ -538,6 +566,7 @@ function cargarPlantillasReales() {
         contrato: rndInt(1, 4) * DIAS_ANIO + rndInt(0, 200),
         clubId: club.id, dorsal: dorsal++,
       });
+      aplicarExtrasFila(j, fila);
       club.plantilla.push(j.id);
     }
   }
@@ -552,7 +581,7 @@ function cargarPlantillasReales() {
     c.plantilla = c.plantilla.filter(id => {
       const j = JG.jugadores[id];
       if (!j) return false;
-      const k = j.nombre + "|" + j.edad;
+      const k = j.tmId ? "tm" + j.tmId : j.nombre + "|" + j.edad;   // v4.3: por id de Transfermarkt (nombre+edad confundía a homónimos)
       if (vistosDedup[k] != null) {
         // duplicado: el que se queda es el ya registrado (club inferior);
         // este se aparta (agente libre interno, sin club)

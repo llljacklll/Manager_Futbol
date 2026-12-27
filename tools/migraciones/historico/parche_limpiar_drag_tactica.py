@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# v15: cabecera de documentación
+# Histórico: quita dragJid del import y del estado en tactica.js tras pasar a accesores get/set.
 from pathlib import Path
 import sys
 

@@ -4,6 +4,8 @@
 // M6 goles fantasma de sustituidos · M7 determinismo en producción
 // Los hooks SOLO observan: no consumen random ni mutan → mediciones
 // válidas sobre el motor real v2.9.1.
+// v15: cabecera de documentación
+// Mediciones M1-M7 de la revisión externa (centros, transiciones, bloque bajo, xG/VAR, doble fatiga, goles fantasma, determinismo) con hooks observadores; corre desde tools/mediciones/.
 const fs = require("fs"), path = require("path"), vm = require("vm");
 
 // ---------- cargar contexto (patrón auditoria_subbuteo.js) ----------

@@ -1,5 +1,7 @@
 // Medir pasos (posesiones) por partido y energía media de titulares,
 // para calibrar el desgaste del motor tras eliminar el 2º coste (P0.4).
+// v15: cabecera de documentación
+// Mide posesiones por partido y energía de titulares/suplentes para calibrar el desgaste tras el fix del coste único (P0.4); corre desde tools/mediciones/.
 const fs = require("fs"), vm = require("vm");
 const ctx = vm.createContext({ console, Math, JSON, Date, setTimeout });
 for (const f of ["tactica.js", "data_real.js", "plantillas27.js", "plantillas_r1r2.js", "libres_reales.js",

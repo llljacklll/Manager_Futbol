@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# v15: cabecera de documentación
+# Parche del fix F4 (asistencias): añade a test_auditoria.js las aserciones del último pasador (limpieza del contador y orden de las instrucciones).
 import sys
 import os
 

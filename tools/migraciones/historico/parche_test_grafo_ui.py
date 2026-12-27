@@ -2,6 +2,8 @@
 # Python 3.6
 # Actualiza el test del grafo tras modularizar la interfaz.
 
+# v15: cabecera de documentación
+# Histórico: actualiza tools/test_grafo_completo.js con los nombres nuevos de los módulos de interfaz tras el renombrado.
 import argparse
 import os
 import sys

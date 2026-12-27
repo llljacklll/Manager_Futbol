@@ -39,13 +39,15 @@
     barcaB.plantilla = [];
     barcaB.plantillaGenerada = false;
     let dorsal = 1;
-    for (const [nombre, edad, pos, media, valorM] of PLANTILLA_BARCA_ATLETIC) {
+    for (const fila of PLANTILLA_BARCA_ATLETIC) {
+      const [nombre, edad, pos, media, valorM] = fila;
       const j = nuevoJugador({
         nombre, edad, pos, media, valor: valorM,
         sueldo: sueldoDesdeMedia(media, 4, false),
         contrato: rndInt(1, 3) * DIAS_ANIO, clausula: 0,
         clubId: barcaB.id, dorsal: dorsal++,
       });
+      aplicarExtrasFila(j, fila);
       barcaB.plantilla.push(j.id);
     }
   }  // v2.8: 1ª y 2ª RFEF reales (Wikipedia ES 2026/27)
@@ -72,6 +74,7 @@
           contrato: rndInt(1, 4) * DIAS_ANIO + rndInt(0, 200),
           clubId: club.id, dorsal: dorsal++,
         });
+        aplicarExtrasFila(j, fila);
         club.plantilla.push(j.id);
       }
       // los filiales reconocen a sus canteranos
@@ -113,6 +116,7 @@
         contrato: rndInt(1, 4) * DIAS_ANIO + rndInt(0, 200),
         clubId: club.id, dorsal: dorsal++,
       });
+      aplicarExtrasFila(j, fila);
       club.plantilla.push(j.id);
     }
   }
@@ -127,7 +131,7 @@
     c.plantilla = c.plantilla.filter(id => {
       const j = JG.jugadores[id];
       if (!j) return false;
-      const k = j.nombre + "|" + j.edad;
+      const k = j.tmId ? "tm" + j.tmId : j.nombre + "|" + j.edad;   // v4.3: por id de Transfermarkt (nombre+edad confundía a homónimos)
       if (vistosDedup[k] != null) {
         // duplicado: el que se queda es el ya registrado (club inferior);
         // este se aparta (agente libre interno, sin club)

@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 # Python 3.6+
+# v15: cabecera de documentación
+# Histórico: elimina símbolos importados sin usar en los módulos de fichajes/, mundo/ e interfaz/ (tabla archivo→símbolos).
 import argparse
 import re
 import sys

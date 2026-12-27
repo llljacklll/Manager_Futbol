@@ -1,4 +1,6 @@
 // Diagnóstico E5: ¿el ED medido está en eqC.jug o fue sustituido?
+// v15: cabecera de documentación
+// Diagnóstico del check E5: regate de un extremo clavado a media 95 vs 30 y control de sustituciones; corre desde tools/diagnostico/.
 const fs = require("fs"), vm = require("vm");
 const ctx = vm.createContext({ console, Math, JSON, Date, setTimeout });
 for (const f of ["tactica.js", "data_real.js", "plantillas27.js", "plantillas_r1r2.js", "libres_reales.js",

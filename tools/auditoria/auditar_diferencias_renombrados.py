@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 # Python 3.6+
+# v15: cabecera de documentación
+# Auditoría del renombrado masivo: para cada es/*.js borrado en el árbol de trabajo busca el mejor candidato nuevo por similitud difflib y muestra su % de coincidencia con diff unificado (primeras 100 líneas).
 from pathlib import Path
 import difflib
 import subprocess

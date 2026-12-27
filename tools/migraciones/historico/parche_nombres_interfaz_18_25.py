@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 
+# v15: cabecera de documentación
+# Histórico: renombrado funcional de es/interfaz/ui.18.js a ui.25.js (carga/migración, entrenamientos, vestuario, prensa, mercado...).
 import os
 import sys
 import argparse

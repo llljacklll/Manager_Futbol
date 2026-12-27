@@ -1,6 +1,8 @@
 // FASES 3-5 — ui.js (2/26). Conversión desde el monolítico
 // con cortes en fronteras de declaración VALIDADAS POR PARSER. Paridad:
 // tools/test_paridad_logica.js. El juego real carga los monolíticos.
+// v15: cabecera de documentación
+// Núcleo del repintado global: topbar, botón único Avanzar/Jugar, vista activa por pestaña, autoguardado y vista Resumen (ui.js).
 import { $, UI, el, esc, estClub } from "./baseInterfazYInicio.js";
 import { registrarPintado } from "./repintado.js";
 import { abrirPartido } from "./detallePartido.js";

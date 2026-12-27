@@ -19,6 +19,8 @@
 //     siguiente y se repite (bucle de reparación).
 //  4. Los bloques validados se agrupan en módulos ≤10.240 B con sus imports.
 // Así NO puede existir un módulo con sintaxis rota: se verifica antes de escribir.
+// v15: cabecera de documentación
+// FASES 3-5: convierte los monolíticos de lógica a módulos ES con cortes validados por parser real y agrupación ≤10.240 B; corre desde tools/generadores/.
 "use strict";
 const fs = require("fs");
 const path = require("path");

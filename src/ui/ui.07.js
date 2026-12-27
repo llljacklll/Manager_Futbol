@@ -20,33 +20,95 @@
       d.style.left = h.x + "%";
       d.style.top = h.y + "%";
       d.dataset.ix = i;
-      d.draggable = true;
+      d.style.touchAction = "none";
       d.innerHTML = '<span class="dot2">' + ({ por: "POR", lib: "POR-L", ld: "LD", li: "LI", dfc: "DFC", dfcLib: "L", carr: "CAR", mcd: "MCD", mc: "MC", box: "INT", org: "ORG", mp: "MP", ei: "EI", ed: "ED", dc: "DC", seg: "SD" }[h.rol] || h.rol.toUpperCase()) + "</span>";
       d.title = (rolNombre[h.rol] || h.rol) + " — arrastra a otra zona";
       campoEd.appendChild(d);
     });
-    let dragIx = null;
-    campoEd.querySelectorAll(".huedit").forEach(hd => {
-      hd.addEventListener("dragstart", e => { dragIx = +hd.dataset.ix; e.dataTransfer.setData("text/plain", "" + dragIx); });
-    });
-    campoEd.ondragover = e => e.preventDefault();
-    campoEd.ondrop = e => {
-      e.preventDefault();
-      if (dragIx == null) return;
-      const rect = campoEd.getBoundingClientRect();
-      const x = clamp(((e.clientX - rect.left) / rect.width) * 100, 4, 96);
-      const y = clamp(((e.clientY - rect.top) / rect.height) * 100, 4, 96);
-      // rol dominante de la zona donde se suelta
-      const rolDeZona = y < 18 ? (Math.abs(x - 50) > 30 ? (x < 50 ? "li" : "ld") : "dfc")
-        : y < 44 ? (Math.abs(x - 50) > 30 ? (x < 50 ? "ei" : "ed") : (y < 30 ? "mcd" : "mc"))
-        : y < 74 ? (Math.abs(x - 50) > 30 ? (x < 50 ? "ei" : "ed") : (y < 60 ? "org" : "mp"))
-        : (Math.abs(x - 50) > 30 ? (x < 50 ? "ei" : "ed") : (y < 84 ? "seg" : "dc"));
-      const huecos = huecosDelClub(c).slice();
-      huecos[dragIx] = { x: Math.round(x), y: Math.round(y), rol: rolDeZona };
-      guardarTacticaPersonalizada(c, huecos);
-      dragIx = null;
-      pintarTodo();
-    };
+      const aplicarHuecoEn = (ix, clientX, clientY) => {
+        if (ix == null || Number.isNaN(ix)) return;
+        const rect = campoEd.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const x = clamp(((clientX - rect.left) / rect.width) * 100, 4, 96);
+        const y = clamp(((clientY - rect.top) / rect.height) * 100, 4, 96);
+        const rolDeZona = y < 18 ? (Math.abs(x - 50) > 30 ? (x < 50 ? "li" : "ld") : "dfc")
+          : y < 44 ? (Math.abs(x - 50) > 30 ? (x < 50 ? "ei" : "ed") : (y < 30 ? "mcd" : "mc"))
+          : y < 74 ? (Math.abs(x - 50) > 30 ? (x < 50 ? "ei" : "ed") : (y < 60 ? "org" : "mp"))
+          : (Math.abs(x - 50) > 30 ? (x < 50 ? "ei" : "ed") : (y < 84 ? "seg" : "dc"));
+        const huecos = huecosDelClub(c).slice();
+        huecos[ix] = { x: Math.round(x), y: Math.round(y), rol: rolDeZona };
+        guardarTacticaPersonalizada(c, huecos);
+        pintarTodo();
+      };
+
+      let ptrIx = null;
+      let ptrId = null;
+      let ptrMoved = false;
+      let ptrStartX = 0;
+      let ptrStartY = 0;
+
+      const limpiarPointer = () => {
+        const moved = ptrMoved;
+        ptrIx = null;
+        ptrId = null;
+        ptrMoved = false;
+        return moved;
+      };
+
+      campoEd.querySelectorAll(".huedit").forEach(hd => {
+        hd.addEventListener("pointerdown", e => {
+          if (!e.isPrimary || ptrIx !== null) return;
+          if (e.pointerType === "mouse" && e.button !== 0) return;
+
+          ptrIx = Number(hd.dataset.ix);
+          ptrId = e.pointerId;
+          ptrMoved = false;
+          ptrStartX = e.clientX;
+          ptrStartY = e.clientY;
+          e.preventDefault();
+
+          try {
+            hd.setPointerCapture(e.pointerId);
+          } catch (_) {
+            limpiarPointer();
+          }
+        });
+
+        hd.addEventListener("pointermove", e => {
+          if (ptrIx !== Number(hd.dataset.ix) || ptrId !== e.pointerId) return;
+
+          const rect = campoEd.getBoundingClientRect();
+          if (!rect.width || !rect.height) return;
+
+          const dx = e.clientX - ptrStartX;
+          const dy = e.clientY - ptrStartY;
+          if (!ptrMoved && Math.sqrt(dx * dx + dy * dy) < 3) return;
+
+          ptrMoved = true;
+          const x = clamp(((e.clientX - rect.left) / rect.width) * 100, 4, 96);
+          const y = clamp(((e.clientY - rect.top) / rect.height) * 100, 4, 96);
+          hd.style.left = x + "%";
+          hd.style.top = y + "%";
+          e.preventDefault();
+        });
+
+        hd.addEventListener("pointerup", e => {
+          if (ptrIx !== Number(hd.dataset.ix) || ptrId !== e.pointerId) return;
+          const ix = ptrIx;
+          const moved = limpiarPointer();
+          if (moved) aplicarHuecoEn(ix, e.clientX, e.clientY);
+        });
+
+        const cancelarPointer = e => {
+          if (ptrIx !== Number(hd.dataset.ix) || ptrId !== e.pointerId) return;
+          const moved = limpiarPointer();
+          if (moved) pintarTodo();
+        };
+
+        hd.addEventListener("pointercancel", cancelarPointer);
+        hd.addEventListener("lostpointercapture", cancelarPointer);
+      });
+
     p.querySelector("#selFormacion").onchange = e => {
       c.tactica.formacion = e.target.value;
       c.tactica.huecosCustom = null;   // cambiar formación descarta las posiciones editadas

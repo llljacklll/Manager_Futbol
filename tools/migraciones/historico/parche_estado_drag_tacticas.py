@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 
+# v15: cabecera de documentación
+# Histórico: cambia el import del estado de arrastre en gestionAlineacionYTacticas.js de dragJid exportado a getDragJid/setDragJid.
 import argparse
 from pathlib import Path
 

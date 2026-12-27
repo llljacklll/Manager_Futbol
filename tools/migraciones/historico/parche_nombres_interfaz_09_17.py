@@ -3,6 +3,8 @@
 # Compatible con Python 3.6.
 # Actualiza referencias en todo es/ y valida todo antes de modificar.
 
+# v15: cabecera de documentación
+# Histórico: renombrado funcional de es/interfaz/ui.09.js a ui.17.js (gestión, resultados, jornadas, finanzas, copa, noticias...).
 import os
 import sys
 

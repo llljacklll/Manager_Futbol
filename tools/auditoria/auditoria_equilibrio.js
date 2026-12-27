@@ -6,6 +6,8 @@
 //  4. Los descendidos a L2 no arrasan SIEMPRE (campeón descendido <=40%)
 //  5. Los jóvenes progresan (potencial alcanzado con minutos)
 //  6. Los clubes no pierden jugadores ni duplican plantillas (validador)
+// v15: cabecera de documentación
+// Auditoría de equilibrio entre ligas (D16): jerarquía de niveles, competitividad en fronteras y 3 temporadas de ascensos/descensos; corre desde tools/auditoria/ con rutas __dirname/../..
 const fs = require('fs'), vm = require('vm');
 const ctx = vm.createContext({ console, Math, JSON, Date, process });
 const base = require('path').join(__dirname, '..', '..') + '/';

@@ -1,6 +1,8 @@
 // FASES 3-5 — engine2.js (11/19). Conversión desde el monolítico
 // con cortes en fronteras de declaración VALIDADAS POR PARSER. Paridad:
 // tools/test_paridad_logica.js. El juego real carga los monolíticos.
+// v15: cabecera de documentación
+// Cierre de temporada: títulos, premios, ascensos/descensos, envejecimiento, contratos y arranque de la siguiente (engine2.js).
 import { evolucionPeriodistas } from "../prensa/index.js";
 import { rumoresFinTemporada } from "../rumores/index.js";
 import { DIAS_ANIO, JG, clamp, clasificacion, rellenarPlantilla, rnd, rndInt, valorDesdeMedia, valorReal } from "../core/index.js";

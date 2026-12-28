@@ -1,4 +1,4 @@
-// Vista Calendario: rejilla mensual con escudos, avance en cualquier día futuro y simulación hasta fecha.
+// Vista Calendario: rejilla mensual con escudos local/visitante, nombres completos y simulación hasta fecha.
 import { UI, el, esc } from "./baseInterfazYInicio.js";
 import { pintarTodo } from "./panelPrincipalYResumen.js";
 import { abrirPartido } from "./detallePartido.js";
@@ -6,11 +6,11 @@ import { miPartidoHoyPendiente } from "./jornadaYPartidoDelUsuario.js";
 import { DIAS_TEMPORADA, JG, clubUsuario, fechaTexto } from "../core/index.js";
 import { avanzarDia } from "../temporada/index.js";
 
-const MS_DIA = 86400000;
-const BASE_UTC = Date.UTC(2026, 7, 10);
-const MESES = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
-const fechaDeDia = (dia) => new Date(BASE_UTC + (dia - 1) * MS_DIA);
-const diaDeFecha = (y, m, d) => Math.round((Date.UTC(y, m, d) - BASE_UTC) / MS_DIA) + 1;
+const CAL_MS_DIA = 86400000;
+const CAL_BASE_UTC = Date.UTC(2026, 7, 10);
+const CAL_MESES = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+const fechaDeDia = (dia) => new Date(CAL_BASE_UTC + (dia - 1) * CAL_MS_DIA);
+const diaDeFecha = (y, m, d) => Math.round((Date.UTC(y, m, d) - CAL_BASE_UTC) / CAL_MS_DIA) + 1;
 
 function escudoHtml(clubId) {
   const cl = JG.clubes && JG.clubes[clubId];
@@ -70,17 +70,17 @@ function vistaPartidos() {
     let cell = "<b>" + d + "</b>" + (esProx ? " <span class='tag POR' style='font-size:.58rem;padding:0 4px'>PRÓX</span>" : "");
     for (const x of partidos) {
       nPartMes++;
-      const riv = x.casa === c.id ? x.fuera : x.casa;
-      const nom = JG.clubes[riv] ? JG.clubes[riv].nombre : "?";
+      const nomC = JG.clubes[x.casa] ? JG.clubes[x.casa].nombre : "?";
+      const nomF = JG.clubes[x.fuera] ? JG.clubes[x.fuera].nombre : "?";
       const et = x.comp === "CDR" ? "Copa" : x.comp === "SUP" ? "Superc" : "Liga";
       if (x.jugado && x.r) {
         const esCasa = x.r.casa === c.id;
         const gM = esCasa ? x.r.gC : x.r.gF, gR = esCasa ? x.r.gF : x.r.gC;
         const res = gM > gR ? (v++, "V") : gM < gR ? (dRes++, "D") : (e++, "E");
         const tagCls = res === "V" ? "MD" : res === "D" ? "DEL" : "POR";
-        cell += `<div class="calpart caljugado" data-pid="${x.r.id}" title="Ver resumen"><div class="calrow"><span class="tag ${tagCls}">${res}</span>${escudoHtml(riv)}<span>${esCasa ? "🏠" : "✈️"} ${esc(nom)} <b>${x.r.gC}-${x.r.gF}</b></span></div></div>`;
+        cell += `<div class="calcard caljugado" data-pid="${x.r.id}" title="Ver resumen"><div class="calhead"><span>${esc(et)}</span><span class="tag ${tagCls}">${res}</span></div><div class="calescudos">${escudoHtml(x.r.casa)}<span class="calvs">${x.r.gC}-${x.r.gF}</span>${escudoHtml(x.r.fuera)}</div><div class="calnames">${esc(nomC)} — ${esc(nomF)}</div></div>`;
       } else {
-        cell += `<div class="calpart${futuro ? " calfut" : ""}"><div class="calrow">${escudoHtml(riv)}<span>${esc(et)} · ${x.casa === c.id ? "vs" : "en"} ${esc(nom)}</span></div></div>`;
+        cell += `<div class="calcard${futuro ? " calfut" : ""}"><div class="calhead"><span>${esc(et)}</span><span>${x.casa === c.id ? "🏠" : "✈️"}</span></div><div class="calescudos">${escudoHtml(x.casa)}<span class="calvs">vs</span>${escudoHtml(x.fuera)}</div><div class="calnames">${esc(nomC)} — ${esc(nomF)}</div></div>`;
       }
     }
     rows += `<td class="${cls}"${futuro ? ` data-dia="${dia}" title="Pulsar para simular hasta ${esc(fechaTexto(dia))}"` : ""}>${cell}</td>`;
@@ -88,7 +88,7 @@ function vistaPartidos() {
   }
   rows += "</tr>";
 
-  p.innerHTML = `<h2>Calendario — ${MESES[m]} ${y}</h2>` +
+  p.innerHTML = `<h2>Calendario — ${CAL_MESES[m]} ${y}</h2>` +
     `<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap">` +
     `<button class="btn small sec" id="calPrev">◀ Mes anterior</button>` +
     `<button class="btn small sec" id="calHoy">Hoy</button>` +
@@ -115,7 +115,15 @@ function vistaPartidos() {
       if (!confirm("¿Simular todos los partidos día a día hasta el " + fechaTexto(dia) + "?")) return;
       let guard = 0;
       while (JG.dia < dia && JG.dia <= DIAS_TEMPORADA && guard++ < 400) {
-        if (miPartidoHoyPendiente()) break;
+        if (miPartidoHoyPendiente() && typeof simularPartido === "function") {
+          const cu = clubUsuario();
+          const cal = JG.calendarios && JG.calendarios[cu.comp];
+          const jAct = JG.jornadas && JG.jornadas[cu.comp] ? JG.jornadas[cu.comp] : 0;
+          const par = cal && cal[jAct - 1] && cal[jAct - 1].find(pr => pr[0] === cu.id || pr[1] === cu.id);
+          if (par && JG.clubes[par[0]] && JG.clubes[par[1]]) {
+            simularPartido(JG.clubes[par[0]], JG.clubes[par[1]], cu.comp, "J" + jAct, false);
+          }
+        }
         if (!avanzarDia()) break;
       }
       pintarTodo();

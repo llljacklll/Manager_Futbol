@@ -78,6 +78,14 @@ table.calendario td.calprox{box-shadow:inset 0 0 0 1px var(--gold)}
 .calmini{display:inline-flex;align-items:center;justify-content:center;width:18px;height:14px;border-radius:3px;font-size:.55rem;font-weight:800;color:#fff;text-shadow:0 1px 1px rgba(0,0,0,.7);vertical-align:middle;margin-right:3px;flex:none}
 .calrow{display:flex;align-items:center;gap:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .calmeta{display:flex;gap:10px;flex-wrap:wrap;font-size:.78rem;color:var(--tx2);margin-bottom:8px}
+table.calendario td{height:112px;vertical-align:top;box-sizing:border-box;overflow:hidden}
+table.calendario td.calvacio,table.calendario td.caldia{height:112px}
+.calcard{display:flex;flex-direction:column;gap:2px;margin-top:3px;padding:4px 5px;border-radius:6px;background:rgba(255,255,255,.06);line-height:1.15}
+.calcard.caljugado:hover,.calcard.calfut:hover{background:rgba(255,255,255,.16)}
+.calhead{display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:.62rem;color:var(--tx2)}
+.calescudos{display:flex;align-items:center;justify-content:center;gap:5px;margin:1px 0}
+.calvs{font-size:.62rem;font-weight:700;color:var(--tx2)}
+.calnames{font-size:.63rem;text-align:center;white-space:normal;word-break:break-word;line-height:1.12}
 /* v3.2: editor de táctica (posiciones arrastrables) */
 .huedit{position:absolute;transform:translate(-50%,-50%);cursor:grab;z-index:5}
 .huedit:active{cursor:grabbing}

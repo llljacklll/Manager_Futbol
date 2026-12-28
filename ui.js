@@ -400,10 +400,8 @@ function vistaPartidos() {
   const c = clubUsuario();
   const frag = document.createDocumentFragment();
   const p = el("div", "panel");
-  // mapa día → partidos de mi club (de TODAS las competiciones)
   const porDia = {};
-  const comps = [c.comp, "CDR", "SUP"];
-  const añadirCal = (dia, casa, fuera, comp) => {
+  const addCal = (dia, casa, fuera, comp) => {
     if (casa !== c.id && fuera !== c.id) return;
     (porDia[dia] = porDia[dia] || []).push({ casa, fuera, comp });
   };
@@ -412,88 +410,93 @@ function vistaPartidos() {
     if (!cal) continue;
     cal.forEach((jornada, j) => {
       for (const [a, b] of jornada) {
-        // día de la jornada: EXACTO desde JG.plan (motor), o el del
-        // primer resultado ya jugado con esa etiqueta ("J3")
         let diaJ = JG.plan && JG.plan[compId] ? JG.plan[compId][j] : null;
         if (diaJ == null) {
-          const jugados = JG.resultados.filter(r => r.comp === compId && r.etiqueta === "J" + (j + 1));
-          if (jugados.length) diaJ = jugados[0].dia;
+          const jug = JG.resultados.find(r => r.comp === compId && r.etiqueta === "J" + (j + 1));
+          if (jug) diaJ = jug.dia;
         }
-        if (diaJ) añadirCal(diaJ, a, b, compId);
+        if (diaJ) addCal(diaJ, a, b, compId);
       }
     });
   }
-  // resultados reales (fuente de verdad para lo ya jugado)
   for (const r of JG.resultados) {
     if (r.casa !== c.id && r.fuera !== c.id) continue;
-    (porDia[r.dia] = porDia[r.dia] || []).forEach(x => { if (x.casa === r.casa && x.fuera === r.fuera && x.comp === r.comp) Object.assign(x, { jugado: true, r }); });
+    (porDia[r.dia] = porDia[r.dia] || []).forEach(x => {
+      if (x.casa === r.casa && x.fuera === r.fuera && x.comp === r.comp) Object.assign(x, { jugado: true, r });
+    });
   }
-  const diasConPartido = Object.keys(porDia).map(Number).sort((a, b) => a - b);
-  // mes mostrado (por defecto el actual)
-  const fechaDeDia = (dia) => new Date(2026, 7, 10 + (dia - 1));
+  const diasPart = Object.keys(porDia).map(Number).sort((a, b) => a - b);
+  const proxDia = diasPart.find(d => d >= JG.dia && (porDia[d] || []).some(x => !x.jugado));
   const hoy = fechaDeDia(JG.dia);
-  if (UI.calendarioMes == null) UI.calendarioMes = { y: hoy.getFullYear(), m: hoy.getMonth() };
+  if (!UI.calendarioMes) UI.calendarioMes = { y: hoy.getUTCFullYear(), m: hoy.getUTCMonth() };
   const { y, m } = UI.calendarioMes;
-  const nombreMes = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"][m];
-  // construir rejilla del mes (lun-dom)
-  const primero = new Date(y, m, 1);
-  const desplaz = (primero.getDay() + 6) % 7;   // lunes=0
-  const diasMes = new Date(y, m + 1, 0).getDate();
-  let html = "<h2>Calendario — " + nombreMes + " " + y + "</h2>" +
-    '<div style="display:flex;gap:8px;align-items:center;margin-bottom:10px">' +
-    '<button class="btn small sec" id="calPrev">◀ Mes anterior</button>' +
-    '<button class="btn small sec" id="calHoy">Hoy</button>' +
-    '<button class="btn small sec" id="calNext">Mes siguiente ▶</button></div>' +
-    '<div class="tscroll"><table class="calendario"><tr><th>Lun</th><th>Mar</th><th>Mié</th><th>Jue</th><th>Vie</th><th>Sáb</th><th>Dom</th></tr><tr>';
-  for (let i = 0; i < desplaz; i++) html += "<td class='calvacio'></td>";
+  const primero = new Date(Date.UTC(y, m, 1));
+  const desplaz = (primero.getUTCDay() + 6) % 7;
+  const diasMes = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+  let v = 0, e = 0, dRes = 0, nPartMes = 0;
+
+  let rows = "<tr>";
+  for (let i = 0; i < desplaz; i++) rows += "<td class='calvacio'></td>";
   for (let d = 1; d <= diasMes; d++) {
-    const fecha = new Date(y, m, d);
-    const dia = Math.round((fecha - new Date(2026, 7, 10)) / 86400000) + 1;
-    const esHoy = fecha.toDateString() === hoy.toDateString();
-    const partidos = (porDia[dia] || []).filter(x => x.jugado || dia >= 1);
+    const dia = diaDeFecha(y, m, d);
+    const esHoy = dia === JG.dia;
     const futuro = dia > JG.dia;
-    let cls = "caldia" + (esHoy ? " calhoy" : "") + (futuro ? " calfuturo" : "");
-    let contenido = "<b>" + d + "</b>";
-    if (partidos.length) {
-      for (const x of partidos.slice(0, 2)) {
-        const rival = x.casa === c.id ? x.fuera : x.casa;
-        const nomRival = JG.clubes[rival] ? JG.clubes[rival].nombre : "?";
-        const etiqueta = x.comp === "CDR" ? "Copa" : x.comp === "SUP" ? "Superc" : (x.comp === c.comp ? "Liga" : x.comp);
-        if (x.jugado && x.r) {
-          const esCasa = x.r.casa === c.id;
-          const gMio = esCasa ? x.r.gC : x.r.gF, gRiv = esCasa ? x.r.gF : x.r.gC;
-          const res = gMio > gRiv ? "V" : gMio < gRiv ? "D" : "E";
-          contenido += '<div class="calpart caljugado" data-pid="' + x.r.id + '" title="Ver resumen"><span class="tag ' + (res === "V" ? "MD" : res === "D" ? "DEL" : "POR") + '">' + res + "</span> " + (x.r.casa === c.id ? "🏠" : "✈️") + " " + esc(nomRival) + " <b>" + x.r.gC + "-" + x.r.gF + "</b></div>";
-        } else if (!futuro) {
-          // debería haberse jugado pero no está en resultados (p. ej. eliminatoria no definida)
-          contenido += '<div class="calpart">' + esc(etiqueta) + " · " + (x.casa === c.id ? "vs" : "en") + " " + esc(nomRival) + "</div>";
-        } else {
-          contenido += '<div class="calpart calfut" data-dia="' + dia + '">' + esc(etiqueta) + " · " + (x.casa === c.id ? "vs" : "en") + " " + esc(nomRival) + "</div>";
-        }
+    const esProx = dia === proxDia;
+    const partidos = (porDia[dia] || []).filter(x => x.jugado || dia >= 1);
+    const cls = "caldia" + (esHoy ? " calhoy" : "") + (futuro ? " calfut" : "") + (esProx ? " calprox" : "");
+    let cell = "<b>" + d + "</b>" + (esProx ? " <span class='tag POR' style='font-size:.58rem;padding:0 4px'>PRÓX</span>" : "");
+    for (const x of partidos) {
+      nPartMes++;
+      const riv = x.casa === c.id ? x.fuera : x.casa;
+      const nom = JG.clubes[riv] ? JG.clubes[riv].nombre : "?";
+      const et = x.comp === "CDR" ? "Copa" : x.comp === "SUP" ? "Superc" : "Liga";
+      if (x.jugado && x.r) {
+        const esCasa = x.r.casa === c.id;
+        const gM = esCasa ? x.r.gC : x.r.gF, gR = esCasa ? x.r.gF : x.r.gC;
+        const res = gM > gR ? (v++, "V") : gM < gR ? (dRes++, "D") : (e++, "E");
+        const tagCls = res === "V" ? "MD" : res === "D" ? "DEL" : "POR";
+        cell += `<div class="calpart caljugado" data-pid="${x.r.id}" title="Ver resumen"><div class="calrow"><span class="tag ${tagCls}">${res}</span>${escudoHtml(riv)}<span>${esCasa ? "🏠" : "✈️"} ${esc(nom)} <b>${x.r.gC}-${x.r.gF}</b></span></div></div>`;
+      } else {
+        cell += `<div class="calpart${futuro ? " calfut" : ""}"><div class="calrow">${escudoHtml(riv)}<span>${esc(et)} · ${x.casa === c.id ? "vs" : "en"} ${esc(nom)}</span></div></div>`;
       }
-      if (partidos.length > 2) contenido += '<div class="calpart">+' + (partidos.length - 2) + " más</div>";
     }
-    html += "<td class='" + cls + "'>" + contenido + "</td>";
-    if ((desplaz + d) % 7 === 0) html += "</tr><tr>";
+    rows += `<td class="${cls}"${futuro ? ` data-dia="${dia}" title="Pulsar para simular hasta ${esc(fechaTexto(dia))}"` : ""}>${cell}</td>`;
+    if ((desplaz + d) % 7 === 0) rows += "</tr><tr>";
   }
-  html += "</tr></table></div>";
-  html += '<p style="color:var(--tx2);font-size:.8rem;margin-top:8px">Pulsa un partido jugado para ver el resumen. Pulsando un partido futuro se ofrece simular todos los días hasta esa fecha. El calendario muestra liga, Copa del Rey y Supercopa.</p>';
-  p.innerHTML = html;
+  rows += "</tr>";
+
+  p.innerHTML = `<h2>Calendario — ${MESES[m]} ${y}</h2>` +
+    `<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap">` +
+    `<button class="btn small sec" id="calPrev">◀ Mes anterior</button>` +
+    `<button class="btn small sec" id="calHoy">Hoy</button>` +
+    (proxDia ? `<button class="btn small sec" id="calProx">Próx. partido (${esc(fechaTexto(proxDia))})</button>` : "") +
+    `<button class="btn small sec" id="calNext">Mes siguiente ▶</button></div>` +
+    `<div class="calmeta"><span>Partidos mes: <b>${nPartMes}</b></span><span>Balance: <b class="dinero-ok">${v}V</b> · <b>${e}E</b> · <b class="dinero-mal">${dRes}D</b></span><span>Liga · Copa · Superc</span></div>` +
+    `<div class="tscroll"><table class="calendario"><tr><th>Lun</th><th>Mar</th><th>Mié</th><th>Jue</th><th>Vie</th><th>Sáb</th><th>Dom</th></tr>${rows}</table></div>` +
+    `<p style="color:var(--tx2);font-size:.8rem;margin-top:8px">Pulsa un partido jugado para ver su resumen. Pulsa cualquier día futuro para simular hasta esa fecha.</p>`;
   frag.appendChild(p);
-  p.querySelector("#calPrev").onclick = () => { let { y, m } = UI.calendarioMes; m--; if (m < 0) { m = 11; y--; } UI.calendarioMes = { y, m }; pintarTodo(); };
-  p.querySelector("#calNext").onclick = () => { let { y, m } = UI.calendarioMes; m++; if (m > 11) { m = 0; y++; } UI.calendarioMes = { y, m }; pintarTodo(); };
-  p.querySelector("#calHoy").onclick = () => { const f = fechaDeDia(JG.dia); UI.calendarioMes = { y: f.getFullYear(), m: f.getMonth() }; pintarTodo(); };
-  p.querySelectorAll(".caljugado").forEach(x => x.onclick = () => abrirPartido(+x.dataset.pid));
-  p.querySelectorAll(".calfut").forEach(x => x.onclick = () => {
-    const dia = +x.dataset.dia;
-    if (dia <= JG.dia) return;
-    if (!confirm("¿Simular todos los partidos día a día hasta el " + fechaTexto(dia) + "?")) return;
-    let guard = 0;
-    while (JG.dia < dia && JG.dia <= DIAS_TEMPORADA && guard++ < 400) {
-      if (miPartidoHoyPendiente()) break;   // mi partido: lo juega el usuario
-      if (!avanzarDia()) break;
-    }
-    pintarTodo();
+
+  const irMes = (f) => { UI.calendarioMes = { y: f.getUTCFullYear(), m: f.getUTCMonth() }; pintarTodo(); };
+  p.querySelector("#calPrev").onclick = () => irMes(new Date(Date.UTC(y, m - 1, 1)));
+  p.querySelector("#calNext").onclick = () => irMes(new Date(Date.UTC(y, m + 1, 1)));
+  p.querySelector("#calHoy").onclick = () => irMes(fechaDeDia(JG.dia));
+  const btnProx = p.querySelector("#calProx");
+  if (btnProx && proxDia) btnProx.onclick = () => irMes(fechaDeDia(proxDia));
+  p.querySelectorAll(".caljugado").forEach(elJ => {
+    elJ.onclick = (ev) => { ev.stopPropagation(); abrirPartido(+elJ.dataset.pid); };
+  });
+  p.querySelectorAll("td.calfut[data-dia]").forEach(td => {
+    td.onclick = () => {
+      const dia = +td.dataset.dia;
+      if (dia <= JG.dia) return;
+      if (!confirm("¿Simular todos los partidos día a día hasta el " + fechaTexto(dia) + "?")) return;
+      let guard = 0;
+      while (JG.dia < dia && JG.dia <= DIAS_TEMPORADA && guard++ < 400) {
+        if (miPartidoHoyPendiente()) break;
+        if (!avanzarDia()) break;
+      }
+      pintarTodo();
+    };
   });
   return frag;
 }

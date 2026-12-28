@@ -498,11 +498,21 @@ function vistaPartidos() {
     elJ.onclick = (ev) => { ev.stopPropagation(); abrirPartido(+elJ.dataset.pid); };
   });
   p.querySelectorAll("td.calfut[data-dia]").forEach(td => {
-    td.onclick = () => {
+    td.onclick = async () => {
       const dia = +td.dataset.dia;
       if (dia <= JG.dia) return;
       if (!confirm("¿Simular todos los partidos día a día hasta el " + fechaTexto(dia) + "?")) return;
+      const diaIni = JG.dia;
+      const resAntes = JG.resultados.length;
+      const box = el("div", "panel");
+      box.style.cssText = "margin-bottom:10px;border-color:var(--gold);background:rgba(245,197,66,.08)";
+      const totalDias = Math.max(1, dia - diaIni);
+      let partSim = 0;
+      box.innerHTML = `⏳ <b>Simulando partidos...</b> hasta <b>${esc(fechaTexto(dia))}</b> (<b id="simPct">0%</b> · día <span id="simDia">${JG.dia}</span>/${dia} · <span id="simPart">0</span> partidos)` + `<div style="margin-top:6px;height:6px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden"><div id="simBar" style="height:100%;width:0%;background:var(--gold);transition:width .12s"></div></div>`;
+      p.prepend(box);
+      const yieldFrame = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
       let guard = 0;
+      let detenidoPorPartido = false;
       while (JG.dia < dia && JG.dia <= DIAS_TEMPORADA && guard++ < 400) {
         if (miPartidoHoyPendiente() && typeof simularPartido === "function") {
           const cu = clubUsuario();
@@ -514,8 +524,25 @@ function vistaPartidos() {
           }
         }
         if (!avanzarDia()) break;
+        partSim = Math.max(0, JG.resultados.length - resAntes);
+        if (guard % 2 === 0 || JG.dia >= dia) {
+          const pct = Math.min(100, Math.round(((JG.dia - diaIni) / totalDias) * 100));
+          const sd = box.querySelector("#simDia"); if (sd) sd.textContent = String(JG.dia);
+          const sp = box.querySelector("#simPct"); if (sp) sp.textContent = pct + "%";
+          const sn = box.querySelector("#simPart"); if (sn) sn.textContent = String(partSim);
+          const sb = box.querySelector("#simBar"); if (sb) sb.style.width = pct + "%";
+          await yieldFrame();
+        }
       }
       pintarTodo();
+      const aviso = document.createElement("div");
+      aviso.className = "panel";
+      aviso.style.cssText = "margin-bottom:10px;border-color:#2e9e57;background:rgba(46,158,87,.12)";
+      const avanzados = Math.max(0, JG.dia - diaIni);
+      const totalPart = Math.max(partSim, JG.resultados.length - resAntes);
+      aviso.innerHTML = `✅ <b>Simulación completada</b> (100%) hasta <b>${esc(fechaTexto(JG.dia))}</b> · ${avanzados} día(s) · <b>${totalPart}</b> partido(s) simulados${detenidoPorPartido ? " · <i>pausado por partido pendiente</i>" : ""}.`;
+      const v = document.getElementById("vista");
+      if (v) v.prepend(aviso);
     };
   });
   return frag;

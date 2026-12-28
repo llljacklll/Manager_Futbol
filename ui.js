@@ -396,6 +396,17 @@ window.abrirPartido = abrirPartido;
 // v3.2 — CALENDARIO por mes: todos los partidos de MI equipo (jornada,
 // copa, supercopa). Los jugados muestran resultado y al pulsarlos abren
 // el resumen; una fecha futura ofrece simular día a día hasta ella.
+const CAL_MS_DIA = 86400000;
+const CAL_BASE_UTC = Date.UTC(2026, 7, 10);
+const CAL_MESES = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+const fechaDeDia = (dia) => new Date(CAL_BASE_UTC + (dia - 1) * CAL_MS_DIA);
+const diaDeFecha = (y, m, d) => Math.round((Date.UTC(y, m, d) - CAL_BASE_UTC) / CAL_MS_DIA) + 1;
+function escudoHtml(clubId) {
+  const cl = JG.clubes && JG.clubes[clubId];
+  const cols = (cl && Array.isArray(cl.colores) && cl.colores.length >= 2) ? cl.colores : ["#334155", "#1e293b"];
+  const sig = esc(((cl && cl.nombre) || "?").split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase());
+  return `<span class="calmini" style="background:linear-gradient(135deg,${esc(cols[0])} 50%,${esc(cols[1])} 50%)">${sig}</span>`;
+}
 function vistaPartidos() {
   const c = clubUsuario();
   const frag = document.createDocumentFragment();
@@ -465,7 +476,7 @@ function vistaPartidos() {
   }
   rows += "</tr>";
 
-  p.innerHTML = `<h2>Calendario — ${MESES[m]} ${y}</h2>` +
+  p.innerHTML = `<h2>Calendario — ${CAL_MESES[m]} ${y}</h2>` +
     `<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap">` +
     `<button class="btn small sec" id="calPrev">◀ Mes anterior</button>` +
     `<button class="btn small sec" id="calHoy">Hoy</button>` +

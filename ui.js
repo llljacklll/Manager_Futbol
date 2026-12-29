@@ -900,18 +900,16 @@ function vistaTactica() {
       '<div class="c2linea c2medio"></div><div class="c2circulo"></div>' +
       '<div class="c2area c2arSup"></div><div class="c2area c2arInf"></div>' +
       '<div class="c2areaCh c2arChSup"></div><div class="c2areaCh c2arChInf"></div><div class="c2punto"></div>' +
-      '<div class="zonatac" style="top:0;left:0;width:25%;height:18%;border-right:1px dashed rgba(255,255,255,.16)">LI</div>' +
-      '<div class="zonatac" style="top:0;left:25%;width:50%;height:18%;border-right:1px dashed rgba(255,255,255,.16)">POR / DFC</div>' +
-      '<div class="zonatac" style="top:0;left:75%;width:25%;height:18%">LD</div>' +
-      '<div class="zonatac" style="top:18%;left:0;width:22%;height:26%;border-right:1px dashed rgba(255,255,255,.16)">CAR / II</div>' +
-      '<div class="zonatac" style="top:18%;left:22%;width:56%;height:26%;border-right:1px dashed rgba(255,255,255,.16)">MEDIOCAMPO · MCD/MC</div>' +
-      '<div class="zonatac" style="top:18%;left:78%;width:22%;height:26%">CAR / ID</div>' +
-      '<div class="zonatac" style="top:44%;left:0;width:24%;height:30%;border-right:1px dashed rgba(255,255,255,.16)">BI</div>' +
-      '<div class="zonatac" style="top:44%;left:24%;width:52%;height:30%;border-right:1px dashed rgba(255,255,255,.16)">CREACIÓN · ORG/MP</div>' +
-      '<div class="zonatac" style="top:44%;left:76%;width:24%;height:30%">BD</div>' +
-      '<div class="zonatac" style="top:74%;left:0;width:28%;height:26%;border-right:1px dashed rgba(255,255,255,.18)">EI</div>' +
-      '<div class="zonatac" style="top:74%;left:28%;width:44%;height:26%;border-right:1px dashed rgba(255,255,255,.18)">ATAQUE · DC</div>' +
-      '<div class="zonatac" style="top:74%;left:72%;width:28%;height:26%">ED</div>' +
+      [
+        [0,0,25,25,"LI / CAR"],[0,25,50,25,"POR / DFC"],[0,75,25,25,"LD / CAR"],
+        [25,0,25,25,"CAR / EI"],[25,25,50,25,"MCD / MC"],[25,75,25,25,"CAR / ED"],
+        [50,0,25,25,"EI / MP"],[50,25,50,25,"ORG / MP"],[50,75,25,25,"ED / MP"],
+        [75,0,25,25,"EI / DC"],[75,25,50,25,"DC / SEG"],[75,75,25,25,"ED / DC"]
+      ].map(([tp,l,w,h,txt],i)=>{
+        const bTop = tp>0 ? ";border-top:1px dashed rgba(255,255,255,.16)" : "";
+        const bRight = i%3<2 ? ";border-right:1px dashed rgba(255,255,255,.16)" : "";
+        return '<div class="zonatac" style="top:'+tp+'%;left:'+l+'%;width:'+w+'%;height:'+h+'%'+bTop+bRight+'">'+txt+'</div>';
+      }).join("") +
       "</div></div>" +
       '<p style="color:var(--tx2);font-size:.78rem;margin-top:8px">Franjas: defensa · mediocampo · creación · ataque. Al soltar una posición dentro de una franja se reasigna al rol típico de esa zona.</p>';
     // pintar los huecos (solo el rol, sin jugador) — efectivos: si hay
@@ -934,10 +932,10 @@ function vistaTactica() {
         if (!rect.width || !rect.height) return;
         const x = clamp(((clientX - rect.left) / rect.width) * 100, 4, 96);
         const y = clamp(((clientY - rect.top) / rect.height) * 100, 4, 96);
-        const rolDeZona = y < 18 ? (Math.abs(x - 50) > 30 ? (x < 50 ? "li" : "ld") : "dfc")
-          : y < 44 ? (Math.abs(x - 50) > 30 ? (x < 50 ? "ei" : "ed") : (y < 30 ? "mcd" : "mc"))
-          : y < 74 ? (Math.abs(x - 50) > 30 ? (x < 50 ? "ei" : "ed") : (y < 60 ? "org" : "mp"))
-          : (Math.abs(x - 50) > 30 ? (x < 50 ? "ei" : "ed") : (y < 84 ? "seg" : "dc"));
+        const rolDeZona = y < 25 ? (x < 25 ? "li" : x > 75 ? "ld" : (y < 10 ? "por" : "dfc"))
+          : y < 50 ? (x < 25 ? "ei" : x > 75 ? "ed" : (y < 38 ? "mcd" : "mc"))
+          : y < 75 ? (x < 25 ? "ei" : x > 75 ? "ed" : (y < 63 ? "org" : "mp"))
+          : (x < 25 ? "ei" : x > 75 ? "ed" : (y < 86 ? "seg" : "dc"));
         const huecos = huecosDelClub(c).slice();
         huecos[ix] = { x: Math.round(x), y: Math.round(y), rol: rolDeZona };
         guardarTacticaPersonalizada(c, huecos);

@@ -116,10 +116,10 @@ function soltarEnCampo(x, y, jid, onceActual) {
     // sueltes: intercambia su hueco con quien lo ocupaba (modo edición
     // y modo normal: la posición táctica SIEMPRE es la del hueco)
     const huecoIx = window.huecoMasCercano ? window.huecoMasCercano(x, y) : idx;
-    if (huecoIx !== idx && onceActual[huecoIx] != null) {
+    if (huecoIx !== idx) {
       const otro = onceActual[huecoIx];
       onceActual[huecoIx] = jid;
-      onceActual[idx] = otro;
+      if (otro != null) onceActual[idx] = otro;
     }
   } else {
     entrarAlOnce(jid, x, y, onceActual);

@@ -24,7 +24,7 @@ function renderEditorDisposicionTactica(ctx) {
       '<div class="c2linea c2medio"></div><div class="c2circulo"></div>' +
       '<div class="c2area c2arSup"></div><div class="c2area c2arInf"></div>' +
       '<div class="c2areaCh c2arChSup"></div><div class="c2areaCh c2arChInf"></div><div class="c2punto"></div>' +
-      [["0,0,25,18","LI"],["0,25,50,18","POR / DFC"],["0,75,25,18","LD"],["18,0,22,26","CAR / II"],["18,22,56,26","MEDIOCAMPO · MCD/MC"],["18,78,22,26","CAR / ID"],["44,0,24,30","BI"],["44,24,52,30","CREACIÓN · ORG/MP"],["44,76,24,30","BD"],["74,0,28,26","EI"],["74,28,44,26","ATAQUE · DC"],["74,72,28,26","ED"]].map(([g,t],i)=>{const[tp,l,w,h]=g.split(",");return`<div class="zonatac" style="top:${tp}%;left:${l}%;width:${w}%;height:${h}%${i%3<2?";border-right:1px dashed rgba(255,255,255,.16)":""}">${t}</div>`;}).join("")+
+      [[0,0,25,25,"LI / CAR"],[0,25,50,25,"POR / DFC"],[0,75,25,25,"LD / CAR"],[25,0,25,25,"CAR / EI"],[25,25,50,25,"MCD / MC"],[25,75,25,25,"CAR / ED"],[50,0,25,25,"EI / MP"],[50,25,50,25,"ORG / MP"],[50,75,25,25,"ED / MP"],[75,0,25,25,"EI / DC"],[75,25,50,25,"DC / SEG"],[75,75,25,25,"ED / DC"]].map(([tp,l,w,h,txt],i)=>(`<div class="zonatac" style="top:${tp}%;left:${l}%;width:${w}%;height:${h}%${tp>0?";border-top:1px dashed rgba(255,255,255,.16)":""}${i%3<2?";border-right:1px dashed rgba(255,255,255,.16)":""}">${txt}</div>`)).join("")+
       "</div></div>" +
       '<p style="color:var(--tx2);font-size:.78rem;margin-top:8px">Franjas: defensa · mediocampo · creación · ataque. Al soltar una posición dentro de una franja se reasigna al rol típico de esa zona.</p>';
     // pintar los huecos (solo el rol, sin jugador) — efectivos: si hay
@@ -48,10 +48,10 @@ function renderEditorDisposicionTactica(ctx) {
         if (!rect.width || !rect.height) return;
         const x = clamp(((clientX - rect.left) / rect.width) * 100, 4, 96);
         const y = clamp(((clientY - rect.top) / rect.height) * 100, 4, 96);
-        const rolDeZona = y < 18 ? (Math.abs(x - 50) > 30 ? (x < 50 ? "li" : "ld") : "dfc")
-          : y < 44 ? (Math.abs(x - 50) > 30 ? (x < 50 ? "ei" : "ed") : (y < 30 ? "mcd" : "mc"))
-          : y < 74 ? (Math.abs(x - 50) > 30 ? (x < 50 ? "ei" : "ed") : (y < 60 ? "org" : "mp"))
-          : (Math.abs(x - 50) > 30 ? (x < 50 ? "ei" : "ed") : (y < 84 ? "seg" : "dc"));
+        const rolDeZona = y < 25 ? (x < 25 ? "li" : x > 75 ? "ld" : (y < 10 ? "por" : "dfc"))
+          : y < 50 ? (x < 25 ? "ei" : x > 75 ? "ed" : (y < 38 ? "mcd" : "mc"))
+          : y < 75 ? (x < 25 ? "ei" : x > 75 ? "ed" : (y < 63 ? "org" : "mp"))
+          : (x < 25 ? "ei" : x > 75 ? "ed" : (y < 86 ? "seg" : "dc"));
         const huecos = huecosDelClub(c).slice();
         huecos[ix] = { x: Math.round(x), y: Math.round(y), rol: rolDeZona };
         guardarTacticaPersonalizada(c, huecos);

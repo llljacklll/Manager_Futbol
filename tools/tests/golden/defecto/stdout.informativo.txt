@@ -1,0 +1,4 @@
+Clubes por familia: {'L1': 3, 'L2': 3, 'R1': 4, 'R2': 9} + Barça Atlètic
+Jugadores: 388 · valor estimado (TM sin dato): 130 · medias afinadas a mano conservadas: L1 30 L2 18
+Clubes movidos de grupo según TM: [('UD Ourense', 'R1G2', 'R1G1'), ('CE Europa', 'R1G1', 'R1G2')]
+Escritos: plantillas27.js, plantillas_r1r2.js, data_real.js

@@ -22,7 +22,6 @@ function cerrarFiltracion(jugadorId, resultado) {
       if (resultado === "fichaje") {
         r.estado = "confirmado";
         r.evolucion.push({ dia: JG.dia, hito: "fichaje completado" });
-        purgarEfectosRumor(r);
       } else if (resultado === "rotas") {
         r.estado = "desmentido";
         r.evolucion.push({ dia: JG.dia, hito: "negociación rota" });
@@ -33,6 +32,14 @@ function cerrarFiltracion(jugadorId, resultado) {
         r.estado = "cerrado";
       }
     }
+  }
+  // Recalcular una sola vez: los rumores cerrados ya no deben
+  // mantener efectos económicos sobre el jugador.
+  purgarEfectosRumor({ jugadorId });
+
+  // Retirar exclusivamente la puja de este jugador.
+  if (JG.prensa._pujasAbiertas && JG.prensa._pujasAbiertas[jugadorId]) {
+    delete JG.prensa._pujasAbiertas[jugadorId];
   }
   if (JG.prensa._pujaAbierta && JG.prensa._pujaAbierta.jugadorId === jugadorId) {
     JG.prensa._pujaAbierta = null;

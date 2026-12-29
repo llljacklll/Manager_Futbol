@@ -29,12 +29,12 @@ function renderAlineacionYBanquillo(ctx) {
       const pos = base;
       const jug = el("div", "jug2");
       jug.style.left = pos.x + "%";
-      jug.style.top = pos.y + "%";
+      jug.style.top = (100 - pos.y) + "%";
       jug.dataset.jid = jid;
       jug.dataset.idx = i;
       const repos = alin.repos[jid];
       // v3: etiqueta = ROL del hueco (lo que el motor usará de verdad)
-      const rolTxt = { por: "POR", lib: "POR-L", ld: "LD", li: "LI", dfc: "DFC", dfcLib: "L", carr: "CAR", mcd: "MCD", mc: "MC", box: "INT", org: "ORG", mp: "MP", ei: "EI", ed: "ED", dc: "DC", seg: "SD" }[huecosV3[i].rol] || huecosV3[i].rol.toUpperCase();
+      const rolTxt = { por: "POR", ld: "LD", li: "LI", dfc: "DFC", mcd: "MCD", mc: "MC", mi: "MI", md: "MD", mco: "MCO", mp: "MP", ei: "EI", ed: "ED", dc: "DC" }[huecosV3[i].rol] || huecosV3[i].rol.toUpperCase();
       const puesto = rolTxt;
       const factor = factorPosicion(j, ROL_POS[huecosV3[i].rol]);
       jug.title = j.nombre + " · " + j.pos + (j.posicionesAlt && j.posicionesAlt.length ? " / " + j.posicionesAlt.join(" / ") : "") +

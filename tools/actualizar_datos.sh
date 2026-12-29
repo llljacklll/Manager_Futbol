@@ -12,7 +12,7 @@ echo "3/6 parche del cargador (nacionalidad, contrato, id) — idempotente"
 python3 tools/aplicar_extras_loader.py
 echo "4/6 regenerar es/datos"
 rm -f es/datos/plantilla*.js es/datos/equipos_*.js es/datos/competiciones.js es/datos/PRIMERA_RFEF_G*.js es/datos/SEGUNDA_RFEF_G*.js es/datos/equiposPorComp.js
-node tools/gen_fase2_datos.js
+node tools/generadores/gen_fase2_datos.js
 echo "5/6 regenerar src/datos y MANIFEST"
 node tools/fragmentar_datos.js
 echo "6/6 ensamblar manager-futbol-espana.html"

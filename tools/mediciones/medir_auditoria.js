@@ -177,7 +177,7 @@ const m7 = R(`
   };
   const x = run(), y = run();
   return { run1: x, run2: y, iguales: x === y,
-    nota: "S17 solo pasa porque el TEST parchea Math.random (test_subbuteo.js:454-461); producción no tiene semilla por partido" };
+    nota: "La prueba de determinismo usa una semilla controlada; producción no tiene semilla por partido" };
 `);
 console.log(JSON.stringify(m7, null, 1));
 

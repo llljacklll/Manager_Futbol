@@ -887,7 +887,7 @@ function vistaTactica() {
   // ---- v3.2 SUBAPARTADO: EDITOR DE TÁCTICA (posiciones arrastrables) ----
   // Solo posiciones, sin nombres ni medias; zonas del campo diferenciadas
   // por franja; arrastrar una posición a otra zona cambia su rol al soltar.
-  const rolNombre = { por: "Portero", lib: "Libre", ld: "Lateral dcho", li: "Lateral izq", dfc: "Central", dfcLib: "Líbero", carr: "Carrilero", mcd: "Pivote", mc: "Mediocentro", box: "Interior", org: "Organizador", mp: "Mediapunta", ei: "Extremo izq", ed: "Extremo dcho", dc: "Delantero centro", seg: "Segundo delantero" };
+  const rolNombre = { por: "Portero", ld: "Lateral dcho", li: "Lateral izq", dfc: "Central", mcd: "Pivote", mc: "Mediocentro", mi: "Interior izq", md: "Interior dcho", mco: "Mediapunta izq", mp: "Mediapunta dcho", ei: "Extremo izq", ed: "Extremo dcho", dc: "Delantero centro" };
   if (UI.tacticaModo === "tacticajson") {
     p.innerHTML = "<h2>Táctica del equipo</h2>" +
       '<div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap">' +
@@ -901,14 +901,14 @@ function vistaTactica() {
       '<div class="c2area c2arSup"></div><div class="c2area c2arInf"></div>' +
       '<div class="c2areaCh c2arChSup"></div><div class="c2areaCh c2arChInf"></div><div class="c2punto"></div>' +
       [
-        [0,0,25,25,"LI / CAR"],[0,25,50,25,"POR / DFC"],[0,75,25,25,"LD / CAR"],
-        [25,0,25,25,"CAR / EI"],[25,25,50,25,"MCD / MC"],[25,75,25,25,"CAR / ED"],
-        [50,0,25,25,"EI / MP"],[50,25,50,25,"ORG / MP"],[50,75,25,25,"ED / MP"],
-        [75,0,25,25,"EI / DC"],[75,25,50,25,"DC / SEG"],[75,75,25,25,"ED / DC"]
+        [0,0,25,20,"EI"],[0,25,50,20,"DC"],[0,75,25,20,"ED"],
+        [20,0,20,20,"MI"],[20,20,30,20,"MCO"],[20,50,30,20,"MP"],[20,80,20,20,"MD"],
+        [40,0,20,20,"MI"],[40,20,30,20,"MCD"],[40,50,30,20,"MC"],[40,80,20,20,"MD"],
+        [60,0,25,22,"LI"],[60,25,50,22,"DFC"],[60,75,25,22,"LD"],[82,0,100,18,"POR"]
       ].map(([tp,l,w,h,txt],i)=>{
         const bTop = tp>0 ? ";border-top:1px dashed rgba(255,255,255,.16)" : "";
-        const bRight = i%3<2 ? ";border-right:1px dashed rgba(255,255,255,.16)" : "";
-        return '<div class="zonatac" style="top:'+tp+'%;left:'+l+'%;width:'+w+'%;height:'+h+'%'+bTop+bRight+'">'+txt+'</div>';
+        const bRight = (txt!=="POR" && l+w<100) ? ";border-right:1px dashed rgba(255,255,255,.16)" : "";
+        return '<div class="zonatac" style="top:'+tp+'%;left:'+l+'%;width:'+w+'%;height:'+h+'%'+bTop+bRight+'>'+txt+'</div>';
       }).join("") +
       "</div></div>" +
       '<p style="color:var(--tx2);font-size:.78rem;margin-top:8px">Franjas: defensa · mediocampo · creación · ataque. Al soltar una posición dentro de una franja se reasigna al rol típico de esa zona.</p>';
@@ -919,95 +919,96 @@ function vistaTactica() {
     huecosEd.forEach((h, i) => {
       const d = el("div", "huedit");
       d.style.left = h.x + "%";
-      d.style.top = h.y + "%";
+      d.style.top = (100 - h.y) + "%";
       d.dataset.ix = i;
       d.style.touchAction = "none";
-      d.innerHTML = '<span class="dot2">' + ({ por: "POR", lib: "POR-L", ld: "LD", li: "LI", dfc: "DFC", dfcLib: "L", carr: "CAR", mcd: "MCD", mc: "MC", box: "INT", org: "ORG", mp: "MP", ei: "EI", ed: "ED", dc: "DC", seg: "SD" }[h.rol] || h.rol.toUpperCase()) + "</span>";
+      d.innerHTML = '<span class="dot2">' + ({ por: "POR", ld: "LD", li: "LI", dfc: "DFC", mcd: "MCD", mc: "MC", mi: "MI", md: "MD", mco: "MCO", mp: "MP", ei: "EI", ed: "ED", dc: "DC" }[h.rol] || h.rol.toUpperCase()) + "</span>";
       d.title = (rolNombre[h.rol] || h.rol) + " — arrastra a otra zona";
       campoEd.appendChild(d);
     });
       const aplicarHuecoEn = (ix, clientX, clientY) => {
-        if (ix == null || Number.isNaN(ix)) return;
-        const rect = campoEd.getBoundingClientRect();
-        if (!rect.width || !rect.height) return;
-        const x = clamp(((clientX - rect.left) / rect.width) * 100, 4, 96);
-        const y = clamp(((clientY - rect.top) / rect.height) * 100, 4, 96);
-        const rolDeZona = y < 25 ? (x < 25 ? "li" : x > 75 ? "ld" : (y < 10 ? "por" : "dfc"))
-          : y < 50 ? (x < 25 ? "ei" : x > 75 ? "ed" : (y < 38 ? "mcd" : "mc"))
-          : y < 75 ? (x < 25 ? "ei" : x > 75 ? "ed" : (y < 63 ? "org" : "mp"))
-          : (x < 25 ? "ei" : x > 75 ? "ed" : (y < 86 ? "seg" : "dc"));
-        const huecos = huecosDelClub(c).slice();
-        huecos[ix] = { x: Math.round(x), y: Math.round(y), rol: rolDeZona };
-        guardarTacticaPersonalizada(c, huecos);
-        pintarTodo();
-      };
+          if (ix == null || Number.isNaN(ix)) return;
+          const rect = campoEd.getBoundingClientRect();
+          if (!rect.width || !rect.height) return;
+          const x = clamp(((clientX - rect.left) / rect.width) * 100, 4, 96);
+          const yVis = clamp(((clientY - rect.top) / rect.height) * 100, 4, 96);
+          const yLog = 100 - yVis;
+          const rolDeZona = yVis < 20 ? (x < 25 ? "ei" : x > 75 ? "ed" : "dc")
+            : yVis < 40 ? (x < 20 ? "mi" : x > 80 ? "md" : (x < 50 ? "mco" : "mp"))
+            : yVis < 60 ? (x < 20 ? "mi" : x > 80 ? "md" : (x < 50 ? "mcd" : "mc"))
+            : yVis < 82 ? (x < 25 ? "li" : x > 75 ? "ld" : "dfc")
+            : "por";
+          const huecos = huecosDelClub(c).slice();
+          huecos[ix] = { x: Math.round(x), y: Math.round(yLog), rol: rolDeZona };
+          guardarTacticaPersonalizada(c, huecos);
+          pintarTodo();
+        };
 
       let ptrIx = null;
       let ptrId = null;
       let ptrMoved = false;
       let ptrStartX = 0;
       let ptrStartY = 0;
+      let ptrEl = null;
 
       const limpiarPointer = () => {
         const moved = ptrMoved;
         ptrIx = null;
         ptrId = null;
         ptrMoved = false;
+        ptrEl = null;
         return moved;
+      };
+
+      const onDocMove = e => {
+        if (ptrIx === null || e.pointerId !== ptrId || !ptrEl) return;
+        const rect = campoEd.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const dx = e.clientX - ptrStartX;
+        const dy = e.clientY - ptrStartY;
+        if (!ptrMoved && Math.hypot(dx, dy) < 3) return;
+        ptrMoved = true;
+        const x = clamp(((e.clientX - rect.left) / rect.width) * 100, 4, 96);
+        const y = clamp(((e.clientY - rect.top) / rect.height) * 100, 4, 96);
+        ptrEl.style.left = x + "%";
+        ptrEl.style.top = y + "%";
+        e.preventDefault();
+      };
+
+      const onDocUp = e => {
+        if (ptrIx === null || e.pointerId !== ptrId) return;
+        document.removeEventListener("pointermove", onDocMove);
+        document.removeEventListener("pointerup", onDocUp);
+        document.removeEventListener("pointercancel", onDocCancel);
+        const ix = ptrIx;
+        const moved = limpiarPointer();
+        if (moved) aplicarHuecoEn(ix, e.clientX, e.clientY);
+      };
+
+      const onDocCancel = e => {
+        if (ptrIx === null || e.pointerId !== ptrId) return;
+        document.removeEventListener("pointermove", onDocMove);
+        document.removeEventListener("pointerup", onDocUp);
+        document.removeEventListener("pointercancel", onDocCancel);
+        const moved = limpiarPointer();
+        if (moved) pintarTodo();
       };
 
       campoEd.querySelectorAll(".huedit").forEach(hd => {
         hd.addEventListener("pointerdown", e => {
           if (!e.isPrimary || ptrIx !== null) return;
           if (e.pointerType === "mouse" && e.button !== 0) return;
-
           ptrIx = Number(hd.dataset.ix);
           ptrId = e.pointerId;
           ptrMoved = false;
           ptrStartX = e.clientX;
           ptrStartY = e.clientY;
+          ptrEl = hd;
           e.preventDefault();
-
-          try {
-            hd.setPointerCapture(e.pointerId);
-          } catch (_) {
-            limpiarPointer();
-          }
+          document.addEventListener("pointermove", onDocMove, { passive: false });
+          document.addEventListener("pointerup", onDocUp);
+          document.addEventListener("pointercancel", onDocCancel);
         });
-
-        hd.addEventListener("pointermove", e => {
-          if (ptrIx !== Number(hd.dataset.ix) || ptrId !== e.pointerId) return;
-
-          const rect = campoEd.getBoundingClientRect();
-          if (!rect.width || !rect.height) return;
-
-          const dx = e.clientX - ptrStartX;
-          const dy = e.clientY - ptrStartY;
-          if (!ptrMoved && Math.sqrt(dx * dx + dy * dy) < 3) return;
-
-          ptrMoved = true;
-          const x = clamp(((e.clientX - rect.left) / rect.width) * 100, 4, 96);
-          const y = clamp(((e.clientY - rect.top) / rect.height) * 100, 4, 96);
-          hd.style.left = x + "%";
-          hd.style.top = y + "%";
-          e.preventDefault();
-        });
-
-        hd.addEventListener("pointerup", e => {
-          if (ptrIx !== Number(hd.dataset.ix) || ptrId !== e.pointerId) return;
-          const ix = ptrIx;
-          const moved = limpiarPointer();
-          if (moved) aplicarHuecoEn(ix, e.clientX, e.clientY);
-        });
-
-        const cancelarPointer = e => {
-          if (ptrIx !== Number(hd.dataset.ix) || ptrId !== e.pointerId) return;
-          const moved = limpiarPointer();
-          if (moved) pintarTodo();
-        };
-
-        hd.addEventListener("pointercancel", cancelarPointer);
-        hd.addEventListener("lostpointercapture", cancelarPointer);
       });
 
     p.querySelector("#selFormacion").onchange = e => {
@@ -1063,12 +1064,12 @@ function vistaTactica() {
     const pos = base;
     const jug = el("div", "jug2");
     jug.style.left = pos.x + "%";
-    jug.style.top = pos.y + "%";
+    jug.style.top = (100 - pos.y) + "%";
     jug.dataset.jid = jid;
     jug.dataset.idx = i;
     const repos = alin.repos[jid];
     // v3: etiqueta = ROL del hueco (lo que el motor usará de verdad)
-    const rolTxt = { por: "POR", lib: "POR-L", ld: "LD", li: "LI", dfc: "DFC", dfcLib: "L", carr: "CAR", mcd: "MCD", mc: "MC", box: "INT", org: "ORG", mp: "MP", ei: "EI", ed: "ED", dc: "DC", seg: "SD" }[huecosV3[i].rol] || huecosV3[i].rol.toUpperCase();
+    const rolTxt = { por: "POR", ld: "LD", li: "LI", dfc: "DFC", mcd: "MCD", mc: "MC", mi: "MI", md: "MD", mco: "MCO", mp: "MP", ei: "EI", ed: "ED", dc: "DC" }[huecosV3[i].rol] || huecosV3[i].rol.toUpperCase();
     const puesto = rolTxt;
     const factor = factorPosicion(j, ROL_POS[huecosV3[i].rol]);
     jug.title = j.nombre + " · " + j.pos + (j.posicionesAlt && j.posicionesAlt.length ? " / " + j.posicionesAlt.join(" / ") : "") +

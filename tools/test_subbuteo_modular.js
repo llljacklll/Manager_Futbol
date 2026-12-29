@@ -1,44 +1,61 @@
-// ============================================================
-// TEST SUBBUTEO 3.0 — Validación del sistema táctico y motor v3
-// Batería exigida por la auditoría AUD-TAC:
-//  S1.  15 formaciones × 11 huecos sin solapes ni huecos sin cubrir
-//  S2.  Coordenadas UI = coordenadas motor (AUD-TAC-001)
-//  S3.  onceV3: lo que guardas es lo que juega (posición por jugador)
-//  S4.  Cambio de formación conserva a los 11 elegidos
-//  S5.  Suplentes no alteran los huecos de los titulares (AUD-TAC-003)
-//  S6.  Sustituciones: el suplente hereda hueco+rol del salido
-//  S7.  Posesión real: el balón cambia SOLO por acciones (AUD-TAC-004)
-//  S8.  La posesión % correlaciona con la calidad (Barça > débil)
-//  S9.  Presión alta: más presión medida y más desgaste (AUD-TAC-007)
-//  S10. Bloque bajo vs línea alta: espacio defensivo diferente
-//  S11. Mentalidad ofensiva vs defensiva: avance y goles distintos
-//  S12. Estilo posesión vs contraataque: pases/verticalidad distintos
-//  S13. Fatiga progresiva durante el partido
-//  S14. Replay: snapshots presentes y coherentes con el marcador
-//  S15. xG ≈ goles y calibración general estable
-//  S16. Masiva: equipo 80 vs 65 bien organizado — gana más pero no siempre
-//  S17. Determinismo con semilla (misma semilla = mismo resultado)
-// ============================================================
-// v15: cabecera de documentación
-// Batería AUD-TAC del sistema táctico y motor v3 (S1-S17): formaciones, paridad UI=motor, sustituciones con rol heredado, correlación calidad-posesión, fatiga, replay y determinismo con semilla.
+// TEST SUBBUTEO 3.0 — Batería modular S1-S17.
+"use strict";
+
 const path = require("path");
-const fs = require("fs");
 const vm = require("vm");
 
-const ctx = vm.createContext({ console, Math, JSON, Date, setTimeout, process });
-for (const f of ["tactica.js", "data_real.js", "plantillas27.js", "plantillas_r1r2.js", "libres_reales.js",
-  "engine.js", "engine2.js", "motor_partido.js", "desarrollo.js", "vestuario_mundo.js",
-  "negociacion.js", "prensa.js", "rumores.js"]) {
-  vm.runInContext(fs.readFileSync(path.join(__dirname, f), "utf8"), ctx, { filename: f });
-}
-const vmRun = (code) => vm.runInContext(code, ctx);
+async function main() {
+  const raiz = path.resolve(__dirname, "..");
+  const [core, futbol, motor, temporada] = await Promise.all([
+    import(path.join(raiz, "es/core/index.js")),
+    import(path.join(raiz, "es/futbol/index.js")),
+    import(path.join(raiz, "es/motor/index.js")),
+    import(path.join(raiz, "es/temporada/index.js"))
+  ]);
+
+  const ctx = vm.createContext({ console, Math, JSON, Date, setTimeout, process });
+  Object.assign(ctx, {
+    JG: core.JG,
+    rnd: core.rnd,
+    clamp: core.clamp,
+    FORMACIONES: Object.keys(futbol.FORMACIONES_DATA),
+    huecosFormacionValidos: futbol.huecosFormacionValidos,
+    obtenerHuecosFormacion: futbol.obtenerHuecosFormacion,
+    alineacion: futbol.alineacion,
+    equipoMotor: motor.equipoMotor,
+    aplicarCambio: motor.aplicarCambio,
+    nuevaPartida: temporada.nuevaPartida
+  });
+
+  // El motor ES lee globalThis del proceso anfitrión. Sincronizamos
+  // el indicador que las pruebas originales modifican dentro del VM.
+  const simularPartidoAcciones = (...args) => {
+    const existia = Object.prototype.hasOwnProperty.call(globalThis, "_SIN_SNAPSHOTS");
+    const previo = globalThis._SIN_SNAPSHOTS;
+    globalThis._SIN_SNAPSHOTS = ctx._SIN_SNAPSHOTS !== false;
+    try {
+      return motor.simularPartidoAcciones(...args);
+    } finally {
+      if (existia) globalThis._SIN_SNAPSHOTS = previo;
+      else delete globalThis._SIN_SNAPSHOTS;
+    }
+  };
+
+  // S7 debe inspeccionar el código del motor real, no el adaptador.
+  Object.defineProperty(simularPartidoAcciones, "toString", {
+    value: () => motor.simularPartidoAcciones.toString()
+  });
+  ctx.simularPartidoAcciones = simularPartidoAcciones;
+
+  const vmRun = code => vm.runInContext(code, ctx);
+
+  vmRun("globalThis._SIN_SNAPSHOTS = true; globalThis._SIMULACION_MASIVA = true; nuevaPartida({ equipoUsuarioNombre: 'Getafe CF' });");
 let fallos = 0;
 function check(cond, msg) {
   console.log((cond ? "  ✓ " : "  ✗ FALLO: ") + msg);
   if (!cond) fallos++;
 }
 
-vmRun("globalThis._SIN_SNAPSHOTS = true; globalThis._SIMULACION_MASIVA = true; nuevaPartida({ equipoUsuarioNombre: 'Getafe CF' });");
 
 console.log("=== S1. Las 15 formaciones: 11 huecos, sin solapes, 1 portero ===");
 {
@@ -145,25 +162,61 @@ console.log("=== S6. Sustituciones: el suplente hereda hueco+rol ===");
 {
   const res = JSON.parse(vmRun(`(function(){
     const cs = Object.values(JG.clubes).filter(c => c.comp === 'L1');
-    // simular un partido con snapshots de sucesos de cambio
-    globalThis._SIN_SNAPSHOTS = false;
-    const r = simularPartidoAcciones(cs[0], cs[1], alineacion(cs[0]), alineacion(cs[1]));
-    globalThis._SIN_SNAPSHOTS = true;
-    const cambios = r.sucesos.filter(s => s.t === 'cambio');
-    if (!cambios.length) return JSON.stringify({ sinCambios: true });
-    // verificar en el equipo: el suplente (jug2) tiene el rol del salido (jug)
-    let ok = true;
-    for (const cam of cambios.slice(0, 4)) {
-      const eq = r.gC != null && r.sucesos.length ? null : null;
-      const eqC = r.eqC, eqF = r.eqF;
-      const sale = eqC.jug.concat(eqC.banquillo).find(p => p.id === cam.jug) || eqF.jug.concat(eqF.banquillo).find(p => p.id === cam.jug);
-      const entra = eqC.jug.concat(eqC.banquillo).find(p => p.id === cam.jug2) || eqF.jug.concat(eqF.banquillo).find(p => p.id === cam.jug2);
-      // tras el cambio, el que entra está en el once con rol del salido
-      if (sale && entra && entra.rol !== sale.rol) ok = false;
+    const club = cs[0];
+    const alin = alineacion(club);
+    const eq = equipoMotor(club, alin);
+    const sale = eq.jug.find(p => p.rol !== 'por' && p.posBase);
+    const entra = eq.banquillo[0];
+
+    if (!sale || !entra || !entra.j || !sale.posBase) {
+      return JSON.stringify({ ok: false, motivo: 'No se encontró titular y suplente válidos' });
     }
-    return JSON.stringify({ cambios: cambios.length, ok });
+
+    // Evita que el sorteo de lesión introduzca aleatoriedad en esta prueba.
+    eq._yaLesionados = 3;
+
+    const rol = sale.rol;
+    const posBase = { x: sale.posBase.x, y: sale.posBase.y };
+    const x = sale.x, y = sale.y;
+    const idSale = sale.id, idEntra = entra.id;
+    const sucesos = [];
+
+    aplicarCambio(eq, sale, entra, 67, sucesos, 'prueba S6');
+
+    const evento = sucesos.find(s =>
+      s.t === 'cambio' && s.jug === idSale && s.jug2 === idEntra
+    );
+
+    const ok =
+      eq.jug.includes(entra) &&
+      !eq.jug.includes(sale) &&
+      eq.retirados.includes(sale) &&
+      entra._usado === true &&
+      entra.rol === rol &&
+      entra.rolIni === rol &&
+      entra.posBase.x === posBase.x &&
+      entra.posBase.y === posBase.y &&
+      entra.x === x &&
+      entra.y === y &&
+      eq.cambiosHechos === 1 &&
+      !!evento &&
+      evento.rol === rol &&
+      evento.min === 67;
+
+    return JSON.stringify({
+      ok, rol, idSale, idEntra,
+      cambiosHechos: eq.cambiosHechos,
+      evento: !!evento,
+      titularRetirado: eq.retirados.includes(sale),
+      suplenteEnOnce: eq.jug.includes(entra)
+    });
   })()`));
-  check(res.sinCambios || res.ok, res.sinCambios ? "sin cambios en este partido (IA no forzada)" : `el suplente hereda el rol del salido (${res.cambios} cambios)`);
+
+  check(res.ok,
+    res.ok
+      ? `sustitución verificada: ${res.idSale} → ${res.idEntra}, rol ${res.rol}, cambio ${res.cambiosHechos}`
+      : `falló la sustitución controlada: ${JSON.stringify(res)}`
+  );
 }
 
 console.log("=== S7. Posesión real: el balón cambia SOLO por acciones ===");
@@ -269,7 +322,7 @@ console.log("=== S10. Línea defensiva alta vs baja: espacio diferente ===");
     const l1 = Object.values(JG.clubes).filter(c => c.comp === 'L1');
     const b = l1[1];
     const medir = (linea) => {
-      const b2 = { ...b, tactica: { ...b.tactica, lineaDefensiva: linea } };
+      const b2 = { ...b, esUsuario: true, tactica: { ...b.tactica, lineaDefensiva: linea } };
       let yDFC = 0;
       const N = 25;
       const _sinPrevio = globalThis._SIN_SNAPSHOTS;
@@ -382,7 +435,8 @@ console.log("=== S14. Replay: snapshots coherentes ===");
     try {
       globalThis._SIN_SNAPSHOTS = false;
       globalThis._SNAPSHOTS_SIEMPRE = true;
-      r = simularPartidoAcciones(cs[0], cs[1], alineacion(cs[0]), alineacion(cs[1]));
+      const local = { ...cs[0], esUsuario: true };
+      r = simularPartidoAcciones(local, cs[1], alineacion(local), alineacion(cs[1]));
     } finally {
       globalThis._SIN_SNAPSHOTS = _sinPrevio;
       globalThis._SNAPSHOTS_SIEMPRE = _siemprePrevio;
@@ -509,3 +563,10 @@ console.log("=== S17. Determinismo con semilla ===");
 
 console.log(fallos === 0 ? "\\n✅ SUBBUTEO 3.0 — TODOS LOS TESTS TÁCTICOS EN VERDE" : "\\n❌ FALLOS: " + fallos);
 process.exit(fallos === 0 ? 0 : 1);
+
+}
+
+main().catch(error => {
+  console.error(error.stack || error);
+  process.exit(1);
+});

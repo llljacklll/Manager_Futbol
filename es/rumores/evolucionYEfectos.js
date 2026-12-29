@@ -106,7 +106,15 @@ function purgarEfectosRumor(rumor) {
     if (v.estado === "negociacion" || v.estado === "acuerdo") {
       if (v.tipo === "descontento" || v.tipo === "contrato") precio *= 1.12;
     }
-    if (v.tipo === "filtracion") { precio *= (v.interesada ? 1.20 : 1.15); extra += (v.interesada ? 0.25 : 0.15); }
+    if (v.tipo === "filtracion") {
+      if (v.interesada && v.esFalso) {
+        precio *= 1.05;
+        extra += 0.05;
+      } else {
+        precio *= 1.15;
+        extra += 0.15;
+      }
+    }
   }
   j._precioEndurecido = precio > 1 ? precio : null;
   j._extraSalario = extra > 0 ? extra : null;

@@ -55,9 +55,9 @@ paso "test_motor (modo rápido; F16 reservado para CI completo)" env MOTOR_TEST_
 ok=0
 for i in 1 2 3; do node auditoria_subbuteo.js >/dev/null 2>&1 && { ok=1; break; }; done
 if [ $ok -eq 1 ]; then echo "✓ auditoria_subbuteo (reinterto ≤3; 4 desviaciones v4.1 documentadas)"; else echo "⚠ auditoria_subbuteo: desviaciones v4.1 persistentes (ver docs) — NO bloquea (motor v4.1 de referencia del propietario)"; fi
-paso "test_subbuteo" node test_subbuteo.js
+paso "test_subbuteo_modular" node tools/test_subbuteo_modular.js
 paso "test_auditoria" node test_auditoria.js
-paso "test_rumores" node test_rumores.js
+paso "test_rumores_modular" node tools/test_rumores_modular.js
 echo "---"
 if [ $FALLOS -gt 0 ]; then echo "✗ CI: $FALLOS paso(s) fallidos"; exit 1; fi
 echo "✅ CI COMPLETO VERDE"

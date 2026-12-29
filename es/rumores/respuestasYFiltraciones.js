@@ -146,7 +146,9 @@ function filtrarNegociacion(jugadorId, compradorNombre, fase) {
   purgarEfectosRumor(rumor);
   // 2) la afición y el mercado ya registran la puja
   // 3) otros clubes pueden entrar en la puja: el motor de IA lo consulta
-  JG.prensa._pujaAbierta = { jugadorId, desde: JG.dia };
+  if (!JG.prensa._pujasAbiertas) JG.prensa._pujasAbiertas = {};
+  JG.prensa._pujasAbiertas[jugadorId] = { jugadorId, desde: JG.dia };
+  JG.prensa._pujaAbierta = JG.prensa._pujasAbiertas[jugadorId];
   // 4) la afición genera expectativas
   JG.prensa.deporte.expectativa = clamp(JG.prensa.deporte.expectativa + (credibilidad > 60 ? 6 : 3), 0, 100);
 

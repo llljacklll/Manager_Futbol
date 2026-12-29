@@ -18,7 +18,7 @@ Contiene los datos reales (que NO se suben a GitHub: están en `.gitignore`) y l
 | `tools/fragmentar_datos.js` | parte los monolitos en `src/` (≤10 KiB) y actualiza el MANIFEST |
 | `tools/ensamblar_html.py` | genera el HTML autocontenido desde `index.html` |
 | `tools/actualizar_datos.sh` | pipeline completo para la próxima descarga de TM |
-| `tools/gen_fase2_datos.js` | tu generador, con serialización compacta (una fila por línea) |
+| `tools/generadores/gen_fase2_datos.js` | generador canónico de módulos ES; la ruta antigua se conserva como lanzador de compatibilidad |
 | `tools/test_datosModulares.js`, `test_motor.js` | tests actualizados: 171 plantillas; fichajes del Barça según TM; límite de 5 cambios |
 
 ## Formato de fila

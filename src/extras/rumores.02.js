@@ -1,3 +1,12 @@
+  const fiab = fiabilidadPeriodista(periodista);
+  const credibilidad = Math.round(clamp((interesada ? 55 : 80) * fiab + rnd(-10, 10), 20, 95));
+
+  const rumor = {
+    id: "fil" + JG.dia + "_" + Math.floor(Math.random() * 1e6),
+    tipo: "filtracion",
+    jugadorId, clubId: j.clubId,
+    texto: (interesada
+      ? "El " + compradorNombre + " habría ofrecido una cantidad millonaria por " + j.nombre
       : "El " + compradorNombre + " negocia con el " + (JG.clubes[j.clubId] ? JG.clubes[j.clubId].nombre : "club") + " por " + j.nombre) +
       " (" + fase + ")",
     periodistaId: periodista.id,
@@ -21,7 +30,9 @@
   purgarEfectosRumor(rumor);
   // 2) la afición y el mercado ya registran la puja
   // 3) otros clubes pueden entrar en la puja: el motor de IA lo consulta
-  JG.prensa._pujaAbierta = { jugadorId, desde: JG.dia };
+  if (!JG.prensa._pujasAbiertas) JG.prensa._pujasAbiertas = {};
+  JG.prensa._pujasAbiertas[jugadorId] = { jugadorId, desde: JG.dia };
+  JG.prensa._pujaAbierta = JG.prensa._pujasAbiertas[jugadorId];
   // 4) la afición genera expectativas
   JG.prensa.deporte.expectativa = clamp(JG.prensa.deporte.expectativa + (credibilidad > 60 ? 6 : 3), 0, 100);
 
@@ -53,6 +64,9 @@ function cerrarFiltracion(jugadorId, resultado) {
         r.estado = "cerrado";
       }
     }
+  }
+  if (JG.prensa._pujasAbiertas && JG.prensa._pujasAbiertas[jugadorId]) {
+    delete JG.prensa._pujasAbiertas[jugadorId];
   }
   if (JG.prensa._pujaAbierta && JG.prensa._pujaAbierta.jugadorId === jugadorId) {
     JG.prensa._pujaAbierta = null;

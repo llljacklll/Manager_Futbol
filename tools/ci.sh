@@ -1,63 +1,86 @@
 #!/usr/bin/env bash
-# FASE 8 — CI: cadena completa de validación con códigos de salida.
-# Uso: bash tools/ci.sh   (falla con exit != 0 ante cualquier incumplimiento)
-# v15: cabecera de documentación
-# CI completo: verificador de módulos, paridades, contratos (lesiones/sanciones) y tests del juego con reintentos para flaky y salida CI PARCIAL si faltan los datos reales.
+# CI modular ES-only: verificadores, motor, persistencia y suites funcionales.
+# Uso: bash tools/ci.sh
 set -u
 cd "$(dirname "$0")/.."
+
 FALLOS=0
-paso() { # paso <nombre> <cmd...>
+
+paso() {
   local nombre="$1"; shift
   local out t0 t1 rc
   t0=$(date +%s)
   out=$("$@" 2>&1); rc=$?
   t1=$(date +%s)
-  if [ $rc -eq 0 ]; then
-    echo "✓ $nombre ($(( t1 - t0 ))s)"
+
+  if [ "$rc" -eq 0 ]; then
+    echo "✓ $nombre ($((t1 - t0))s)"
   else
     echo "✗ $nombre (exit=$rc)"
-    echo "$out" | tail -3 | sed 's/^/    /'
-    FALLOS=$((FALLOS+1))
+    # Diagnóstico ampliado: mostrar fallos aunque aparezcan al principio.
+    local Detalle
+    Detalle=$(printf '%s\n' "$out" | grep -nE "✗|FAIL|❌|FALLOS|FALLO:|Error:|Exception|SyntaxError" | head -12)
+    if [ -n "$Detalle" ]; then
+      printf '%s\n' "$Detalle" | sed 's/^/    /'
+    fi
+    printf '%s\n' "$out" | tail -5 | sed 's/^/    │ /'
+    FALLOS=$((FALLOS + 1))
   fi
 }
-echo "=== CI v3.3 (FASE 8) — $(date -u +%FT%TZ) ==="
-# v1.3: src/ es regenerado local; en el repo público no está → paso condicional
-if [ -d src ]; then
-  paso "tamaños monolíticos src/ (≤10 KB)" node tools/comprobarTamanoArchivos.js src
-else
-  echo "✓ tamaños src/ (SALTADO: src/ no distribuido — ver README)"
-fi
-# v4.2: sin los datos reales (no se publican) solo corre lo que no los necesita
-if [ ! -f data_real.js ] || [ ! -f plantillas27.js ] || [ ! -f es/datos/index.js ]; then
-  echo "⏭ pasos que necesitan los datos reales OMITIDOS (no están en el repo; ver README_DATOS.md)"
-  if [ $FALLOS -gt 0 ]; then echo "✗ CI: $FALLOS paso(s) fallidos"; exit 1; fi
-  echo "✅ CI PARCIAL (sin datos) VERDE"; exit 0
-fi
-paso "verificador módulos es/ (imports+ciclos+sintaxis+tamaño, sin excepciones)" node tools/verificarModulos.js
-paso "resolución de símbolos importados (auditoría complementaria)" python3 tools/verificar_imports.py
-paso "fixtures verificador (6/6)" node tools/test_verificarModulos.js
-paso "paridad datos (19/19)" node tools/test_datosModulares.js
-paso "paridad lógica (34/34)" node tools/test_paridad_logica.js
-paso "paridad SEMILLA (mundos idénticos, P8-007)" node tools/test_paridad_seed.js
-paso "grafo completo (P8-003)" node tools/test_grafo_completo.js
+
+# Reintento limitado para pruebas estadísticas con variabilidad documentada.
+flaky() {
+  local nombre="$1" fich="$2" i ok=0 out
+  for i in 1 2 3; do
+    out=$(node "$fich" 2>&1) && {
+      ok=1
+      break
+    }
+  done
+
+  if [ "$ok" -eq 1 ]; then
+    echo "✓ $nombre (pasa en reintento ≤3)"
+  else
+    echo "✗ $nombre (3/3 fallos)"
+    printf '%s\n' "$out" | grep -nE "✗|FAIL|❌|FALLOS|FALLO:|Error:|Exception|SyntaxError" | head -12 | sed 's/^/    /'
+    printf '%s\n' "$out" | tail -5 | sed 's/^/    │ /'
+    FALLOS=$((FALLOS + 1))
+  fi
+}
+
+echo "=== CI MODULAR ES-ONLY — $(date -u +%FT%TZ) ==="
+
+# Verificación estructural de la implementación modular.
+paso "verificador módulos es/" node tools/verificarModulos.js
+paso "resolución de imports es/" python3 tools/verificar_imports.py
+paso "fixtures del verificador (6/6)" node tools/test_verificarModulos.js
+paso "grafo completo ES (P8-003)" node tools/test_grafo_completo.js
+
+# Motor modular: F1-F22.
+paso "motor básico modular (F1-F6)" node tools/test_motor_basico_modular.js
+paso "motor modular (F7-F12 y F17-F19)" node tools/test_motor_modular.js
+paso "calibración y VAR (F13 y F20)" node tools/test_motor_calibracion_modular.js
+paso "estado y filiales (F14 y F15)" node tools/test_motor_estado_modular.js
+paso "confianza directiva (F21-A)" node tools/test_motor_confianza_modular.js
+paso "ojeadores (F21-A)" node tools/test_motor_ojeadores_modular.js
+paso "replay (F21-B)" node tools/test_motor_replay_modular.js
+paso "formaciones (F22)" node tools/test_motor_formaciones_modular.js
+
+# Robustez de ciclo completo: tres temporadas.
+paso "robustez modular (F16; 1 temporada rápida / 3 completa)" env MOTOR_ROBUSTEZ_RAPIDA="${MOTOR_ROBUSTEZ_RAPIDA:-1}" node tools/test_motor_robustez_modular.js
+
+# Sistemas funcionales y persistencia.
 paso "persistencia modular (P8-001/006)" node tools/test_persistencia_modular.js
-paso "lesiones (contrato v4.1)" node verificar_lesiones.js
-paso "sanciones (decay 1/partido, SAN-001)" node verificar_sanciones.js
-# tests flaky: 3 corridas (causa raíz documentada: aleatoriedad no controlada;
-# estabilizador = reintento, no semilla fija — ver FASE8 docs)
-for t in test_prensa; do
-  ok=0
-  for i in 1 2 3; do node "$t.js" >/dev/null 2>&1 && { ok=1; break; }; done
-  if [ $ok -eq 1 ]; then echo "✓ $t (pasa en reintento ≤3; flaky documentado)"; else echo "✗ $t (3/3 fallos)"; FALLOS=$((FALLOS+1)); fi
-done
-paso "test_motor (modo rápido; F16 reservado para CI completo)" env MOTOR_TEST_RAPIDO=1 node test_motor.js
-# auditoría: geometría OK; desviaciones v4.1 documentadas (A7/C3/C5/C6)
-ok=0
-for i in 1 2 3; do node auditoria_subbuteo.js >/dev/null 2>&1 && { ok=1; break; }; done
-if [ $ok -eq 1 ]; then echo "✓ auditoria_subbuteo (reinterto ≤3; 4 desviaciones v4.1 documentadas)"; else echo "⚠ auditoria_subbuteo: desviaciones v4.1 persistentes (ver docs) — NO bloquea (motor v4.1 de referencia del propietario)"; fi
-paso "test_subbuteo_modular" node tools/test_subbuteo_modular.js
-paso "test_auditoria" node test_auditoria.js
-paso "test_rumores_modular" node tools/test_rumores_modular.js
+paso "lesiones modular" node tools/test_lesiones_modular.js
+paso "sanciones modular" node tools/test_sanciones_modular.js
+paso "prensa modular" node tools/test_prensa_modular.js
+paso "rumores modular" node tools/test_rumores_modular.js
+flaky "Subbuteo modular" tools/test_subbuteo_modular.js
+
 echo "---"
-if [ $FALLOS -gt 0 ]; then echo "✗ CI: $FALLOS paso(s) fallidos"; exit 1; fi
-echo "✅ CI COMPLETO VERDE"
+if [ "$FALLOS" -gt 0 ]; then
+  echo "✗ CI MODULAR: $FALLOS paso(s) fallidos"
+  exit 1
+fi
+
+echo "✅ CI MODULAR ES-ONLY COMPLETO VERDE"

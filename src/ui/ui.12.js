@@ -1,143 +1,176 @@
-    '<div class="niveles">' + Array.from({ length: 10 }, (_, i) => "<i class='" + (i < c.estadio.nivel ? "on" : "") + "'></i>").join("") + "</div>" +
-    (obraE ? '<div class="msg info">🚧 En obras: nivel ' + obraE.nivelFinal + " en " + obraE.diasRestantes + " días</div>"
-      : c.estadio.nivel >= 10 ? "<span style='color:var(--ok);font-size:.85rem'>Nivel máximo</span>"
-        : '<button class="btn small" onclick="mejorar(\'estadio\')">Ampliar (' + fmtM(costeE) + " · " + diasObra(c, "estadio") + " días)</button>") +
-    "</div>");
-  for (const tipo of ["cantera", "ciudadDeportiva", "tienda", "marketing", "medico"]) {
-    const def = INSTALACIONES_DEF[tipo];
-    const obra = obraEnCurso(tipo);
-    const coste = costeMejora(c, tipo);
-    filas.push('<div class="inst"><h4>' + def.icono + " " + def.nombre + "</h4>" +
-      "<p>" + def.desc + " · Nivel " + c.instalaciones[tipo].nivel + "/" + def.max + "</p>" +
-      '<div class="niveles">' + Array.from({ length: def.max }, (_, i) => "<i class='" + (i < c.instalaciones[tipo].nivel ? "on" : "") + "'></i>").join("") + "</div>" +
-      (obra ? '<div class="msg info">🚧 En obras: nivel ' + obra.nivelFinal + " en " + obra.diasRestantes + " días</div>"
-        : c.instalaciones[tipo].nivel >= def.max ? "<span style='color:var(--ok);font-size:.85rem'>Nivel máximo</span>"
-          : '<button class="btn small" onclick="mejorar(\'' + tipo + '\')">Mejorar (' + fmtM(coste) + " · " + diasObra(c, tipo) + " días)</button>") +
-      "</div>");
-  }
-  p.innerHTML = "<h2>Instalaciones del club</h2><div class='grid3'>" + filas.join("") + "</div>";
-  frag.appendChild(p);
-  return frag;
-}
-window.mejorar = (tipo) => {
-  const r = mejorarInstalacion(JG.clubUsuario, tipo);
-  alerta(r.ok ? "ok" : "bad", r.msg);
-  pintarTodo();
-};
-
-// ---------- VISTA: competiciones ----------
-function vistaCompeticiones() {
-  const frag = document.createDocumentFragment();
-  const p = el("div", "panel");
-  const sel = UI.filtros.comp || clubUsuario().comp;
-  let html = "<h2>Competiciones</h2><div class='mercadoFiltros'><label style='font-size:.8rem;color:var(--tx2)'>Competición<br>";
-  html += '<select id="selComp">' + COMPETICIONES.map(cp => '<option value="' + cp.id + '"' + (cp.id === sel ? " selected" : "") + ">" + esc(cp.nombre) + "</option>").join("") + "</select></label></div>";
-  const orden = clasificacion(sel);
-  html += '<div class="tscroll"><table><tr><th>#</th><th>Equipo</th><th class="num">PJ</th><th class="num">PG</th><th class="num">PE</th><th class="num">PP</th><th class="num">GF</th><th class="num">GC</th><th class="num">Pts</th><th>Estrellas</th></tr>';
-  const tam = orden.length;
-  orden.forEach((e, i) => {
-    const club = JG.clubes[e.id];
-    let zona = "";
-    if (sel === "L1") {
-      if (i < 4) zona = "zonaAsc";
-      else if (i === 4) zona = "zonaEuropa";
-    } else if (sel === "L2") {
-      if (i < 2) zona = "zonaAsc";
-      else if (i < 6) zona = "zonaEuropa";
-      else if (i >= tam - 4) zona = "zonaDesc";
-    } else if (sel.startsWith("R1")) {
-      if (i === 0) zona = "zonaAsc";
-      else if (i >= 1 && i < 5) zona = "zonaEuropa";
-      else if (i >= tam - 4) zona = "zonaDesc";
-    } else if (sel.startsWith("R2")) {
-      if (i === 0) zona = "zonaAsc";
-      else if (i >= 1 && i < 5) zona = "zonaEuropa";
+    // resultados detallados en desplegables (de la final hacia atrás)
+    html += "<h3 style='margin-top:14px'>Resultados por ronda</h3>";
+    for (const f of fases.slice().reverse()) {
+      html += "<details style='margin:6px 0'><summary style='cursor:pointer;font-weight:600;color:var(--gold)'>" + esc(f.fase) + " (" + f.resultados.filter(r => r.fuera != null).length + " partidos)</summary>" +
+        "<div class='tscroll' style='margin-top:6px'><table><tr><th>Partido</th><th>Resultado</th><th>Ganador</th></tr>";
+      for (const r of f.resultados) {
+        if (r.fuera == null) { html += "<tr><td>" + esc(JG.clubes[r.casa].nombre) + "</td><td>—</td><td>Pasa directamente</td></tr>"; continue; }
+        html += '<tr class="' + (r.casa === JG.clubUsuario || r.fuera === JG.clubUsuario ? "usuario" : "") + '"><td>' + esc(JG.clubes[r.casa].nombre) + " - " + esc(JG.clubes[r.fuera].nombre) + "</td><td><b>" + r.gC + " - " + r.gF + "</b></td><td>" + esc(JG.clubes[r.ganador].nombre) + (r.det || "") + "</td></tr>";
+      }
+      html += "</table></div></details>";
     }
-    html += '<tr class="' + (e.id === JG.clubUsuario ? "usuario " : "") + zona + '">' +
-      "<td>" + (i + 1) + "</td><td><b>" + esc(e.nombre) + "</b>" + (club.inventado ? " ✨" : "") + (club.filialDe ? " <span style='font-size:.7rem;color:var(--tx2)'>(filial)</span>" : "") + "</td>" +
-      "<td class='num'>" + e.pj + "</td><td class='num'>" + e.pg + "</td><td class='num'>" + e.pe + "</td><td class='num'>" + e.pp + "</td>" +
-      "<td class='num'>" + e.gf + "</td><td class='num'>" + e.gc + "</td><td class='num'><b>" + e.pts + "</b></td>" +
-      '<td class="estrellas">' + estClub(club) + "</td></tr>";
-  });
-  html += "</table></div>";
-  let leyenda;
-  if (sel === "L1") leyenda = "🟩 Puestos de Champions · 🟦 Europa League · Descienden los 3 últimos";
-  else if (sel === "L2") leyenda = "🟩 Ascenso directo (1-2) · 🟦 Playoff (3-6) · 🟥 Descenso (últimos 4)";
-  else if (sel.startsWith("R1")) leyenda = "🟩 Campeón (ascenso directo) · 🟦 Playoff (2º-5º) · 🟥 Descenso (últimos 4)";
-  else leyenda = "🟩 Campeón (ascenso directo) · 🟦 Playoff (2º-5º) · Sin descensos (no hay 3ª RFEF)";
-  html += "<p style='color:var(--tx2);font-size:.78rem;margin-top:8px'>" + leyenda + " · ✨ club inventado</p>";
-  // v2.1 A15: desplegable de estadísticas individuales y de equipo
-  const idsClub = new Set(Object.values(JG.clubes).filter(cl => cl.comp === sel && !cl.soloGestion).map(cl => cl.id));
-  const enComp = Object.values(JG.jugadores).filter(j => j.clubId != null && idsClub.has(j.clubId));
-  const tipoStat = UI.statComp || "goleadores";
-  const stats = {
-    goleadores: { titulo: "⚽ Máximos goleadores", filas: enComp.filter(j => j.goles > 0).sort((a, b) => b.goles - a.goles).slice(0, 10),
-      cols: ["Jugador", "Club", "Goles"], val: j => [esc(j.nombre), esc(JG.clubes[j.clubId].nombre), "<b>" + j.goles + "</b>"] },
-    asistencias: { titulo: "🎯 Máximos asistentes", filas: enComp.filter(j => j.asist > 0).sort((a, b) => b.asist - a.asist).slice(0, 10),
-      cols: ["Jugador", "Club", "Asist."], val: j => [esc(j.nombre), esc(JG.clubes[j.clubId].nombre), "<b>" + j.asist + "</b>"] },
-    zamora: { titulo: "🧤 Trofeo Zamora (porteros menos goleados)", filas: (() => {
-        const pors = enComp.filter(j => j.pos === "POR" && j.pj >= 2);
-        // goles encajados: aproximación desde el equipo (gc del club repartido por partidos del portero)
-        return pors.map(j => {
-          const club = JG.clubes[j.clubId];
-          const tabla = JG.tablas[sel] && JG.tablas[sel][j.clubId];
-          const gc = tabla ? tabla.gc : 0;
-          const ratio = j.pj ? gc * (j.pj / Math.max(1, tabla ? tabla.pj : 1)) : 0;
-          return { j, coef: +(ratio / Math.max(1, j.pj)).toFixed(2) };
-        }).sort((a, b) => a.coef - b.coef).slice(0, 10);
-      })(),
-      cols: ["Portero", "Club", "Goles/partido"],
-      val: e => [esc(e.j.nombre), esc(JG.clubes[e.j.clubId].nombre), "<b>" + e.coef + "</b> (" + e.j.pj + " PJ)"] },
-    tarjetas: { titulo: "🟨 Más tarjetas", filas: enComp.filter(j => j.tarjetasA > 0).sort((a, b) => (b.tarjetasA + b.tarjetasR * 2) - (a.tarjetasA + a.tarjetasR * 2)).slice(0, 10),
-      cols: ["Jugador", "Club", "🟨/🟥"], val: j => [esc(j.nombre), esc(JG.clubes[j.clubId].nombre), "<b>" + j.tarjetasA + "</b>/" + j.tarjetasR] },
-    notas: { titulo: "⭐ Mejores notas", filas: enComp.filter(j => j.notaMedia && j.pj >= 2).sort((a, b) => b.notaMedia - a.notaMedia).slice(0, 10),
-      cols: ["Jugador", "Club", "Nota media"], val: j => [esc(j.nombre), esc(JG.clubes[j.clubId].nombre), "<b>" + j.notaMedia.toFixed(1) + "</b> (" + j.pj + " PJ)"] },
-    ataques: { titulo: "💥 Equipos más goleadores", filas: (() => {
-        const ordenG = [...orden].sort((a, b) => b.gf - a.gf).slice(0, 10);
-        return ordenG.map(e => ({ nombre: e.nombre, gf: e.gf, pj: e.pj }));
-      })(),
-      cols: ["Equipo", "Goles a favor", "Goles/partido"], val: e => [esc(e.nombre), "<b>" + e.gf + "</b>", (e.gf / Math.max(1, e.pj)).toFixed(2)] },
-  };
-  html += '<div style="margin-top:14px"><label style="font-size:.8rem;color:var(--tx2)">Estadísticas<br><select id="selStatComp">' +
-    Object.entries(stats).map(([k, v]) => '<option value="' + k + '"' + (k === tipoStat ? " selected" : "") + ">" + v.titulo.split(" ")[0] + " " + v.titulo.replace(/^[^ ]+ /, "") + "</option>").join("") +
-    "</select></label></div>";
-  const st = stats[tipoStat];
-  html += "<h3 style='margin-top:8px'>" + st.titulo + "</h3>";
-  if (st.filas.length) {
-    html += '<div class="tscroll"><table><tr>' + st.cols.map(c2 => "<th" + (c2 !== "Jugador" && c2 !== "Club" && c2 !== "Portero" && c2 !== "Equipo" ? " class='num'" : "") + ">" + c2 + "</th>").join("") + "</tr>";
-    for (const f of st.filas) {
-      const vals = st.val(f);
-      html += "<tr>" + vals.map((v, ix) => "<td" + (ix > 1 ? " class='num'" : "") + ">" + v + "</td>").join("") + "</tr>";
+    if (JG.copa.campeon) html += '<div class="msg ok">🏆 Campeón de Copa: <b>' + esc(JG.clubes[JG.copa.campeon].nombre) + "</b></div>";
+    // Supercopa en sección propia
+    html += "<h3 style='margin-top:16px'>Supercopa de España</h3>";
+    if (JG.supercopa && JG.supercopa.ganador) {
+      html += '<div class="msg info">🇪🇸 ' + esc(JG.clubes[JG.supercopa.a].nombre) + " vs " + esc(JG.clubes[JG.supercopa.b].nombre) + " → campeón <b>" + esc(JG.clubes[JG.supercopa.ganador].nombre) + "</b></div>";
+    } else if (JG.supercopaPendiente) {
+      html += "<p style='color:var(--tx2)'>Se jugará el " + fechaTexto(285) + " entre el campeón de Liga y el de Copa.</p>";
+    } else {
+      html += "<p style='color:var(--tx2)'>Sin datos todavía.</p>";
+    }
+  }
+  const conCopa = Object.values(JG.clubes).filter(cl => cl.palmares.some(t => t.titulo === "Copa del Rey"));
+  if (conCopa.length) {
+    html += "<h3>Palmarés de Copa</h3><div class='tscroll'><table><tr><th>Club</th><th>Copas</th></tr>";
+    for (const cl of conCopa.sort((a, b) => b.palmares.filter(t => t.titulo === "Copa del Rey").length - a.palmares.filter(t => t.titulo === "Copa del Rey").length).slice(0, 6)) {
+      html += "<tr><td>" + esc(cl.nombre) + "</td><td class='num'><b>" + cl.palmares.filter(t => t.titulo === "Copa del Rey").length + "</b></td></tr>";
     }
     html += "</table></div>";
-  } else {
-    html += "<p style='color:var(--tx2)'>Aún no hay datos suficientes.</p>";
   }
   p.innerHTML = html;
   frag.appendChild(p);
-  p.querySelector("#selComp").onchange = e => { UI.filtros.comp = e.target.value; pintarTodo(); };
-  p.querySelector("#selStatComp").onchange = e => { UI.statComp = e.target.value; pintarTodo(); };
   return frag;
 }
 
-// ---------- VISTA: copa ----------
-function vistaCopa() {
+// ---------- VISTA: historia ----------
+function vistaHistoria() {
+  const c = clubUsuario();
   const frag = document.createDocumentFragment();
   const p = el("div", "panel");
-  let html = "<h2>Copa del Rey y Supercopa · " + nombreTemporada(JG.temporada) + "</h2>";
-  if (!JG.copa) html += "<p style='color:var(--tx2)'>La copa aún no ha arrancado.</p>";
-  else {
-    const fases = JG.copa.historial || [];
-    if (!fases.length) html += "<p style='color:var(--tx2)'>La primera eliminatoria se juega el " + fechaTexto(COPA_FASES[0].dia) + ".</p>";
-    // v2.1 A16: BRACKET de cruces + resultados por ronda en desplegables.
-    // Copa y Supercopa quedan en secciones separadas.
-    html += "<h3 style='margin-bottom:4px'>Esquema de cruces</h3>";
-    html += '<div class="tscroll"><table style="font-size:.8rem"><tr>' +
-      fases.map(f => "<th style='padding:4px 8px'>" + esc(f.fase) + "</th>").join("") + "</tr>";
-    const maxPartidos = Math.max(1, ...fases.map(f => f.resultados.length));
-    for (let i = 0; i < maxPartidos; i++) {
-      html += "<tr>";
-      for (const f of fases) {
-        const r = f.resultados[i];
-        if (!r) { html += "<td style='padding:3px 8px'></td>"; continue; }
-        if (r.fuera == null) {
+  let html = "<h2>Historia del club</h2>";
+  if (c.palmares.length) {
+    html += "<h3>Palmarés</h3><div class='tscroll'><table><tr><th>Temporada</th><th>Título</th></tr>";
+    for (const t of c.palmares.slice().reverse()) html += "<tr><td>" + nombreTemporada(t.temporada) + "</td><td><b>" + esc(t.titulo) + "</b></td></tr>";
+    html += "</table></div>";
+  } else html += "<p style='color:var(--tx2)'>Aún no has ganado títulos con este club. ¡A por ello!</p>";
+  const enClub = Object.values(JG.jugadores).filter(j => j.clubId === c.id || (j.historial || []).some(h => h.club === c.id));
+  const destacados = enClub.sort((a, b) => (b.historial.reduce((s, h) => s + h.goles, 0) + b.goles) - (a.historial.reduce((s, h) => s + h.goles, 0) + a.goles)).slice(0, 8);
+  if (destacados.length) {
+    html += "<h3>Leyendas del club (máximos goleadores)</h3><div class='tscroll'><table><tr><th>Jugador</th><th>Pos</th><th class='num'>Media</th><th class='num'>Goles totales</th><th>Estado</th></tr>";
+    for (const j of destacados) {
+      const total = j.historial.reduce((s, h) => s + h.goles, 0) + j.goles;
+      html += "<tr><td>" + esc(j.nombre) + "</td><td><span class='tag " + j.pos + "'>" + j.pos + "</span></td><td class='num'>" + j.mediaBase + "</td><td class='num'><b>" + total + "</b></td><td>" + (j.clubId === c.id ? "En plantilla" : j.clubId != null ? "Se marchó" : "Libre") + "</td></tr>";
+    }
+    html += "</table></div>";
+  }
+  const campL1 = JG.campeonLiga ? JG.clubes[JG.campeonLiga] : null;
+  if (campL1) html += '<div class="msg info">🏆 Títulos ' + nombreTemporada(JG.temporada - 1) + ": Liga <b>" + esc(campL1.nombre) + "</b>" + (JG.copa && JG.copa.campeon ? " · Copa <b>" + esc(JG.clubes[JG.copa.campeon].nombre) + "</b>" : "") + "</div>";
+  p.innerHTML = html;
+  frag.appendChild(p);
+  return frag;
+}
+
+// ---------- VISTA: noticias ----------
+function vistaNoticias() {
+  const frag = document.createDocumentFragment();
+  const p = el("div", "panel");
+  let html = "<h2>Noticias</h2>";
+  // v3.2 (feedback Gemini): guard contra noticias rotas (undefined) y
+  // deduplicación por título en los últimos 60 días (plantillas repetidas)
+  const vistas = new Set();
+  const limpias = (JG.noticias || []).filter(n => n && typeof n.titulo === "string" && n.titulo.trim() && typeof n.texto === "string" && n.texto.trim());
+  const unicas = [];
+  for (let i = limpias.length - 1; i >= 0 && unicas.length < 40; i--) {
+    const n = limpias[i];
+    const clave = n.titulo + "|" + (n.texto || "").slice(0, 60);
+    if (vistas.has(clave)) continue;
+    vistas.add(clave);
+    unicas.push(n);
+  }
+  if (!unicas.length) html += "<p style='color:var(--tx2)'>Todavía no hay noticias.</p>";
+  for (const n of unicas) html += '<div class="noticia"><b>' + esc(n.titulo) + "</b><div style='font-size:.85rem'>" + esc(n.texto) + "</div></div>";
+  const trans = (JG.transferencias || []).slice(-15).reverse();
+  if (trans.length) {
+    html += "<h3>Últimos movimientos del mercado</h3><div class='tscroll'><table><tr><th>Fecha</th><th>Jugador</th><th>De</th><th>A</th><th class='num'>Coste</th><th>Tipo</th></tr>";
+    for (const t of trans) {
+      const j = JG.jugadores[t.jugador];
+      if (!j) continue;
+      const de = typeof t.de === "string" ? t.de : (JG.clubes[t.de] ? JG.clubes[t.de].nombre : "?");
+      const a = JG.clubes[t.a] ? JG.clubes[t.a].nombre : "?";
+      const tipoTxt = { traspaso: "Traspaso", libre: "Agente libre", cesion: "Cesión" }[t.tipo] || t.tipo;
+      html += "<tr><td>" + fechaTexto(t.dia || 1) + "</td><td>" + esc(j.nombre) + "</td><td>" + esc(de) + "</td><td>" + esc(a) + "</td><td class='num'>" + (t.coste ? fmtM(t.coste) : "—") + "</td><td>" + tipoTxt + "</td></tr>";
+    }
+    html += "</table></div>";
+  }
+  p.innerHTML = html;
+  frag.appendChild(p);
+  return frag;
+}
+
+// ---------- VISTA: ajustes ----------
+function vistaAjustes() {
+  const c = clubUsuario();
+  const frag = document.createDocumentFragment();
+  const p = el("div", "panel");
+  p.innerHTML = "<h2>Ajustes del juego</h2>" +
+    "<h3>Partida</h3><dl class='kv'>" +
+    "<dt>Club</dt><dd>" + esc(c.nombre) + "</dd>" +
+    "<dt>Temporada</dt><dd>" + nombreTemporada(JG.temporada) + " (T" + JG.temporada + ") · día " + JG.dia + " (" + fechaTexto(JG.dia) + ")</dd>" +
+    "<dt>Dificultad</dt><dd>" + (JG.dificultad || "normal") + "</dd>" +
+    "<dt>Presidente</dt><dd>" + esc(c.directiva.presidente) + "</dd>" +
+    "<dt>Confianza</dt><dd>" + Math.round(c.directiva.confianza) + "%</dd></dl>" +
+    "<h3>Guardar y compartir</h3>" +
+    "<p style='color:var(--tx2);font-size:.85rem'>La partida se guarda automáticamente. Exportala para hacer copia o continuarla en otro dispositivo.</p>" +
+    '<button class="btn small" onclick="exportarPartida()">⬇ Exportar partida</button> ' +
+    '<label class="btn small sec" style="display:inline-block;cursor:pointer">⬆ Importar partida<input type="file" id="fileImport" accept=".json" style="display:none"></label>' +
+    "<h3>Zona peligrosa</h3>" +
+    '<button class="btn small danger" onclick="reiniciarPartida()">🗑️ Borrar partida y empezar de cero</button>';
+  frag.appendChild(p);
+  const fi = p.querySelector("#fileImport");
+  fi.onchange = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const data = JSON.parse(reader.result);
+        if (!data || !data.JG || !data.JG.clubes) throw new Error("formato");
+        localStorage.setItem("managerFE", reader.result);
+        location.reload();
+      } catch (err) { alert("El archivo no es una partida válida."); }
+    };
+    reader.readAsText(file);
+  };
+  return frag;
+}
+window.exportarPartida = () => {
+  const data = JSON.stringify({ JG, _pid: CONT._pid, _cid: CONT._cid, _tid: CONT._tid, version: "1.3" });   // v3.3: contadores compartidos (CONT)
+  const blob = new Blob([data], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "manager-fe-" + clubUsuario().nombre.replace(/\s+/g, "-").toLowerCase() + "-T" + JG.temporada + ".json";
+  a.click();
+  alerta("ok", "Partida exportada.");
+};
+window.reiniciarPartida = () => {
+  if (!confirm("¿Borrar la partida guardada y empezar de cero?")) return;
+  // v3.2: borrar TAMBIÉN IndexedDB (almacén principal desde v2.7);
+  // antes solo se limpiaba localStorage y la partida reaparecía
+  const terminar = () => {
+    localStorage.removeItem("managerFE");
+    try { localStorage.removeItem("managerFE_v1"); } catch (e) {}
+    location.reload();
+  };
+  idbDB().then((db) => {
+    if (!db) return terminar();
+    try {
+      const tx = db.transaction("saves", "readwrite");
+      tx.objectStore("saves").clear();
+      tx.oncomplete = terminar;
+      tx.onerror = terminar;
+      tx.onabort = terminar;
+      setTimeout(terminar, 3000);   // no colgar si el navegador no dispara
+    } catch (e) { terminar(); }
+  }).catch(terminar);
+};
+
+// ---------- avance: día, hasta partido, fin de temporada ----------
+function avanzarDiaUI() {
+  if (JG.dia > DIAS_TEMPORADA) return;
+  const c = clubUsuario();
+  // v2.2 D11: bloquear SOLO si queda un partido MÍO hoy sin jugar.
+  // Si ya se jugó (está en resultados y lo he visto), se puede avanzar.
+  const jugadoHoy = JG.resultados.filter(r => r.dia === JG.dia && (r.casa === c.id || r.fuera === c.id));
+  const pendienteHoy = miPartidoHoyPendiente();
+  if (pendienteHoy && !jugadoHoy.length) {

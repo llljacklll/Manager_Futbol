@@ -1,20 +1,3 @@
-  else { d.rachaD++; d.rachaE = 0; d.rachaV = 0; }
-  const deltaExp = gMio > gRiv ? 6 : gMio === gRiv ? 0 : -7;
-  d.expectativa = clamp(d.expectativa + deltaExp, 0, 100);
-  d.tension = clamp(d.tension + (gMio < gRiv ? 12 : gMio === gRiv ? 3 : -8), 0, 100);
-
-  // ===== verificación de DECLARACIONES COMPROMETIDAS contra la realidad =====
-  verificarDeclaraciones(gMio, gRiv, r);
-
-  // ===== noticias CONTEXTUALES =====
-  const nuevas = [];
-  if (d.rachaV >= 3) {
-    nuevas.push(noticia("elogio", "¡" + d.rachaV + " victorias seguidas!",
-      "El " + c.nombre + " encadena " + d.rachaV + " triunfos consecutivos. La prensa empieza a comparar al equipo con los mejores de la categoría y el nombre del entrenador suena para premios individuales.",
-      { tono: "positivo" }));
-  }
-  if (d.rachaD >= 3) {
-    nuevas.push(noticia("critica", "Tercera derrota seguida: empiezan las críticas",
       "El " + c.nombre + " suma " + d.rachaD + " derrotas consecutivas y la prensa cuestiona el proyecto. Los analistas piden cambios urgentes en el once y en el sistema de juego.",
       { tono: "negativo" }));
     if (d.rachaD >= 5) {
@@ -160,3 +143,35 @@ function prensaFichaje(j, coste, esMio) {
     d.expectativa = clamp(d.expectativa + 5, 0, 100);
     JG.noticias.unshift(noticia("fichaje", "Apuesta de futuro: " + j.nombre + " firma por el " + c.nombre,
       "Llega un joven de " + j.edad + " años con proyección de estrella (potencial " + j.potencial + "). La prensa pide paciencia con él pero reconoce el trabajo de los ojeadores.",
+      { tono: "neutral", jugador: j.id }));
+  }
+  JG.noticias = JG.noticias.slice(0, 120);
+}
+
+// ---------- constructor de noticia ----------
+function noticia(tipo, titulo, texto, extra) {
+  return Object.assign({
+    id: "n" + JG.dia + "_" + Math.floor(Math.random() * 1e6),
+    tipo, titulo, texto,
+    dia: JG.dia, temporada: JG.temporada,
+  }, extra || {});
+}
+
+// ---------- RUEDA DE PRENSA (v2.7: con memoria) ----------
+function generarRuedaPrensa() {
+  const d = prensaInit();
+  if (!d.ruedaPendiente || d.ruedaHecha) return null;
+  const c = JG.clubes[JG.clubUsuario];
+  const preguntas = [];
+  const pool = PERIODISTAS.slice().sort(() => Math.random() - 0.5);
+  const seguida = (pid) => JG.prensa.periodistas[pid];
+  const quitar = (p) => { const i = pool.indexOf(p); if (i >= 0) pool.splice(i, 1); };
+
+  // --- racha de victorias: el periodista disponible con mejor relación ---
+  if (d.rachaV >= 3) {
+    const p = pool.shift();
+    preguntas.push({
+      periodista: p,
+      pregunta: p.nombre + " (" + medioDe(p) + "): «" + d.rachaV + " victorias seguidas. ¿Es este el mejor " + c.nombre + " de la última década?»",
+      tema: "rachaV",
+      respuestas: [

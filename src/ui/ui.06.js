@@ -1,125 +1,186 @@
-    (j.clubId == null ? '<label>Sueldo (M€/año)<br><input type="number" id="ofSueldo" value="' + Math.max(0.05, sueldoMin * 1.15).toFixed(2) + '" step="0.01" min="0.02" style="width:130px"></label>' +
-      '<label>Años<br><input type="number" id="ofAnios" value="3" min="1" max="5" style="width:80px"></label>' : "") +
-    (faseJug ? "" : '<button class="btn small" onclick="hacerOferta(' + jid + (paraFilial ? ", true" : "") + ')">Enviar oferta al club</button>') +
-    "</div>") +
-    '<div id="zonaMsgOferta" style="margin-top:8px"></div>';
-};
-window.hacerOferta = (jid, paraFilial) => {
-  const importe = $("ofImporte") ? +$("ofImporte").value : 0;
-  const sueldo = $("ofSueldo") ? +$("ofSueldo").value : 1;
-  const anios = $("ofAnios") ? +$("ofAnios").value : 3;
-  const r = ofertaUsuarioAJugador(jid, importe, sueldo, anios, paraFilial);
-  pintarRespuestaOferta(r, jid, paraFilial);
-};
-window.contraoferta = (jid, paraFilial) => {
-  const importe = $("ofImporte2") ? +$("ofImporte2").value : ($("ofImporte") ? +$("ofImporte").value : 0);
-  const sueldo = $("ofSueldo") ? +$("ofSueldo").value : 1;
-  const anios = $("ofAnios") ? +$("ofAnios").value : 3;
-  const r = ofertaUsuarioAJugador(jid, importe, sueldo, anios, paraFilial);
-  pintarRespuestaOferta(r, jid, paraFilial);
-};
-// pintar la respuesta de una negociación (club o agente libre)
-function pintarRespuestaOferta(r, jid, paraFilial) {
-  const zona = $("zonaMsgOferta");
-  if (!zona) return msgFicha(esc(r.msg), r.ok ? "ok" : "bad");
-  let html = '<div class="msg ' + (r.ok ? "ok" : "bad") + '">' + esc(r.msg) + "</div>";
-  // estabilidad / ánimo de la negociación
-  if (!r.ok && r.estabilidad != null) {
-    const est = r.estabilidad;
-    const color = est >= 60 ? "dinero-ok" : est >= 30 ? "" : "dinero-mal";
-    html += '<div style="margin:6px 0"><span style="font-size:.78rem">Ánimo de la negociación:</span> ' +
-      '<span style="display:inline-block;width:110px;height:10px;border-radius:6px;background:#333;vertical-align:middle;margin:0 6px;overflow:hidden">' +
-      '<span style="display:block;height:100%;width:' + est + '%;background:' + (est >= 60 ? "var(--ok)" : est >= 30 ? "#c9a02b" : "var(--bad)") + '"></span></span>' +
-      '<b class="' + color + '">' + est + "%</b>" +
-      (est >= 60 ? " — tranquilo, sigue regateando" : est >= 30 ? " — empiezan a cansarse" : " — a punto de romperse") + "</div>";
-  }
-  // nueva contraoferta editable
-  if (!r.ok && r.contra != null && !r.roto && !r.cooldown) {
-    html += '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px">' +
-      '<label style="font-size:.78rem">Tu nueva oferta (M€)<br><input type="number" id="ofImporte2" value="' + r.contra.toFixed(1) + '" step="0.1" min="0" style="width:110px"></label>' +
-      '<button class="btn small" onclick="contraoferta(' + jid + (paraFilial ? ", true" : "") + ')">Enviar</button></div>';
-  }
-  // agente libre: mostrar lo que pide y repetir
-  if (!r.ok && r.pide != null && r.libre) {
-    html += '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px">' +
-      '<label style="font-size:.78rem">Tu oferta de sueldo (M€/año)<br><input type="number" id="ofSueldo" value="' + r.pide.toFixed(2) + '" step="0.01" min="0.02" style="width:110px"></label>' +
-      '<label>Años<br><input type="number" id="ofAnios" value="3" min="1" max="5" style="width:70px"></label>' +
-      '<button class="btn small" onclick="hacerOferta(' + jid + (paraFilial ? ", true" : "") + ')">Ofrecer</button></div>';
-  }
-  if (r.ok || r.faseJugador) setTimeout(() => { cerrarModal(); pintarTodo(); }, 1100);
-  zona.innerHTML = html;
-}
+        [60,0,25,22,"LI"],[60,25,50,22,"DFC"],[60,75,25,22,"LD"],[82,0,100,18,"POR"]
+      ].map(([tp,l,w,h,txt],i)=>{
+        const bTop = tp>0 ? ";border-top:1px dashed rgba(255,255,255,.16)" : "";
+        const bRight = (txt!=="POR" && l+w<100) ? ";border-right:1px dashed rgba(255,255,255,.16)" : "";
+        return '<div class="zonatac" style="top:'+tp+'%;left:'+l+'%;width:'+w+'%;height:'+h+'%'+bTop+bRight+'>'+txt+'</div>';
+      }).join("") +
+      "</div></div>" +
+      '<p style="color:var(--tx2);font-size:.78rem;margin-top:8px">Franjas (arriba→abajo): ataque · creación · mediocampo · defensa · portero. Al soltar una posición dentro de una franja se reasigna al rol típico de esa zona.</p>';
+    // pintar los huecos (solo el rol, sin jugador) — efectivos: si hay
+    // posiciones editadas se muestran esas (huecosCustom)
+    const campoEd = p.querySelector("#campoEditorTact");
+    const huecosEd = huecosDelClub(c);
+    huecosEd.forEach((h, i) => {
+      const d = el("div", "huedit");
+      d.style.left = h.x + "%";
+      d.style.top = (100 - h.y) + "%";
+      d.dataset.ix = i;
+      d.style.touchAction = "none";
+      d.innerHTML = '<span class="dot2">' + ({ por: "POR", ld: "LD", li: "LI", dfc: "DFC", mcd: "MCD", mc: "MC", mi: "MI", md: "MD", mco: "MCO", mp: "MP", ei: "EI", ed: "ED", dc: "DC" }[h.rol] || h.rol.toUpperCase()) + "</span>";
+      d.title = (rolNombre[h.rol] || h.rol) + " — arrastra a otra zona";
+      campoEd.appendChild(d);
+    });
+      const aplicarHuecoEn = (ix, clientX, clientY) => {
+          if (ix == null || Number.isNaN(ix)) return;
+          const rect = campoEd.getBoundingClientRect();
+          if (!rect.width || !rect.height) return;
+          const x = clamp(((clientX - rect.left) / rect.width) * 100, 4, 96);
+          const yVis = clamp(((clientY - rect.top) / rect.height) * 100, 4, 96);
+          const yLog = 100 - yVis;
+          const rolDeZona = yVis < 20 ? (x < 25 ? "ei" : x > 75 ? "ed" : "dc")
+            : yVis < 40 ? (x < 20 || x > 80 ? "mc" : "mp")
+            : yVis < 60 ? (x >= 20 && x < 50 ? "mcd" : "mc")
+            : yVis < 82 ? (x < 25 ? "li" : x > 75 ? "ld" : "dfc")
+            : "por";
+          const huecos = huecosDelClub(c).slice();
+          huecos[ix] = { x: Math.round(x), y: Math.round(yLog), rol: rolDeZona };
+          guardarTacticaPersonalizada(c, huecos);
+          pintarTodo();
+        };
 
-// ---------- VISTA: táctica (campo con drag & drop) ----------
-let dragJid = null;
-// opciones con etiqueta legible (para los selectores tácticos v3)
-function opcionesLista(arr, actual, etiquetas) {
-  return arr.map(o => '<option value="' + o + '"' + (o === actual ? " selected" : "") + ">" + (etiquetas && etiquetas[o] ? etiquetas[o] : o) + "</option>").join("");
-}
-// SUBBUTEO 3.0: guardar el once como onceV3 = [{id, hueco:ix}] y limpiar
-// el formato antiguo (onceManual ya no arrastra posiciones naturales)
-function sincronizarOnceV3(c, onceIds) {
-  c.tactica.onceV3 = onceIds.slice(0, 11).map((id, i) => ({ id, hueco: i }));
-  c.tactica.onceManual = null;
-}
-function vistaTactica() {
-  const c = clubUsuario();
-  const frag = document.createDocumentFragment();
-  const p = el("div", "panel");
-  const opciones = (arr, actual) => arr.map(o => '<option value="' + o + '"' + (o === actual ? " selected" : "") + ">" + o + "</option>").join("");
-  const alin = alineacion(c);
-  // v2.2 D3: modo edición — mover al jugador cambia su zona/puesto.
-  // Sin edición, arrastrar INTERCAMBIA jugadores sin tocar posiciones.
-  // v2.2 D3: el once guardado se conserva aunque se pulse "Automático"
-  if (alin.manual && alin.once && alin.once.length === 11) UI._onceGuardado = alin.once.slice();
-  const unaVezGuardado = UI._onceGuardado && UI._onceGuardado.length === 11 &&
-    UI._onceGuardado.every(id => JG.jugadores[id] && JG.jugadores[id].clubId === c.id && disponible(JG.jugadores[id]));
-  // v3.2: dos subapartados — (a) Alineación inicial (once + banquillo),
-  // (b) Editor de táctica (posiciones arrastrables por zona del campo)
-  if (UI.tacticaModo == null) UI.tacticaModo = "alineacion";
-  p.innerHTML = "<h2>Alineación inicial</h2>" +
-    '<div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap">' +
-    '<button class="btn small' + (UI.tacticaModo === "alineacion" ? "" : " sec") + '" id="tabAlin">👥 Alineación</button>' +
-    '<button class="btn small' + (UI.tacticaModo === "tacticajson" ? "" : " sec") + '" id="tabTacticaEd">📋 Táctica</button></div>' +
-    (UI.tacticaModo === "tacticajson" ? "" :
-    '<div class="tactsel">' +
-    '<label>Formación<br><select id="selFormacion">' + opciones(FORMACIONES, c.tactica.formacion) + "</select></label>" +
-    '<label>Mentalidad<br><select id="selMentalidad">' + opcionesLista(MENTALIDADES_V3, c.tactica.mentalidad, NIVEL_TXT) + "</select></label>" +
-    '<label>Presión<br><select id="selPresion">' + opcionesLista(PRESIONES_V3, c.tactica.presion, NIVEL_TXT) + "</select></label>" +
-    '<label>Línea defensiva<br><select id="selLinea">' + opcionesLista(LINEAS_DEF, c.tactica.lineaDefensiva, NIVEL_TXT) + "</select></label>" +
-    '<label>Anchura<br><select id="selAnchura">' + opcionesLista(ANCHURAS, c.tactica.anchura, NIVEL_TXT) + "</select></label>" +
-    '<label>Ritmo<br><select id="selRitmo">' + opcionesLista(RITMOS, c.tactica.ritmo, NIVEL_TXT) + "</select></label>" +
-    '<label>Estilo de juego<br><select id="selEstilo">' + opcionesLista(ESTILOS_JUEGO, c.tactica.estilo, NIVEL_TXT) + "</select></label>" +
-    // v3.3 FIX (bug preexistente v3.2): ENTRENAMIENTOS nunca existió (quedó
-    // huérfano al migrar a entrenamientos individuales v1.4) y rompía la
-    // pestaña con ReferenceError. Selector desde FOCOS_ENTRENO (engine2), el
-    // modo global del club; el foco individual vive en la pestaña Entrenamientos.
-    '<label>Entrenamiento<br><select id="selEntrenamiento">' + FOCOS_ENTRENO.map(f => '<option value="' + f.id + '"' + (c.entrenamiento === f.id ? " selected" : "") + ">" + f.nombre + "</option>").join("") + "</select></label>" +
-    '<div style="display:flex;gap:6px;align-items:flex-end;flex-wrap:wrap">' +
-    '<button class="btn small sec" onclick="guardarOnceManual()">💾 Guardar once</button>' +
-    '<button class="btn small sec" onclick="borrarOnceManual()">↺ Automático</button>' +
-    (unaVezGuardado && !alin.manual ? '<button class="btn small" onclick="cargarOnceGuardado()">📂 Cargar once guardado</button>' : "") +
-    '<button class="btn small sec" id="btnEditarPos" onclick="toggleEditarTactica()">ℹ️ Cómo funciona</button></div>' +
-    "</div>" +
-    '<div id="msgTactica" style="margin:6px 0"></div>' +
-    '<div class="msg info">Arrastra un jugador sobre otro para <b>intercambiar sus posiciones</b>, o a una zona libre del campo para enviarlo al <b>hueco</b> más cercano (el motor usará EXACTAMENTE esa posición). Desde el banquillo: toca un suplente y luego al jugador al que sustituye.</div>' +
-    '<div class="tactwrap">' +
-      '<div class="banqlist" id="banquilloTactica"></div>' +
-      '<div class="campo2" id="campoTactica">' +
-        '<div class="c2linea c2medio"></div><div class="c2circulo"></div>' +
-        '<div class="c2area c2arSup"></div><div class="c2area c2arInf"></div>' +
-        '<div class="c2areaCh c2arChSup"></div><div class="c2areaCh c2arChInf"></div>' +
-        '<div class="c2punto"></div>' +
-      "</div>" +
-    "</div>" +
-    '<p style="color:var(--tx2);font-size:.78rem;margin-top:10px">Deja el cursor sobre un jugador para ver sus posiciones (primaria y secundarias) y su rendimiento en cada una. Toca/arrastra para <b>intercambiar</b> jugadores; suelta un suplente en una zona para meterlo en el once.</p>');
+      let ptrIx = null;
+      let ptrId = null;
+      let ptrMoved = false;
+      let ptrStartX = 0;
+      let ptrStartY = 0;
+      let ptrEl = null;
 
-  // ---- v3.2 SUBAPARTADO: EDITOR DE TÁCTICA (posiciones arrastrables) ----
-  // Solo posiciones, sin nombres ni medias; zonas del campo diferenciadas
-  // por franja; arrastrar una posición a otra zona cambia su rol al soltar.
-  const rolNombre = { por: "Portero", lib: "Libre", ld: "Lateral dcho", li: "Lateral izq", dfc: "Central", dfcLib: "Líbero", carr: "Carrilero", mcd: "Pivote", mc: "Mediocentro", box: "Interior", org: "Organizador", mp: "Mediapunta", ei: "Extremo izq", ed: "Extremo dcho", dc: "Delantero centro", seg: "Segundo delantero" };
-  if (UI.tacticaModo === "tacticajson") {
-    p.innerHTML = "<h2>Táctica del equipo</h2>" +
-      '<div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap">' +
-      '<button class="btn small sec" id="tabAlin">👥 Alineación</button>' +
-      '<button class="btn small" id="tabTacticaEd">📋 Táctica</button></div>' +
+      const limpiarPointer = () => {
+        const moved = ptrMoved;
+        ptrIx = null;
+        ptrId = null;
+        ptrMoved = false;
+        ptrEl = null;
+        return moved;
+      };
+
+      const onDocMove = e => {
+        if (ptrIx === null || e.pointerId !== ptrId || !ptrEl) return;
+        const rect = campoEd.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const dx = e.clientX - ptrStartX;
+        const dy = e.clientY - ptrStartY;
+        if (!ptrMoved && Math.hypot(dx, dy) < 3) return;
+        ptrMoved = true;
+        const x = clamp(((e.clientX - rect.left) / rect.width) * 100, 4, 96);
+        const y = clamp(((e.clientY - rect.top) / rect.height) * 100, 4, 96);
+        ptrEl.style.left = x + "%";
+        ptrEl.style.top = y + "%";
+        e.preventDefault();
+      };
+
+      const onDocUp = e => {
+        if (ptrIx === null || e.pointerId !== ptrId) return;
+        document.removeEventListener("pointermove", onDocMove);
+        document.removeEventListener("pointerup", onDocUp);
+        document.removeEventListener("pointercancel", onDocCancel);
+        const ix = ptrIx;
+        const moved = limpiarPointer();
+        if (moved) aplicarHuecoEn(ix, e.clientX, e.clientY);
+      };
+
+      const onDocCancel = e => {
+        if (ptrIx === null || e.pointerId !== ptrId) return;
+        document.removeEventListener("pointermove", onDocMove);
+        document.removeEventListener("pointerup", onDocUp);
+        document.removeEventListener("pointercancel", onDocCancel);
+        const moved = limpiarPointer();
+        if (moved) pintarTodo();
+      };
+
+      campoEd.querySelectorAll(".huedit").forEach(hd => {
+        hd.addEventListener("pointerdown", e => {
+          if (!e.isPrimary || ptrIx !== null) return;
+          if (e.pointerType === "mouse" && e.button !== 0) return;
+          ptrIx = Number(hd.dataset.ix);
+          ptrId = e.pointerId;
+          ptrMoved = false;
+          ptrStartX = e.clientX;
+          ptrStartY = e.clientY;
+          ptrEl = hd;
+          e.preventDefault();
+          document.addEventListener("pointermove", onDocMove, { passive: false });
+          document.addEventListener("pointerup", onDocUp);
+          document.addEventListener("pointercancel", onDocCancel);
+        });
+      });
+
+    p.querySelector("#selFormacion").onchange = e => {
+      c.tactica.formacion = e.target.value;
+      c.tactica.huecosCustom = null;   // cambiar formación descarta las posiciones editadas
+      sincronizarOnceV3(c, alineacion(c).once.slice());
+      pintarTodo();
+    };
+    frag.appendChild(p);
+    // selects tácticos comunes (mentalidad etc.)
+    const p2 = el("div", "panel");
+    p2.innerHTML = "<h3>Instrucciones de equipo</h3>" +
+      '<div class="tactsel">' +
+      '<label>Mentalidad<br><select id="selMentalidad">' + opcionesLista(MENTALIDADES_V3, c.tactica.mentalidad, NIVEL_TXT) + "</select></label>" +
+      '<label>Presión<br><select id="selPresion">' + opcionesLista(PRESIONES_V3, c.tactica.presion, NIVEL_TXT) + "</select></label>" +
+      '<label>Línea defensiva<br><select id="selLinea">' + opcionesLista(LINEAS_DEF, c.tactica.lineaDefensiva, NIVEL_TXT) + "</select></label>" +
+      '<label>Anchura<br><select id="selAnchura">' + opcionesLista(ANCHURAS, c.tactica.anchura, NIVEL_TXT) + "</select></label>" +
+      '<label>Ritmo<br><select id="selRitmo">' + opcionesLista(RITMOS, c.tactica.ritmo, NIVEL_TXT) + "</select></label>" +
+      '<label>Estilo de juego<br><select id="selEstilo">' + opcionesLista(ESTILOS_JUEGO, c.tactica.estilo, NIVEL_TXT) + "</select></label>" +
+      "</div>";
+    frag.appendChild(p2);
+    p2.querySelector("#selMentalidad").onchange = e => { c.tactica.mentalidad = e.target.value; pintarTodo(); };
+    p2.querySelector("#selPresion").onchange = e => { c.tactica.presion = e.target.value; pintarTodo(); };
+    p2.querySelector("#selLinea").onchange = e => { c.tactica.lineaDefensiva = e.target.value; pintarTodo(); };
+    p2.querySelector("#selAnchura").onchange = e => { c.tactica.anchura = e.target.value; pintarTodo(); };
+    p2.querySelector("#selRitmo").onchange = e => { c.tactica.ritmo = e.target.value; pintarTodo(); };
+    p2.querySelector("#selEstilo").onchange = e => { c.tactica.estilo = e.target.value; pintarTodo(); };
+    // (si hay táctica personalizada, mostrar aviso)
+    if (c.tactica.huecosCustom && c.tactica.huecosCustom.length) {
+      const av = el("div", "msg ok");
+      av.innerHTML = "✅ Usando <b>posiciones personalizadas</b> (" + c.tactica.huecosCustom.length + " huecos guardados). El motor usa exactamente estas coordenadas y roles. <button class='btn small sec' id='btnResetHuecos'>Volver a la formación estándar</button>";
+      frag.insertBefore(av, p2);
+      av.querySelector("#btnResetHuecos").onclick = () => { c.tactica.huecosCustom = null; pintarTodo(); };
+    }
+    // botones de cambio de subapartado
+    const tabA2 = p.querySelector("#tabAlin"), tabT2 = p.querySelector("#tabTacticaEd");
+    if (tabA2) tabA2.onclick = () => { UI.tacticaModo = "alineacion"; pintarTodo(); };
+    if (tabT2) tabT2.onclick = () => { UI.tacticaModo = "tacticajson"; pintarTodo(); };
+    return frag;
+  }
+  frag.appendChild(p);
+
+  // --- campo con los jugadores del once: cada jugador en su HUECO v3 ---
+  // (las coordenadas del dibujo y del motor SON las mismas — AUD-TAC-001)
+  const campo = p.querySelector("#campoTactica");
+  const huecosV3 = alin.huecos || obtenerHuecosFormacion(c.tactica.formacion);
+  const onceActual = alin.once.slice();
+  UI._onceVista = onceActual;   // para el drag desde el banquillo
+  onceActual.forEach((jid, i) => {
+    const j = JG.jugadores[jid];
+    if (!j) return;
+    const base = huecosV3[i] ? { x: huecosV3[i].x, y: huecosV3[i].y } : { x: 50, y: 50 };
+    const pos = base;
+    const jug = el("div", "jug2");
+    jug.style.left = pos.x + "%";
+    jug.style.top = (100 - pos.y) + "%";
+    jug.dataset.jid = jid;
+    jug.dataset.idx = i;
+    const repos = alin.repos[jid];
+    // v3: etiqueta = ROL del hueco (lo que el motor usará de verdad)
+    const rolTxt = { por: "POR", ld: "LD", li: "LI", dfc: "DFC", mcd: "MCD", mc: "MC", mi: "MI", md: "MD", mco: "MCO", mp: "MP", ei: "EI", ed: "ED", dc: "DC" }[huecosV3[i].rol] || huecosV3[i].rol.toUpperCase();
+    const puesto = rolTxt;
+    const factor = factorPosicion(j, ROL_POS[huecosV3[i].rol]);
+    jug.title = j.nombre + " · " + j.pos + (j.posicionesAlt && j.posicionesAlt.length ? " / " + j.posicionesAlt.join(" / ") : "") +
+      "\nRinde al " + Math.round(factor * 100) + "% como " + rolTxt +
+      (repos ? "\n(reubicado: " + repos + ")" : "") + "\nEnergía " + Math.round(j.energia) + "% · Forma " + Math.round(j.forma || 50) + "%";
+    const mediaPos = Math.round(mediaEfectiva(j) * factor);
+    jug.innerHTML = '<div class="dot2' + (factor < 1 ? " dotwarn" : "") + '">' + mediaPos + "</div>" +
+      '<span class="jpuesto">' + esc(puesto) + "</span><span>" + esc(j.nombre.split(" ").slice(-1)[0]) + "</span>";
+    if (factor < 0.95) jug.classList.add("fueraPuesto");
+    habilitarDrag(jug, true);
+    campo.appendChild(jug);
+  });
+  // --- banquillo (columna izquierda) ---
+  const banco = p.querySelector("#banquilloTactica");
+  const enOnce = new Set(onceActual);
+  const suplentes = c.plantilla.map(id => JG.jugadores[id])
+    .filter(j => j && j.cedidoA == null && disponible(j) && !enOnce.has(j.id))
+    .sort((a, b) => POS_LINEA[a.pos] - POS_LINEA[b.pos] || mediaEfectiva(b) - mediaEfectiva(a));
+  let htmlB = '<div class="banqtitulo">Banquillo (' + suplentes.length + ")</div>";
+  for (const j of suplentes) {

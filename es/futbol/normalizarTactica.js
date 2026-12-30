@@ -37,6 +37,7 @@ function normalizarTacticaV3(t) {
     onceManual: t.onceManual != null ? t.onceManual : null,
     // v3: once con posición táctica por jugador [{id, hueco}]
     onceV3: t.onceV3 != null ? t.onceV3 : null,
+    huecosCustom: Array.isArray(t.huecosCustom) && t.huecosCustom.length === 11 ? t.huecosCustom : null,
   };
 }
 // exporta para Node (tests)

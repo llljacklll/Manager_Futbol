@@ -1,3 +1,20 @@
+  return { ok: true, msg };
+}
+// comprobar promesas incumplidas (fin de mes)
+
+// ============================================================
+// v2.4 — ENTRENADORES DEL MUNDO (IA)
+// Cada club tiene un entrenador con calidad, desarrollo de jóvenes,
+// gestión de vestuario, preparación física y reputación. Los clubes
+// de la IA pueden destituir y contratar.
+// ============================================================
+const NOMBRES_ENTRENADORES = ["Mikel Aguirre","Borja Vidal","Sergio Alarcón","Rafael Cuesta","Toni Ferrer",
+  "Iban Otxoa","Julián Sáez","Alberto Roldán","Chapi Ferrer","Diego Cifuentes",
+  "Manu Barbosa","Aitor Lasa","Kike Mendoza","Óscar Bruzón","Dani Vázquez"];
+function nuevoEntrenador(nivel) {
+  return {
+    nombre: pick(NOMBRES_ENTRENADORES),
+    calidadTactica: clamp(Math.round(rnd(45, 60) + nivel * 4 + rnd(-6, 6)), 30, 95),
     desarrolloJovenes: clamp(Math.round(rnd(45, 62) + rnd(-12, 14)), 25, 95),
     gestionVestuario: clamp(Math.round(rnd(45, 62) + rnd(-12, 14)), 25, 95),
     preparacionFisica: clamp(Math.round(rnd(45, 62) + rnd(-12, 14)), 25, 95),
@@ -57,7 +74,8 @@ function destitucionesIA() {
       c.entrenador = nuevoEntrenador(c.nivel);
       c.entrenador.diasEnClub = 0;
       if (c.nivel <= 2 || Math.random() < 0.3) {
-        JG.noticias.push({ dia: JG.dia, txt: c.nombre + " destituye a " + viejo + ". " + c.entrenador.nombre + " toma el banquillo." });
+        const _txt = c.nombre + " destituye a " + viejo + ". " + c.entrenador.nombre + " toma el banquillo.";
+        JG.noticias.push({ dia: JG.dia, temporada: JG.temporada, tipo: "liga", titulo: "Relevo en el banquillo del " + c.nombre, texto: _txt, txt: _txt });
       }
     }
   }

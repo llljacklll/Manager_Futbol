@@ -1,181 +1,203 @@
-    valor: 0.05, sueldo: 0.01, contrato: -1, clubId: null, canterano: true,
-    potencial: potencialReal,
-  });
-  // informe del ojeador (no se añade aún: el usuario decide)
-  const encontrado = {
-    id: j.id, nombre: j.nombre, pos, edad, media: j.mediaBase,
-    potencialEstimado, zona, costeFichaje: +(0.15 + potencialEstimado * 0.012).toFixed(2),
+      resumen.titulos.push({ comp: comp.id, campeon: orden[0].id, nombre: orden[0].nombre });
+      const club = JG.clubes[orden[0].id];
+      const nombreTitulo = comp.id === "L1" ? "Liga EA Sports" : comp.id === "L2" ? "Liga Hypermotion" : comp.nombre;
+      club.palmares.push({ temporada: JG.temporada, titulo: nombreTitulo });
+    }
+  }
+  JG.campeonLiga = clasificacion("L1")[0] ? clasificacion("L1")[0].id : null;
+  JG.subcampeonLiga = clasificacion("L1")[1] ? clasificacion("L1")[1].id : null;
+  resumen.premios = premiosIndividuales();
+  JG.resultadosPlayoff = [];
+
+  const ordenL1 = clasificacion("L1"), ordenL2 = clasificacion("L2");
+  const desciendenL1 = ordenL1.slice(-3).map(e => e.id);
+  const subenAL1 = ordenL2.slice(0, 2).map(e => e.id).concat(playoffTorneo(ordenL2.slice(2, 6).map(e => e.id), 1));
+  const subenAL1Set = new Set(subenAL1.filter(x => x != null));
+  const desciendenL2 = ordenL2.slice(-4).map(e => e.id).filter(id => !subenAL1Set.has(id));
+  const subenAL2 = [];
+  for (const g of ["R1G1","R1G2"]) {
+    const noFil = clasificacion(g).filter(e => !JG.clubes[e.id].filialDe);
+    subenAL2.push((noFil[0] || clasificacion(g)[0]).id);
+  }
+  const playoffR1 = [];
+  for (const g of ["R1G1","R1G2"]) playoffR1.push(...clasificacion(g).filter(e => !JG.clubes[e.id].filialDe).slice(1, 5).map(e => e.id));
+  subenAL2.push(...playoffTorneo(playoffR1, 2));
+  const subenAL2Set = new Set(subenAL2.filter(x => x != null));
+  const desciendenR1 = [];
+  for (const g of ["R1G1","R1G2"]) desciendenR1.push(...clasificacion(g).slice(-4).map(e => e.id).filter(id => !subenAL2Set.has(id)));
+  const subenAR1 = [];
+  for (const g of ["R2G1","R2G2","R2G3","R2G4","R2G5"]) {
+    const noFil = clasificacion(g).filter(e => !JG.clubes[e.id].filialDe);
+    subenAR1.push((noFil[0] || clasificacion(g)[0]).id);
+  }
+  const playoffR2 = [];
+  for (const g of ["R2G1","R2G2","R2G3","R2G4","R2G5"]) playoffR2.push(...clasificacion(g).filter(e => !JG.clubes[e.id].filialDe).slice(1, 5).map(e => e.id));
+  subenAR1.push(...playoffTorneo(playoffR2, 3));
+
+  const yaMovidos = new Set();
+  const mover = (ids, destino, etiqueta) => {
+    for (const id of ids) {
+      if (id == null || yaMovidos.has(id)) continue;
+      const c = JG.clubes[id];
+      if (!c) continue;
+      yaMovidos.add(id);
+      resumen.movimientos.push({ id, nombre: c.nombre, de: c.comp, a: destino, tipo: etiqueta });
+      c.comp = destino;
+      c.nivel = COMPETICIONES.find(x => x.id === destino).nivel;
+    }
   };
-  const msg = "Los ojeadores han visto a un joven en " + zona + ": " + j.nombre + " (" + edad + " años, " + POS_NOMBRE[pos] + ").";
-  JG.noticias.push({ dia: JG.dia, temporada: JG.temporada, titulo: "🔎 ¡Hallazgo de los ojeadores!", texto: msg + " Puedes ficharlo desde la pestaña Cantera." });
-  JG.informeOjeador = { msg, datos: encontrado, dia: JG.dia };
-  if (typeof UI !== "undefined") UI.informeOjeador = JG.informeOjeador;
-}
-function ficharCanteranoEncontrado(clubUsuarioId, informeId) {
-  const c = JG.clubes[clubUsuarioId];
-  const j = JG.jugadores[informeId];
-  if (!c || !j) return { ok: false, msg: "El informe ha caducado." };
-  // v2.1: caduca si el informe tiene más de 30 días o el joven ya fichó
-  const inf = JG.informeOjeador;
-  if (inf && inf.dia != null && JG.dia - inf.dia > 30) return { ok: false, msg: "El informe ha caducado: han pasado " + (JG.dia - inf.dia) + " días." };
-  if (j.clubId != null) return { ok: false, msg: "El informe ha caducado." };
-  if (c.cantera.length >= 22) return { ok: false, msg: "La cantera está completa." };
-  const coste = +(0.15 + j.potencial * 0.012).toFixed(2);
-  if (c.dinero < coste) return { ok: false, msg: "La prima de formación cuesta " + fmtM(coste) + "." };
-  registrarMovimiento(c, "Prima de formación: " + j.nombre, -coste, "cantera");
-  c.cantera.push(j.id);
-  j.clubId = c.id;
-  j.canterano = true;
-  j.contrato = -1;
-  return { ok: true, msg: j.nombre + " se incorpora a la cantera por " + fmtM(coste) + " de prima de formación." };
-}
+  const repartirGeo = (ids, grupos, etiqueta) => {
+    for (const id of ids) {
+      if (id == null || yaMovidos.has(id)) continue;
+      const c = JG.clubes[id];
+      if (!c) continue;
+      yaMovidos.add(id);
+      let destino = grupos[0], mejor = -Infinity;
+      for (const g of grupos) {
+        const miembros = Object.values(JG.clubes).filter(x => x.comp === g);
+        const score = miembros.filter(x => x.ccaa === c.ccaa).length * 3 - miembros.length * 0.5;
+        if (score > mejor) { mejor = score; destino = g; }
+      }
+      resumen.movimientos.push({ id, nombre: c.nombre, de: c.comp, a: destino, tipo: etiqueta });
+      c.comp = destino;
+      c.nivel = COMPETICIONES.find(x => x.id === destino).nivel;
+    }
+  };
+  mover(desciendenL1, "L2", "descenso");
+  mover(subenAL1, "L1", "ascenso");
+  mover(subenAL2, "L2", "ascenso");
+  repartirGeo(desciendenL2, ["R1G1","R1G2"], "descenso");
+  repartirGeo(subenAR1, ["R1G1","R1G2"], "ascenso");
+  repartirGeo(desciendenR1, ["R2G1","R2G2","R2G3","R2G4","R2G5"], "descenso");
 
-// ============================================================
-// CANTERA: generación periódica y promoción
-// ============================================================
-function eventoCantera() {
+  reequilibrarLigas();
+
+  // ---- envejecimiento único + evolución ----
+  for (const j of Object.values(JG.jugadores)) {
+    // cesiones: volver al dueño
+    if (j.cedidoDe != null && j.cedidoDe > 0) {
+      const dueno = JG.clubes[j.cedidoDe];
+      const receptor = j.clubId != null && j.clubId > 0 ? JG.clubes[j.clubId] : null;
+      if (receptor && receptor.id !== dueno.id) receptor.plantilla = receptor.plantilla.filter(id => id !== j.id);
+      if (dueno) { dueno.plantilla.push(j.id); j.clubId = dueno.id; }
+      j.cedidoA = null; j.cedidoDe = null;
+    }
+    if (j.historial) j.historial.push({ temporada: JG.temporada, club: j.clubId, media: j.mediaBase, pj: j.pj, goles: j.goles });
+    const varFija = evolucionMedia(j);
+    j.mediaBase = clamp(j.mediaBase + varFija, 40, Math.max(40, Math.min(95, j.potencial)));
+    j.valor = valorDesdeMedia(j.mediaBase, j.edad);
+    j.edad++;
+    j.pj = 0; j.minutos = 0; j.goles = 0; j.asist = 0; j.tarjetasA = 0; j.tarjetasR = 0;
+    j.notas = []; j.notaMedia = 0;
+    j.energia = 100; j.forma = clamp(50 + rnd(-10, 10), 0, 100);
+    j.lesionDias = 0; j.lesionTipo = null; j.sancionPartidos = 0;
+    if (j.contrato > 0) j.contrato = Math.max(0, j.contrato);
+    // fin de contrato
+    if (j.contrato <= 0 && j.clubId != null && j.clubId > 0) {
+      const c = JG.clubes[j.clubId];
+      const enPlantilla = c && c.plantilla.includes(j.id);
+      const perdidos = c ? c.plantilla.filter(id => JG.jugadores[id] && JG.jugadores[id].contrato <= 0).length : 0;
+      const probRenovar = perdidos > 5 ? 0.85 : 0.6;   // si se queda sin plantilla, renueva casi todo
+      if (c && !c.esUsuario && enPlantilla && Math.random() < probRenovar && j.mediaBase >= c.fuerza - 10) {
+        j.contrato = rndInt(2, 4) * DIAS_ANIO;
+      } else if (enPlantilla) {
+        j.clubId = null; j.sueldo = 0; j.contrato = 0;
+        j.cedidoA = null; j.cedidoDe = null;
+        c.plantilla = c.plantilla.filter(id => id !== j.id);
+      }
+    }
+    if (j.clubId == null && j.edad > 38) delete JG.jugadores[j.id];
+  }
+
+  // canteranos de 18: promoción o salida (clubes IA), aviso al usuario
   for (const c of Object.values(JG.clubes)) {
-    const maxCanteranos = 12 + Math.round(c.instalaciones.cantera.nivel / 2);
-    if (c.cantera.length < maxCanteranos && Math.random() < 0.5) {
-      const edad = rndInt(14, 16);
-      const pos = pick(POSICIONES);
-      const media = clamp(c.fuerza - rndInt(10, 20) - (17 - edad) * 2, 35, 66);
-      const j = nuevoJugador({
-        pos, media: Math.round(media), edad, valor: 0.05, sueldo: 0.01, contrato: -1,
-        clubId: c.id, canterano: true,
-        potencial: Math.round(clamp(media + rnd(4, 14) + c.instalaciones.cantera.nivel * 0.6, media + 4, 92)),
-      });
-      c.cantera.push(j.id);
-    }
-  }
-}
-
-// ============================================================
-// COPA DEL REY (días fijos por ronda, con byes)
-// ============================================================
-const COPA_FASES = [
-  { nombre: "1ª eliminatoria", dia: 40 },
-  { nombre: "2ª eliminatoria", dia: 62 },
-  { nombre: "Dieciseisavos", dia: 92 },
-  { nombre: "Octavos de final", dia: 130 },
-  { nombre: "Cuartos de final", dia: 175 },
-  { nombre: "Semifinales", dia: 215 },
-  { nombre: "Final", dia: 260 },
-];
-function iniciarCopa() {
-  const l1 = Object.values(JG.clubes).filter(c => c.comp === "L1" && !c.filialDe);
-  const l2 = Object.values(JG.clubes).filter(c => c.comp === "L2" && !c.filialDe);
-  const r1 = Object.values(JG.clubes).filter(c => (c.comp === "R1G1" || c.comp === "R1G2") && !c.filialDe)
-    .sort((a, b) => b.fuerza - a.fuerza).slice(0, 14);
-  const participantes = [...l1, ...l2, ...r1];
-  for (let i = participantes.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [participantes[i], participantes[j]] = [participantes[j], participantes[i]];
-  }
-  const cruces = [];
-  for (let i = 0; i + 1 < participantes.length; i += 2) cruces.push([participantes[i].id, participantes[i + 1].id]);
-  JG.copa = { temporada: JG.temporada, fase: 0, cruces, historial: [] };
-}
-// v2.3: goleador plausible para los goles de prórroga de copa
-function goleadorDe(partido, clubId) {
-  const golPrev = partido.eventos.find(e => e.tipo === "gol" && e.club === clubId && e.jug != null);
-  if (golPrev) return golPrev.jug;
-  const c = JG.clubes[clubId];
-  if (!c) return null;
-  const dels = c.plantilla.map(id => JG.jugadores[id]).filter(j => j && j.cedidoA == null && (j.pos === "DC" || j.pos === "EI" || j.pos === "ED"));
-  return dels.length ? pick(dels).id : c.plantilla[0];
-}
-function jugarCopaSiToca() {
-  if (!JG.copa) return;
-  const fase = COPA_FASES[JG.copa.fase];
-  if (!fase || JG.dia !== fase.dia) return;
-  const resultados = [];
-  for (const cruce of JG.copa.cruces) {
-    const c = JG.clubes[cruce[0]], f = cruce[1] != null ? JG.clubes[cruce[1]] : null;
-    if (!f) { resultados.push({ casa: c.id, fuera: null, gC: null, gF: null, ganador: c.id, det: " (bye)" }); continue; }
-    const partido = simularPartido(c, f, "COPA", fase.nombre, true);
-    let ganador = partido.gC > partido.gF ? c.id : partido.gF > partido.gC ? f.id : null;
-    let det = "";
-    if (ganador === null) {
-      const gPrC = poisson(0.35), gPrF = poisson(0.35);
-      if (gPrC !== gPrF) {
-        ganador = gPrC > gPrF ? c.id : f.id; det = " (prórroga)";
-        partido.gC += gPrC; partido.gF += gPrF;
-        // v2.3: los goles de prórroga también van a la crónica (min 91-120)
-        for (let g = 0; g < gPrC; g++) partido.eventos.push({ tipo: "gol", min: rndInt(91, 120), jug: goleadorDe(partido, c.id), asist: null, club: c.id, esCasa: true, xg: 0.15, tipoDisparo: "cabeza", prorroga: true });
-        for (let g = 0; g < gPrF; g++) partido.eventos.push({ tipo: "gol", min: rndInt(91, 120), jug: goleadorDe(partido, f.id), asist: null, club: f.id, esCasa: false, xg: 0.15, tipoDisparo: "cabeza", prorroga: true });
-      }
-      else {
-        ganador = Math.random() < (0.5 + (fuerzaOnce(c, null, true) - fuerzaOnce(f, null, false)) * 0.005) ? c.id : f.id;
-        det = " (penaltis)";
+    for (const id of c.cantera.slice()) {
+      const j = JG.jugadores[id];
+      if (!j) { c.cantera = c.cantera.filter(x => x !== id); continue; }
+      if (j.edad >= 18) {
+        if (!c.esUsuario) {
+          if (j.mediaBase >= c.fuerza - 12 || c.plantilla.length < 20) promoverCanterano(c, j, "plantilla");
+          else liberarCanterano(c, j);
+        } else {
+          liberarCanterano(c, j);
+          JG.noticias.push({ dia: JG.dia, temporada: JG.temporada, titulo: j.nombre + " deja la cantera",
+            texto: j.nombre + " cumplió 18 años sin ser promocionado y queda como agente libre." });
+        }
       }
     }
-    resultados.push({ casa: c.id, fuera: f.id, gC: partido.gC, gF: partido.gF, ganador, det });
   }
-  JG.copa.historial.push({ fase: fase.nombre, resultados });
-  const clasificados = resultados.map(r => r.ganador);
-  if (clasificados.length === 1) {
-    const campeon = JG.clubes[clasificados[0]];
-    campeon.palmares.push({ temporada: JG.temporada, titulo: "Copa del Rey" });
-    JG.copa.campeon = campeon.id;
-    registrarMovimiento(campeon, "Premio: campeón de Copa", 12, "copa");
-    JG.noticias.push({ dia: JG.dia, temporada: JG.temporada, titulo: "🏆 " + campeon.nombre + ", campeón de Copa",
-      texto: campeon.nombre + " ha ganado la Copa del Rey de la temporada " + nombreTemporada(JG.temporada) + "." });
-    JG.supercopaPendiente = true;
-  } else {
-    const nuevosCruces = [];
-    for (let i = 0; i + 1 < clasificados.length; i += 2) nuevosCruces.push([clasificados[i], clasificados[i + 1]]);
-    if (clasificados.length % 2 === 1) nuevosCruces.push([clasificados[clasificados.length - 1], null]);
-    JG.copa.cruces = nuevosCruces;
-    JG.copa.fase++;
+  // sanear clubes IA endeudados: VENDER (no liberar) hasta -5M€ como mucho,
+  // respetando siempre un mínimo de 16 jugadores; después reponer con agentes
+  // libres baratos si hiciera falta.
+  for (const c of Object.values(JG.clubes)) {
+    if (c.esUsuario) continue;
+    let guard = 0;
+    while (c.dinero < -5 && guard++ < 10 && c.plantilla.length > 16) {
+      const vendible = c.plantilla.map(id => JG.jugadores[id])
+        .filter(j => j && j.cedidoA == null && !j.cedidoDe)
+        .sort((a, b) => b.valor - a.valor)[0];
+      if (!vendible) break;
+      const compradores = Object.values(JG.clubes).filter(x =>
+        !x.esUsuario && x.id !== c.id && x.nivel <= c.nivel && x.dinero > 25 &&
+        presupuestoDisponible(x) > valorReal(vendible) && x.plantilla.length < 26);
+      if (compradores.length) {
+        ejecutarTraspaso(c, compradores[0], vendible, valorReal(vendible), { sueldo: null, anios: 3 });
+      } else {
+        // sin comprador: bajar sueldo del caro (renovación a la baja)
+        vendible.sueldo = +(vendible.sueldo * 0.5).toFixed(3);
+        break;   // evitar bucles: una renovación a la baja por temporada
+      }
+    }
+    // reponer si el saneamiento dejó la plantilla corta
+    if (c.plantilla.length < 16) rellenarPlantilla(c, 17);
   }
-  for (const id of clasificados) {
-    if (id != null && JG.clubes[id]) registrarMovimiento(JG.clubes[id], "Premio ronda de Copa", 0.8, "copa");
+
+  evaluarDirectivas(resumen);
+  // relleno final de emergencia para TODOS los clubes (incluido el usuario)
+  for (const c of Object.values(JG.clubes)) {
+    if (c.plantilla.length < 15) {
+      const antes = c.plantilla.length;
+      rellenarPlantilla(c, 16);
+      if (c.esUsuario && c.plantilla.length > antes) {
+        JG.noticias.push({ dia: JG.dia, temporada: JG.temporada, titulo: "Fichajes de urgencia",
+          texto: "La plantilla quedó en " + antes + " jugadores tras el mercado de verano y el club ha incorporado " + (c.plantilla.length - antes) + " refuerzos de emergencia." });
+      }
+    }
   }
-}
-function jugarSupercopaSiToca() {
-  if (!JG.supercopaPendiente || JG.dia !== 285) return;
-  const campeonLiga = JG.campeonLiga ? JG.clubes[JG.campeonLiga] : null;
-  const campeonCopa = JG.copa && JG.copa.campeon ? JG.clubes[JG.copa.campeon] : null;
-  let A = campeonLiga, B = campeonCopa;
-  if (!A || !B) { JG.supercopaPendiente = false; return; }
-  if (A.id === B.id) {
-    B = JG.clubes[JG.subcampeonLiga];
-    if (!B) { JG.supercopaPendiente = false; return; }
-  }
-  const p = simularPartido(A, B, "SUPERCOPA", "Supercopa", true);
-  let ganador = p.gC > p.gF ? A : p.gF > p.gC ? B : null;
-  if (!ganador) {
-    const gPr = [poisson(0.35), poisson(0.35)];
-    ganador = gPr[0] !== gPr[1] ? (gPr[0] > gPr[1] ? A : B) : (Math.random() < 0.5 ? A : B);
-  }
-  ganador.palmares.push({ temporada: JG.temporada, titulo: "Supercopa de España" });
-  registrarMovimiento(ganador, "Premio Supercopa", 8, "copa");
-  JG.noticias.push({ dia: JG.dia, temporada: JG.temporada, titulo: "🏆 " + ganador.nombre + ", campeón de la Supercopa", texto: ganador.nombre + " gana la Supercopa de España " + nombreTemporada(JG.temporada) + "." });
-  JG.supercopaPendiente = false;
-  JG.supercopa = { a: A.id, b: B.id, ganador: ganador.id };
+  JG.temporada++;
+  iniciarTemporada();
+  return resumen;
 }
 
-// ============================================================
-// FIN DE TEMPORADA
-// ============================================================
-const DIAS_TEMPORADA = 300;
-function clasificacion(compId) {
-  const t = JG.tablas[compId];
-  if (!t) return [];
-  return Object.values(t).sort((a, b) =>
-    b.pts - a.pts || (b.gf - b.gc) - (a.gf - a.gc) || b.gf - a.gf || a.nombre.localeCompare(b.nombre));
+function premiosIndividuales() {
+  const premios = { pichichi: null, mejorJoven: null, porComp: {} };
+  const jugadores = Object.values(JG.jugadores).filter(j => j.pj >= 10);
+  const goleadores = jugadores.slice().sort((a, b) => b.goles - a.goles);
+  if (goleadores.length) premios.pichichi = { id: goleadores[0].id, nombre: goleadores[0].nombre, goles: goleadores[0].goles };
+  const jovenes = jugadores.filter(j => j.edad <= 21).sort((a, b) => b.notaMedia - a.notaMedia);
+  if (jovenes.length) premios.mejorJoven = { id: jovenes[0].id, nombre: jovenes[0].nombre, nota: +jovenes[0].notaMedia.toFixed(1) };
+  for (const comp of COMPETICIONES) {
+    const idsClub = new Set(Object.values(JG.clubes).filter(cl => cl.comp === comp.id).map(cl => cl.id));
+    const g = jugadores.filter(j => j.clubId != null && idsClub.has(j.clubId))
+      .sort((a, b) => b.goles - a.goles).slice(0, 3)
+      .map(j => ({ id: j.id, nombre: j.nombre, goles: j.goles, club: j.clubId }));
+    if (g.length) premios.porComp[comp.id] = g;
+  }
+  return premios;
 }
-function playoffEliminar(pares) {
-  const ganadores = [];
-  for (const [aId, bId] of pares) {
-    const A = JG.clubes[aId], B = JG.clubes[bId];
-    if (!A || !B) { if (A) ganadores.push(aId); else if (B) ganadores.push(bId); continue; }
-    const ida = simularPartido(A, B, "PLAYOFF", "Semifinal ida", true);
-    const vuelta = simularPartido(B, A, "PLAYOFF", "Semifinal vuelta", true);
-    const golA = ida.gC + vuelta.gF, golB = ida.gF + vuelta.gC;
-    let ganador = golA > golB ? aId : golB > golA ? bId : null, det = "";
-    if (ganador === null) {
-      const gPrA = poisson(0.3), gPrB = poisson(0.35);
-      if (gPrA !== gPrB) { ganador = gPrA > gPrB ? aId : bId; det = " (prórroga)"; }
-      else { ganador = Math.random() < 0.5 ? aId : bId; det = " (penaltis)"; }
+function fijarObjetivos() {
+  for (const c of Object.values(JG.clubes)) {
+    const tam = clasificacion(c.comp).length || 20;
+    const fuerzaRel = c.fuerza - (c.nivel === 1 ? 80 : c.nivel === 2 ? 66 : 59);
+    let objetivo;
+    if (fuerzaRel > 5) objetivo = { tipo: "titulo", texto: "luchar por el título", umbral: 3 };
+    else if (fuerzaRel > 0) objetivo = { tipo: "arriba", texto: "clasificarse en la parte alta", umbral: Math.ceil(tam * 0.25) };
+    else if (fuerzaRel > -5) objetivo = { tipo: "mitad", texto: "quedar en la mitad de la tabla", umbral: Math.ceil(tam * 0.55) };
+    else objetivo = { tipo: "salvacion", texto: "mantener la categoría", umbral: tam - 3 };
+    c.directiva.objetivo = objetivo;
+  }
+}
+function evaluarDirectivas(resumen) {
+  for (const c of Object.values(JG.clubes)) {
+    const orden = clasificacion(c.comp);
+    const pos = orden.findIndex(e => e.id === c.id) + 1;

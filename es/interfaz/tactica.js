@@ -71,7 +71,7 @@ function vistaTactica() {
   // ---- v3.2 SUBAPARTADO: EDITOR DE TÁCTICA (posiciones arrastrables) ----
   // Solo posiciones, sin nombres ni medias; zonas del campo diferenciadas
   // por franja; arrastrar una posición a otra zona cambia su rol al soltar.
-  const rolNombre = { por: "Portero", lib: "Libre", ld: "Lateral dcho", li: "Lateral izq", dfc: "Central", dfcLib: "Líbero", carr: "Carrilero", mcd: "Pivote", mc: "Mediocentro", box: "Interior", org: "Organizador", mp: "Mediapunta", ei: "Extremo izq", ed: "Extremo dcho", dc: "Delantero centro", seg: "Segundo delantero" };
+  const rolNombre = { por: "Portero", ld: "Lateral dcho", li: "Lateral izq", dfc: "Central", mcd: "Pivote", mc: "Mediocentro", mi: "Interior izq", md: "Interior dcho", mco: "Mediocentro organizador", mp: "Mediapunta", ei: "Extremo izq", ed: "Extremo dcho", dc: "Delantero centro" };
 
   const contexto = {
     $, UI, el, esc, estadoJugador, pintarTodo,

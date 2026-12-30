@@ -40,7 +40,8 @@ function presionEn(eqDef, x, y) {
     else if (d < 26) p += 0.12 * calidad * trab;
   }
   // presión táctica: 0.8 (muy baja) → 1.35 (muy alta)
-  const mult = 0.8 + (eqDef.presion || 2) * 0.14;
+  const nivelPresion = eqDef.presion == null ? 2 : eqDef.presion;
+  const mult = 0.8 + nivelPresion * 0.14;
   return clamp(p * mult, 0, 0.95);
 }
 

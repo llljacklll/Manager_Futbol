@@ -1,20 +1,3 @@
-  neg.rondasJug++;
-  if (neg.sueldoPide == null) neg.sueldoPide = sueldoPide(j, comprador);
-  if (sueldo >= neg.sueldoPide * 0.97) {
-    // ¡acuerdo total! ejecutar traspaso
-    const precio = neg.precioAcordado || 0;
-    if (vendedor && precio > presupuestoDisponible(comprador)) {
-      return { ok: false, msg: "El presupuesto ya no cubre el traspaso (" + fmtM(precio) + ")." };
-    }
-    if (vendedor) ejecutarTraspaso(vendedor, comprador, j, precio, { sueldo, anios });
-    else traspasoLibre(j, comprador, sueldo, anios);
-    // limpiar negociación y oferta
-    JG.negociaciones[j.id] = { rondas: 0, estabilidad: 100, fase: "club" };
-    const of = JG.ofertasRecibidas.find(o => o.jugador === j.id && o.tipo === "miFichaje" && !o.resuelta);
-    if (of) of.resuelta = true;
-    return { ok: true, msg: "¡Fichaje cerrado! " + j.nombre + (precio > 0 ? " por " + fmtM(precio) : "") + " · " + fmtM(sueldo) + "/año · " + anios + " año(s)." };
-  }
-  // contraoferta convergente del jugador
   const atractivo = comprador.nivel === 1 ? 0.5 : comprador.nivel === 2 ? 0.55 : 0.6;
   let nuevoPide = neg.sueldoPide * (1 - atractivo) + sueldo * atractivo;
   nuevoPide = Math.min(neg.sueldoPide, Math.max(nuevoPide, sueldo * 1.03, neg.sueldoPide * 0.9));

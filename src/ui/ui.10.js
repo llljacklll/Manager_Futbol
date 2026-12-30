@@ -1,140 +1,160 @@
-    '<option value="clausula"' + (f.orden === "clausula" ? " selected" : "") + ">Cláusula</option>" +
-    '<option value="edad"' + (f.orden === "edad" ? " selected" : "") + ">Edad</option>" +
-    '<option value="potencial"' + (f.orden === "potencial" ? " selected" : "") + ">Potencial</option>" +
-    "</select></label>" +
-    '<label style="font-size:.8rem;color:var(--tx2)">Dirección<br><select id="mDir"><option value="desc"' + (f.dir === "desc" ? " selected" : "") + '>↓</option><option value="asc"' + (f.dir === "asc" ? " selected" : "") + '>↑</option></select></label>' +
-    '<button class="btn small" id="mBuscar">Buscar</button></div>' +
-    '<div id="mResultados"></div>';
+        "<td>" + esc(comprador.nombre) + "</td><td class='num'><b>" + fmtM(o.importe) + "</b></td><td class='num'>" + fmtM(valorReal(j)) + "</td>" +
+        "<td>" + estadoTxt + "</td>" +
+        "<td>" + (o.estado === "pendiente" ? '<button class="btn small" onclick="responder(' + o.id + ', true)">Aceptar</button> <button class="btn small danger" onclick="responder(' + o.id + ', false)">Rechazar</button>' : "") + "</td></tr>";
+    }
+    html += "</table></div>";
+  }
+  // v2.2 D7: negociaciones de MIS fichajes (contrato con el jugador)
+  const misFich = (JG.ofertasRecibidas || []).filter(o => o.tipo === "miFichaje" && !o.resuelta);
+  let htmlF = "<h2 style='margin-top:18px'>Cierre de fichajes</h2>";
+  if (!misFich.length) htmlF += "<p style='color:var(--tx2)'>Cuando un club acepte tu oferta por un jugador, cierras aquí su contrato.</p>";
+  else {
+    htmlF += '<div class="tscroll"><table><tr><th>Jugador</th><th>Club vendedor</th><th class="num">Acordado</th><th>Contrato</th><th></th></tr>';
+    for (const o of misFich) {
+      const j = JG.jugadores[o.jugador];
+      if (!j) continue;
+      const neg = JG.negociaciones && JG.negociaciones[j.id];
+      const pide = neg && neg.sueldoPide ? neg.sueldoPide : sueldoPide(j, JG.clubes[JG.clubUsuario]);
+      const rondas = neg && neg.rondasJug ? neg.rondasJug : 0;
+      htmlF += "<tr><td><b>" + esc(j.nombre) + "</b> (" + j.pos + ", " + Math.round(mediaEfectiva(j)) + ")</td>" +
+        "<td>" + esc(JG.clubes[o.de] ? JG.clubes[o.de].nombre : "?") + "</td>" +
+        '<td class="num"><b>' + fmtM(o.importe) + "</b></td>" +
+        '<td><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap" id="zonaContrato' + j.id + '">' +
+        '<label style="font-size:.75rem">Sueldo<br><input type="number" id="cfSueldo' + j.id + '" value="' + (pide * 1.02).toFixed(2) + '" step="0.01" min="0.02" style="width:100px"></label>' +
+        '<label style="font-size:.75rem">Años<br><input type="number" id="cfAnios' + j.id + '" value="4" min="1" max="5" style="width:60px"></label>' +
+        '<button class="btn small" onclick="cerrarContrato(' + j.id + ')">Ofrecer contrato</button></div>' +
+        '<div id="msgCf' + j.id + '" style="font-size:.78rem;margin-top:4px"></div></td>' +
+        '<td><button class="btn small danger" onclick="abandonarFichaje(' + j.id + ')">✖ Abandonar</button></td></tr>';
+    }
+    htmlF += "</table></div><p style='color:var(--tx2);font-size:.75rem'>El jugador negocia en rondas (máx. 4). Si no cerráis, habrá que esperar 7 días y renegotiar con el club.</p>";
+  }
+  html += htmlF;
+
+  // v2.1: ofertas de CESIÓN recibidas (sección propia)
+  const cesiones = (JG.ofertasRecibidas || []).filter(o => o.tipo === "cesion" && !o.resuelta).slice(-8).reverse();
+  let htmlC = "<h2 style='margin-top:18px'>Ofertas de cesión</h2>";
+  if (!cesiones.length) htmlC += "<p style='color:var(--tx2)'>Nadie ha pedido jugadores cedidos todavía. Los clubes se interesan por futbolistas con pocos minutos o marcados como transferibles.</p>";
+  else {
+    htmlC += '<div class="tscroll"><table><tr><th>Fecha</th><th>Jugador</th><th>Club interesado</th><th class="num">Pagan</th><th></th></tr>';
+    for (const o of cesiones) {
+      const j = JG.jugadores[o.jugador];
+      const comprador = JG.clubes[o.de];
+      if (!j || !comprador) continue;
+      htmlC += "<tr><td>" + fechaTexto(o.dia) + "</td><td><b>" + esc(j.nombre) + "</b> (" + j.pos + ", " + Math.round(mediaEfectiva(j)) + ")</td>" +
+        "<td>" + esc(comprador.nombre) + "</td><td class='num'><b>" + fmtM(o.coste) + "</b></td>" +
+        '<td><button class="btn small" onclick="responderCesion(\'' + o.id + '\')">Aceptar / negociar</button> ' +
+        '<button class="btn small danger" onclick="rechazarCesion(\'' + o.id + '\')">Rechazar</button></td></tr>';
+    }
+    htmlC += "</table></div>";
+  }
+  html += htmlC;
+  p.innerHTML = html;
   frag.appendChild(p);
-  const q = sel => p.querySelector(sel);
-  const cargar = () => {
-    f.tipo = q("#mTipo").value; f.pos = q("#mPos").value; f.q = q("#mQ").value;
-    f.minMedia = q("#mMinMedia").value; f.maxValor = q("#mMaxValor").value; f.maxClausula = q("#mMaxClausula").value;
-    f.minEdad = q("#mMinEdad").value; f.maxEdad = q("#mMaxEdad").value;
-    f.orden = q("#mOrden").value; f.dir = q("#mDir").value;
-    renderMercado(q("#mResultados"), f);
-  };
-  q("#mBuscar").onclick = cargar;
-  for (const id of ["#mTipo","#mPos","#mOrden","#mDir"]) q(id).onchange = cargar;
-  q("#mQ").onkeydown = e => { if (e.key === "Enter") cargar(); };
-  cargar();
   return frag;
 }
-
-function renderMercado(zona, f) {
-  const c = clubUsuario();
-  // base: todos menos mis jugadores y canteranos de cualquier club
-  const cedibles = f.tipo === "cedibles" ? listarCedibles(c) : null;
-  const setCedibles = cedibles ? new Set(cedibles.map(j => j.id)) : null;
-  let lista = Object.values(JG.jugadores).filter(j => {
-    if (j.canterano) return false;                       // canteranos no fichables
-    if (j.clubId === c.id) return false;                 // mis jugadores: no aparecen
-    if (j.cedidoA != null) return false;                 // cedidos fuera: no fichables
-    if (f.tipo === "libres") return j.clubId == null;
-    if (j.clubId == null) return false;
-    if (f.tipo === "cedibles") return setCedibles.has(j.id);
-    if (f.tipo === "transferibles") return !!j.transferible;
-    if (f.tipo === "fincontrato") return j.contrato > 0 && j.contrato <= 183;
-    if (f.tipo === "clausula") return j.clausula > 0 && j.clausula <= presupuestoDisponible(c) * 1.2;
-    return true;   // todos
-  });
-  if (f.pos !== "TODAS") lista = lista.filter(j => j.pos === f.pos);
-  if (f.q) lista = lista.filter(j => j.nombre.toLowerCase().includes(f.q.toLowerCase()));
-  if (f.minMedia !== "" && !isNaN(+f.minMedia)) lista = lista.filter(j => j.mediaBase >= +f.minMedia);
-  if (f.maxValor !== "" && !isNaN(+f.maxValor)) lista = lista.filter(j => valorReal(j) <= +f.maxValor);
-  if (f.maxClausula !== "" && !isNaN(+f.maxClausula)) lista = lista.filter(j => j.clausula > 0 && j.clausula <= +f.maxClausula);
-  if (f.minEdad !== "" && !isNaN(+f.minEdad)) lista = lista.filter(j => j.edad >= +f.minEdad);
-  if (f.maxEdad !== "" && !isNaN(+f.maxEdad)) lista = lista.filter(j => j.edad <= +f.maxEdad);
-  // ordenación
-  const clave = { media: j => j.mediaBase, valor: j => valorReal(j), clausula: j => j.clausula || 1e9, edad: j => j.edad, potencial: j => j.potencial }[f.orden];
-  lista.sort((a, b) => f.dir === "desc" ? clave(b) - clave(a) : clave(a) - clave(b));
-  // paginación
-  const porPag = UI.mercado.porPagina;
-  const totalPags = Math.max(1, Math.ceil(lista.length / porPag));
-  UI.mercado.pagina = clamp(UI.mercado.pagina, 1, totalPags);
-  const ini = (UI.mercado.pagina - 1) * porPag;
-  const pagina = lista.slice(ini, ini + porPag);
-  if (!lista.length) { zona.innerHTML = "<p style='color:var(--tx2)'>No hay jugadores con estos filtros.</p>"; return; }
-  let html = "<p style='color:var(--tx2);font-size:.8rem'>" + lista.length + " jugadores · página " + UI.mercado.pagina + "/" + totalPags + "</p>";
-  html += '<div class="tscroll"><table><tr><th>Nombre</th><th>Pos</th><th class="num">Edad</th><th class="num">Media</th><th class="num">Pot.</th><th class="num">Valor</th><th class="num">Sueldo</th><th>Club</th><th>Contrato</th><th class="num">Cláusula</th><th></th></tr>';
-  for (const j of pagina) {
-    html += "<tr><td><b>" + esc(j.nombre) + "</b></td><td><span class='tag " + j.pos + "'>" + j.pos + "</span></td>" +
-      "<td class='num'>" + j.edad + "</td><td class='num'><span class='media " + medCls(j.mediaBase) + "'>" + j.mediaBase + "</span></td>" +
-      "<td class='num'>" + j.potencial + "</td>" +
-      "<td class='num'>" + fmtM(valorReal(j)) + "</td><td class='num'>" + fmtM(j.sueldo) + "</td>" +
-      "<td>" + (j.clubId != null && JG.clubes[j.clubId] ? esc(JG.clubes[j.clubId].nombre) : "<i style='color:var(--ok)'>Libre</i>") + "</td>" +
-      "<td>" + contratoTexto(j) + "</td>" +
-      "<td class='num'>" + (j.clausula ? fmtM(j.clausula) : "—") + "</td>" +
-      '<td><button class="btn small" onclick="abrirFichaJugador(' + j.id + ')">Ficha / Oferta</button>' +
-      (f.tipo === "cedibles" ? ' <button class="btn small sec" onclick="pedirCesionUI(' + j.id + ')">Pedir cesión</button>' : "") + "</td></tr>";
-  }
-  html += "</table></div>";
-  // controles de paginación
-  html += '<div style="display:flex;gap:6px;align-items:center;margin-top:10px;flex-wrap:wrap">' +
-    '<button class="btn small sec" onclick="mPag(1)"' + (UI.mercado.pagina === 1 ? " disabled" : "") + ">⏮</button>" +
-    '<button class="btn small sec" onclick="mPag(' + (UI.mercado.pagina - 1) + ')"' + (UI.mercado.pagina === 1 ? " disabled" : "") + ">◀</button>" +
-    "<span style='font-size:.85rem'>Página " + UI.mercado.pagina + " de " + totalPags + "</span>" +
-    '<button class="btn small sec" onclick="mPag(' + (UI.mercado.pagina + 1) + ')"' + (UI.mercado.pagina >= totalPags ? " disabled" : "") + ">▶</button>" +
-    '<button class="btn small sec" onclick="mPag(' + totalPags + ')"' + (UI.mercado.pagina >= totalPags ? " disabled" : "") + ">⏭</button></div>";
-  zona.innerHTML = html;
-}
-window.pedirCesionUI = (jid) => {
-  // v2.2 D8: negociación previa de la cesión con el club dueño
-  const j = JG.jugadores[jid];
-  const dueño = JG.clubes[j.clubId];
+window.responder = (idOferta, aceptar) => {
+  const r = responderOferta(idOferta, aceptar);
+  alerta(r.ok ? "ok" : "bad", r.msg);
+  pintarTodo();
+};
+window.responderCesion = (idOferta) => {
+  const o = JG.ofertasRecibidas.find(x => x.id === idOferta);
+  if (!o) return;
+  const j = JG.jugadores[o.jugador];
   const box = $("modalBox");
   box.innerHTML = '<button class="close" onclick="cerrarModal()">✕</button>' +
-    "<h3>Pedir cesión · " + esc(j.nombre) + "</h3>" +
-    '<p style="color:var(--tx2);font-size:.85rem">' + esc(dueño.nombre) + " · sueldo " + fmtM(j.sueldo) + "/año. Negocia el % del sueldo que pagas, la duración y una opción de compra.</p>" +
-    '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">' +
-    '<label style="font-size:.8rem">% del sueldo que pagas<br><input type="number" id="cesPct" value="100" min="10" max="100" step="5" style="width:110px"></label>' +
-    '<label style="font-size:.8rem">Duración<br><select id="cesDur" style="width:150px"><option value="media">Media temporada</option><option value="1">1 temporada</option><option value="2">2 temporadas</option></select></label>' +
-    '<label style="font-size:.8rem">Opción de compra (M€)<br><input type="number" id="cesOpc" value="0" min="0" step="0.5" style="width:110px"></label></div>' +
-    '<div style="display:flex;gap:8px;margin-top:12px">' +
-    '<button class="btn small" onclick="enviarPedirCesion(' + jid + ')">Proponer cesión</button></div>' +
-    '<div id="msgCesionPedida" style="margin-top:10px"></div>';
+    "<h3>Oferta de cesión · " + esc(j.nombre) + "</h3>" +
+    '<p style="color:var(--tx2);font-size:.85rem">' + esc(JG.clubes[o.de].nombre) + " quiere llevarse a " + esc(j.nombre) + " cedido y paga <b>" + fmtM(o.coste) + "</b>.</p>" +
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-top:10px">' +
+    '<label style="font-size:.8rem">Pedir más por la cesión (M€)<br><input type="number" id="cesCoste" value="' + o.coste.toFixed(2) + '" step="0.05" min="0" style="width:120px"></label>' +
+    '<button class="btn small" onclick="hacerCesionOferta(\'' + o.id + '\')">Enviar propuesta</button></div>' +
+    '<div id="msgCesionOferta" style="margin-top:8px"></div>' +
+    '<p style="font-size:.72rem;color:var(--tx2);margin-top:6px">Si pides demasiado, ' + esc(JG.clubes[o.de].nombre) + " puede retirar su interés.</p>";
   $("modal").classList.add("on");
 };
-window.enviarPedirCesion = (jid) => {
-  const pct = +$("cesPct").value;
-  const duracion = $("cesDur").value;
-  const opcion = +$("cesOpc").value || 0;
-  const r = pedirCesion(JG.clubUsuario, jid, { pctSueldoMio: pct, duracion, opcionCompra: opcion });
-  const zona = $("msgCesionPedida");
-  if (!zona) return;
-  let html = '<div class="msg ' + (r.ok ? "ok" : r.contra ? "info" : "bad") + '">' + esc(r.msg) + "</div>";
-  if (r.contra) {
-    // el dueño contraoferta: aceptar sus condiciones o insistir
-    html += '<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">' +
-      '<button class="btn small" onclick="aceptarContraCesion(' + jid + "," + r.contra.pctSueldoMio + ",'" + r.contra.duracion + "'," + r.contra.opcionCompra + ')">Aceptar sus condiciones</button>' +
-      '<button class="btn small sec" onclick="pedirCesionUI(' + jid + ')">Reformular</button></div>';
-  } else if (r.ok) {
-    setTimeout(() => { cerrarModal(); pintarTodo(); }, 1200);
+window.hacerCesionOferta = (idOferta) => {
+  const coste = +$("cesCoste").value;
+  const r = aceptarOfertaCesion(idOferta, coste > 0 ? coste : null);
+  if (r.ok) {
+    cerrarModal();
+    alerta("ok", r.msg);
+  } else if (r.contra != null) {
+    // el club contraoferta: seguir negociando en el mismo modal
+    const zona = $("msgCesionOferta");
+    if (zona) zona.innerHTML = '<div class="msg info">' + esc(r.msg) + "</div>";
+    const inp = $("cesCoste");
+    if (inp) inp.value = r.contra.toFixed(2);
+    return;
+  } else {
+    cerrarModal();
+    alerta("bad", r.msg);
   }
-  zona.innerHTML = html;
+  pintarTodo();
 };
-window.aceptarContraCesion = (jid, pct, duracion, opcion) => {
-  const r = pedirCesion(JG.clubUsuario, jid, { pctSueldoMio: pct, duracion, opcionCompra: opcion });
-  const zona = $("msgCesionPedida");
-  if (zona) zona.innerHTML = '<div class="msg ' + (r.ok ? "ok" : "bad") + '">' + esc(r.msg) + "</div>";
-  if (r.ok) setTimeout(() => { cerrarModal(); pintarTodo(); }, 1200);
-};
-window.mPag = (n) => {
-  UI.mercado.pagina = n;
+window.rechazarCesion = (idOferta) => {
+  const o = JG.ofertasRecibidas.find(x => x.id === idOferta);
+  if (o) { o.resuelta = true; o.rechazada = true; }
+  alerta("ok", "Oferta de cesión rechazada.");
   pintarTodo();
 };
 
-// ---------- VISTA: ofertas recibidas ----------
-function vistaOfertas() {
+// ---------- VISTA: finanzas (conceptos nombrados) ----------
+function vistaFinanzas() {
+  const c = clubUsuario();
   const frag = document.createDocumentFragment();
   const p = el("div", "panel");
-  const ofertas = (JG.ofertasRecibidas || []).slice().reverse().slice(0, 25);
-  let html = "<h2>Ofertas recibidas</h2>";
-  if (!ofertas.length) html += "<p style='color:var(--tx2)'>Ningún club ha hecho ofertas todavía. Marca jugadores como <b>transferibles</b> o deja que sus contratos se acerquen al final.</p>";
-  else {
-    html += '<div class="tscroll"><table><tr><th>Fecha</th><th>Jugador</th><th>Club interesado</th><th class="num">Oferta</th><th class="num">Valor real</th><th>Estado</th><th></th></tr>';
-    for (const o of ofertas) {
-      const j = JG.jugadores[o.jugador];
-      const comprador = JG.clubes[o.clubComprador];
-      if (!j || !comprador) continue;
-      const estadoTxt = { pendiente: "⏳ Pendiente", aceptada: "✔ Aceptada", rechazada: "✖ Rechazada", expirada: "⌛ Expirada", caducada: "⌛ Caducada" }[o.estado];
+  const masa = masaSalarialAnual(c);
+  const concepto = c.finanzas.porConcepto;
+  // los conceptos se registran con su SIGNO real (obras, ojeadores,
+  // fichajes y sueldos ya son negativos): mostrarlos tal cual
+  const filasConcepto = [
+    ["📺 TV y patrocinios", concepto.tv],
+    ["🎟️ Taquilla de partidos", concepto.taquilla],
+    ["📣 Comercial y marketing", concepto.comercial],
+    ["🛒 Tienda oficial", concepto.tienda],
+    ["💰 Fichajes (neto)", concepto.fichajes],
+    ["💵 Ventas de jugadores", concepto.ventas],
+    ["🏆 Premios de copa", concepto.copa],
+    ["🎓 Ojeadores y cantera", (concepto.ojeadores || 0) + (concepto.cantera || 0)],
+    ["👷 Sueldos de plantilla", concepto.sueldos],
+    ["🏢 Gastos generales", concepto.generales],
+    ["🔧 Mantenimiento", concepto.mantenimiento],
+    ["🏗️ Obras e instalaciones", concepto.instalaciones],
+  ].filter(fx => fx[1] != null && fx[1] !== 0);
+  const detalle = c.finanzas.detalle.slice(-40).reverse();
+  const claseCaja = c.dinero >= 0 ? "dinero-ok" : "dinero-mal";
+  p.innerHTML = "<h2>Finanzas · " + nombreTemporada(JG.temporada) + "</h2>" +
+    '<div class="grid3">' +
+    '<div class="inst"><h4>Caja actual</h4><div class="' + claseCaja + '" style="font-size:1.5rem;font-weight:800">' + fmtM(c.dinero) + "</div></div>" +
+    '<div class="inst"><h4>Masa salarial</h4><div style="font-size:1.2rem;font-weight:700">' + fmtM(masa) + "/año</div>" +
+    "<p>Presupuesto: " + fmtM(c.presupuestoSalarial) + " · Margen: <b class='" + (margenSalarial(c) >= 0 ? "dinero-ok" : "dinero-mal") + "'>" + fmtM(margenSalarial(c)) + "</b></p></div>" +
+    '<div class="inst"><h4>Presupuesto fichajes</h4><div style="font-size:1.2rem;font-weight:700">' + fmtM(presupuestoDisponible(c)) + "</div></div></div>" +
+    "<h3>Por concepto (temporada actual)</h3>" +
+    '<div class="tscroll"><table><tr><th>Concepto</th><th class="num">Importe</th></tr>' +
+    filasConcepto.map(([n, v]) => "<tr><td>" + n + "</td><td class='num " + (v >= 0 ? "dinero-ok" : "dinero-mal") + "'>" + (v >= 0 ? "+" : "") + fmtM(v) + "</td></tr>").join("") +
+    "</table></div>" +
+    "<h3>Últimos movimientos</h3>" +
+    '<div class="tscroll"><table><tr><th>Fecha</th><th>Concepto</th><th class="num">Importe</th></tr>' +
+    detalle.map(d => "<tr><td>" + fechaTexto(d.dia) + "</td><td>" + esc(d.concepto) + "</td><td class='num " + (d.importe >= 0 ? "dinero-ok" : "dinero-mal") + "'>" + (d.importe >= 0 ? "+" : "") + fmtM(d.importe) + "</td></tr>").join("") +
+    "</table></div>";
+  frag.appendChild(p);
+  return frag;
+}
+
+// ---------- VISTA: instalaciones (obras con días) ----------
+function vistaInstalaciones() {
+  const c = clubUsuario();
+  const frag = document.createDocumentFragment();
+  const p = el("div", "panel");
+  const filas = [];
+  const obraEnCurso = (tipo) => c.obras.find(o => o.tipo === tipo);
+  const nivelDe = (tipo) => tipo === "estadio" ? c.estadio.nivel : c.instalaciones[tipo].nivel;
+  const nombreNivel = { estadio: "Estadio", cantera: "Cantera", ciudadDeportiva: "Ciudad deportiva", tienda: "Tienda oficial", marketing: "Marketing", medico: "Servicio médico" };
+  // estadio
+  const obraE = obraEnCurso("estadio");
+  const costeE = costeMejora(c, "estadio");
+  filas.push('<div class="inst"><h4>🏟️ ' + esc(c.estadio.nombre) + "</h4>" +
+    "<p>Nivel " + c.estadio.nivel + "/10 · " + fmtNum(c.estadio.aforo) + " localidades. Cada nivel: +5.000 localidades.</p>" +
+    '<div class="niveles">' + Array.from({ length: 10 }, (_, i) => "<i class='" + (i < c.estadio.nivel ? "on" : "") + "'></i>").join("") + "</div>" +
+    (obraE ? '<div class="msg info">🚧 En obras: nivel ' + obraE.nivelFinal + " en " + obraE.diasRestantes + " días</div>"
+      : c.estadio.nivel >= 10 ? "<span style='color:var(--ok);font-size:.85rem'>Nivel máximo</span>"

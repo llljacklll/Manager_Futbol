@@ -1,135 +1,170 @@
-    const jugadores = c.plantilla.map(id => JG.jugadores[id]).filter(j => j && j.cedidoA == null);
-    let n = 0;
-    for (const j of jugadores) {
-      const esTitular = j.energia < 92 || j._ultimoPartidoDia === JG.dia || (j.pj > 3 && j.minutos / j.pj >= 60 && j._ultimoPartidoDia != null && JG.dia - j._ultimoPartidoDia <= 7);
-      if (grupo === "titulares" && !esTitular) continue;
-      if (grupo === "suplentes" && esTitular) continue;
-      j.entreno = foco; n++;
-    }
-    alerta("ok", "Foco " + foco + " aplicado a " + n + " jugador(es).");
-    pintarTodo();
-  };
-  p.querySelector("#btnFocoTodos").onclick = () => aplicarColectivo("todos");
-  p.querySelector("#btnFocoTitulares").onclick = () => aplicarColectivo("titulares");
-  p.querySelector("#btnFocoSuplentes").onclick = () => aplicarColectivo("suplentes");
-  p.querySelectorAll(".selFoco").forEach(sel => {
-    sel.value = JG.jugadores[+sel.dataset.jid].entreno || "ninguno";
-    sel.onchange = () => {
-      const j = JG.jugadores[+sel.dataset.jid];
-      if (sel.value === "posicion") {
-        // pedir la posición objetivo con un prompt sencillo
-        const TODAS = Object.keys(POS_LINEA).filter(p2 => p2 !== "POR" && p2 !== j.pos && !(j.posicionesAlt || []).includes(p2));
-        const pos = prompt("¿Qué posición debe entrenar " + j.nombre + "?\nOpciones: " + TODAS.join(", "), TODAS[0] || "");
-        if (!pos) { sel.value = j.entreno || "ninguno"; return; }
-        const r = asignarEntrenoPosicion(+sel.dataset.jid, pos.toUpperCase());
-        alerta(r.ok ? "ok" : "bad", r.msg);
-        pintarTodo();
-        return;
-      }
-      const r = asignarEntreno(+sel.dataset.jid, sel.value);
-      alerta(r.ok ? "ok" : "bad", r.msg);
-    };
-    // evitar que el clic en el select abra la ficha
-    sel.onclick = e => e.stopPropagation();
+          const num = parseFloat(txt.replace(",", "."));
+          return isNaN(num) ? txt.toLowerCase() : num;
+        };
+        filas.sort((a, b) => {
+          const va = valorDe(a.children[ix] || a.children[0]);
+          const vb = valorDe(b.children[ix] || b.children[0]);
+          if (typeof va === "number" && typeof vb === "number") return asc ? va - vb : vb - va;
+          return asc ? String(va).localeCompare(String(vb)) : String(vb).localeCompare(String(va));
+        });
+        filas.forEach(tr => tbody.appendChild(tr));
+      };
+    });
   });
-  p.querySelectorAll(".jrow").forEach(row => row.onclick = () => abrirFichaJugador(+row.dataset.jid));
+}
+
+// ============================================================
+// v2.3 — VISTA: VESTUARIO (recreada tras el rework del replay)
+// ============================================================
+function vistaVestuario() {
+  const c = clubUsuario();
+  const frag = document.createDocumentFragment();
+  const p = el("div", "panel");
+  const cap = c.capitan ? JG.jugadores[c.capitan] : null;
+  const cap2 = c.capitan2 ? JG.jugadores[c.capitan2] : null;
+  const animo = animoVestuario(c);
+  const desc = descontentos(c);
+  let html = "<h2>Vestuario</h2>";
+  html += '<div class="grid3">';
+  html += '<div class="card2"><h3>Estado de ánimo</h3><div style="font-size:2rem;font-weight:800" class="' + (animo >= 65 ? "dinero-ok" : animo < 40 ? "dinero-mal" : "") + '">' + animo + '%</div>' +
+    '<p style="font-size:.78rem;color:var(--tx2)">' + (animo >= 70 ? "El vestuario está en racha." : animo >= 50 ? "Ambiente normal de trabajo." : animo >= 35 ? "Hay tensión en el vestuario." : "El vestuario está que trina.") + "</p></div>";
+  html += '<div class="card2"><h3>Capitanes</h3><p>🅲 <b>' + (cap ? esc(cap.nombre) : "—") + "</b> (liderazgo " + (cap ? liderazgo(cap) : "—") + ")</p><p>🅲 " + (cap2 ? esc(cap2.nombre) : "—") + " (" + (cap2 ? liderazgo(cap2) : "—") + ")</p>" +
+    '<button class="btn small sec" id="btnRecap">Recalcular capitanes</button></div>';
+  const ent = c.entrenador;
+  html += '<div class="card2"><h3>Cuerpo técnico</h3>' + (ent ? "<p><b>" + esc(ent.nombre) + "</b> · " + Math.floor(ent.diasEnClub / 30) + " meses en el cargo</p>" +
+    '<p style="font-size:.75rem">Táctica ' + ent.calidadTactica + " · Jóvenes " + ent.desarrolloJovenes + " · Vestuario " + ent.gestionVestuario + " · Física " + ent.preparacionFisica + "</p>" : "<p>—</p>") + "</div>";
+  html += "</div>";
+  // descontentos
+  html += "<h3 style='margin-top:14px'>Jugadores descontentos</h3>";
+  if (!desc.length) html += '<p style="color:var(--tx2)">Nadie tiene quejas ahora mismo.</p>';
+  else {
+    html += '<div class="tscroll"><table><tr><th>Jugador</th><th>Motivo</th><th>Moral</th><th>Acción</th></tr>';
+    for (const d of desc) {
+      html += '<tr><td><b>' + esc(d.j.nombre) + "</b></td><td>" + esc(d.motivo) + "</td>" +
+        '<td class="num">' + pctTxt(moralPct(d.j), 35) + "</td>" +
+        '<td>' + (d.j._conversoDia != null && JG.dia - d.j._conversoDia < 7
+          ? '<button class="btn small" disabled>💬 ' + (7 - (JG.dia - d.j._conversoDia)) + 'd</button>'
+          : '<button class="btn small" onclick="hablarCon(' + d.j.id + ')">💬 Hablar</button>') + "</td></tr>";
+    }
+    html += "</table></div>";
+  }
+  // plantilla con conversaciones (ordenada por posición)
+  html += "<h3 style='margin-top:14px'>Plantilla</h3>" +
+    '<div class="msg info">Habla con tus futbolistas: los <b>ánimos</b> suben la moral (mejor con personalidades frágiles), la <b>exigencia</b> puede mejorar la forma o sentar mal, y las <b>promesas de minutos</b> ilusionan… pero si no cumples, la moral se hunde. Entre charla y charla deben pasar 7 días.</div>' +
+    '<div class="tscroll"><table><tr><th>Jugador</th><th>Pos</th><th class="num">Edad</th><th class="num">Moral</th><th class="num">PJ</th><th class="num">Min</th><th>Personalidad</th><th class="num">Lid.</th><th></th></tr>';
+  const ordenPosV = { POR:0, LD:1, DFC:2, LI:3, MCD:4, MC:5, MP:6, EI:7, ED:8, DC:9 };
+  const ordenLid = c.plantilla.map(id => JG.jugadores[id]).filter(j => j && j.cedidoA == null)
+    .sort((a, b) => ordenPosV[a.pos] - ordenPosV[b.pos] || liderazgo(b) - liderazgo(a));
+  for (const j of ordenLid) {
+    html += '<tr><td><b>' + esc(j.nombre) + "</b>" + (c.capitan === j.id || c.capitan2 === j.id ? " 🅲" : "") + (j.delFilial ? ' <span class="tag fil">🎽</span>' : "") + "</td>" +
+      '<td><span class="tag ' + j.pos + '">' + j.pos + "</span></td>" +
+      "<td class='num'>" + j.edad + "</td>" +
+      '<td class="num">' + pctTxt(moralPct(j), 35) + "</td>" +
+      "<td class='num'>" + j.pj + "</td><td class='num'>" + j.minutos + "</td>" +
+      "<td style='font-size:.75rem'>" + (j.personalidad ? nombrePersonalidad(j.personalidad) : "—") + "</td>" +
+      "<td class='num'>" + liderazgo(j) + "</td>" +
+      '<td>' + (j._conversoDia != null && JG.dia - j._conversoDia < 7
+        ? '<button class="btn small sec" disabled title="Ya hablaste hace poco">💬 ' + (7 - (JG.dia - j._conversoDia)) + 'd</button>'
+        : '<button class="btn small sec" onclick="hablarCon(' + j.id + ')">💬</button>') + "</td></tr>";
+  }
+  html += "</table></div>";
+  p.innerHTML = html;
+  frag.appendChild(p);
+  const btn = p.querySelector("#btnRecap");
+  if (btn) btn.onclick = () => { elegirCapitanes(c); alerta("ok", "Capitanes recalculados."); pintarTodo(); };
   return frag;
 }
-
-// ---------- ficha: botones extra (v2.1) ----------
-// · Recuperar cedido a otro club (si eres el dueño)
-// · Subir al primer equipo: jugadores de mi filial
-// · Bajar al filial / Fijar: SOLO jugadores subidos desde el filial
-// · Devolver cedido llegado a mi club
-function accionesExtraFicha(j) {
-  const c = clubUsuario();
-  const esMio = j.clubId === c.id && j.cedidoA == null;
-  const botones = [];
-  // RECUPERAR CEDIDO A OTRO CLUB (soy el dueño)
-  if (j.cedidoDe === c.id && j.cedidoA != null && j.cedidoA > 0) {
-    const coste = costeRecuperarCedido(j, c);
-    botones.push('<button class="btn small" onclick="recuperarCedidoUI(' + j.id + ')" title="Coste de la recuperación">↩ Recuperar cesión (' + fmtM(coste) + ")</button>");
-  }
-  // jugador de mi FILIAL: subir al primer equipo
-  if (c.filialId && JG.clubes[c.filialId] && j.clubId === JG.clubes[c.filialId].id) {
-    botones.push('<button class="btn small" onclick="subir1erUI(' + j.id + ')">⬆ Subir al primer equipo</button>');
-  }
-  // subido del filial en mi plantilla: bajar o fijar
-  if (esMio && j.delFilial && !j.fijoPrimero) {
-    botones.push('<button class="btn small sec" onclick="bajarFilialUI(' + j.id + ')">⬇ Bajar al filial</button>');
-    botones.push('<button class="btn small sec" onclick="fijar1erUI(' + j.id + ')">📌 Fijar en el 1er equipo</button>');
-  }
-  // cedido por otro club A MI CLUB: devolverlo
-  if (j.cedidoDe != null && j.cedidoDe > 0 && j.cedidoDe !== c.id && j.clubId === c.id) {
-    botones.push('<button class="btn small sec" onclick="devolverCedidoUI(' + j.id + ')">↩ Devolver al club dueño</button>');
-  }
-  return botones.length ? '<div style="margin-top:14px">' + botones.join(" ") + "</div>" : "";
+function nombrePersonalidad(id) {
+  const p = PERSONALIDADES.find(x => x.id === id);
+  return p ? p.nombre : "—";
 }
-window.recuperarCedidoUI = (jid) => {
-  const r = recuperarCedido(JG.clubUsuario, jid);
-  msgFicha(esc(r.msg), r.ok ? "ok" : "bad");
-  if (r.ok) { cerrarModal(); pintarTodo(); }
-};
-window.devolverCedidoUI = (jid) => {
+window.hablarCon = (jid) => {
   const j = JG.jugadores[jid];
-  const c = clubUsuario();
-  if (!j || j.cedidoDe == null) return;
-  const dueño = JG.clubes[j.cedidoDe];
-  if (!dueño) return;
-  c.plantilla = c.plantilla.filter(id => id !== jid);
-  dueño.plantilla.push(jid);
-  j.clubId = dueño.id;
-  j.cedidoA = null; j.cedidoDe = null;
-  msgFicha(esc(j.nombre + " vuelve a " + dueño.nombre + "."), "ok");
-  setTimeout(() => { cerrarModal(); pintarTodo(); }, 700);
+  if (!j) return;
+  const box = $("modalBox");
+  let html = '<button class="close" onclick="cerrarModal()">✕</button>';
+  html += "<h3>💬 Conversación con " + esc(j.nombre) + "</h3>";
+  html += '<p style="color:var(--tx2);font-size:.85rem">' + esc(j.pos) + " · " + j.edad + " años · moral " + Math.round(moralPct(j)) + "% · " + (j.personalidad ? nombrePersonalidad(j.personalidad) : "") + "</p>";
+  html += '<p style="font-size:.85rem">' + esc(j.personalidad ? descPersonalidad(j.personalidad) : "") + "</p>";
+  for (const tipo of TIPOS_CONVERSACION) {
+    html += '<div style="margin:8px 0"><button class="btn small" onclick="hacerConversacion(' + jid + ",'" + tipo.id + '\')">' + esc(tipo.nombre) + "</button> <span style='font-size:.75rem;color:var(--tx2)'>" + esc(tipo.desc) + "</span></div>";
+  }
+  box.innerHTML = html;
+  $("modal").classList.add("on");
+};
+window.hacerConversacion = (jid, tipo) => {
+  const r = conversar(jid, tipo);
+  cerrarModal();
+  alerta(r.ok ? "ok" : "bad", r.msg);
+  pintarTodo();
 };
 
-// ============================================================
-// v2.1 — REPLAY 2D REALISTA DEL PARTIDO
-// Reproduce los SNAPSHOTS por minuto que grabó el motor: cada jugador
-// en su posición real (porteros en su área, líneas formadas). El
-// balón sigue los sucesos. Modos: completo, momentos clave, directo.
-// Se llama ANTES de mostrar el resultado (elección del usuario).
-// ============================================================
-function abrirReplay(pid, alTerminar) {
-  const r = JG.resultados.find(x => x.id === pid);
-  if (!r) { alerta("bad", "Partido no encontrado."); return; }
-  r._visto = true;   // v2.2: ya no se ofrece otra vez el botón
-  if (!r.snapshots || !r.snapshots.length) {
-    // v2.2 D10: partidos sin snapshots (anteriores a v2.1) → solo crónica
-    if (alTerminar) alTerminar(); else abrirPartido(pid);
-    return;
-  }
-  cerrarModal();
-  const wrap = el("div", "panel");
-  wrap.id = "replayPanel";
-  wrap.style.cssText = "max-width:860px;margin:0 auto;position:relative";
-  let html = "<h2>Partido en directo · " + esc(JG.clubes[r.casa].nombre) + " - " + esc(JG.clubes[r.fuera].nombre) + "</h2>";
-  html += '<div style="position:relative;background:linear-gradient(180deg,#1e5c2f,#164a25);border:2px solid #2d7a3f;border-radius:12px;overflow:hidden">';
-  html += '<canvas id="cvReplay" width="680" height="400" style="width:100%;height:auto;display:block"></canvas>';
-  html += '<div id="replayMarcador" style="position:absolute;top:8px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.55);color:#fff;padding:4px 14px;border-radius:16px;font-weight:700;font-size:.9rem"></div>';
-  html += '<div id="replayMsg" style="position:absolute;bottom:10px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.65);color:#fff;padding:5px 16px;border-radius:8px;font-size:.8rem;max-width:90%;text-align:center"></div>';
-  html += '<div id="replayEvento" style="position:absolute;top:42%;left:50%;transform:translate(-50%,-50%) scale(.8);opacity:0;transition:all .25s;background:rgba(0,0,0,.82);color:#fff;padding:14px 30px;border-radius:14px;font-weight:800;font-size:1.15rem;text-align:center;border:2px solid var(--gold);max-width:85%"></div>';
-  html += '</div>';
-  html += '<div style="display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap">';
-  html += '<button class="btn small" id="btnRepCompleto">▶ Ver completo (~45s)</button>';
-  html += '<button class="btn small" id="btnRepMomentos">⭐ Solo momentos (~15s)</button>';
-  html += '<button class="btn small sec" id="btnRepSalir">⏭ Ver resultado</button>';
-  html += '</div>';
-  wrap.innerHTML = html;
-  document.getElementById("vista").prepend(wrap);
-  wrap.scrollIntoView({ behavior: "smooth" });
+window.cerrarContrato = (jid) => {
+  const sueldo = +$("cfSueldo" + jid).value;
+  const anios = +$("cfAnios" + jid).value;
+  const r = negociarContratoJugador(jid, sueldo, anios, false);
+  const zona = $("msgCf" + jid);
+  if (zona) zona.innerHTML = '<span class="' + (r.ok ? "dinero-ok" : "dinero-mal") + '">' + esc(r.msg) + "</span>";
+  if (r.ok) setTimeout(() => { cerrarModal(); pintarTodo(); }, 1200);
+  else if (r.roto) setTimeout(() => pintarTodo(), 1400);
+};
+window.abandonarFichaje = (jid) => {
+  const neg = JG.negociaciones && JG.negociaciones[jid];
+  if (neg) JG.negociaciones[jid] = { rondas: 0, estabilidad: 100, fase: "club", cooldownHasta: JG.dia + 7 };
+  const of = JG.ofertasRecibidas.find(o => o.jugador === jid && o.tipo === "miFichaje" && !o.resuelta);
+  if (of) of.resuelta = true;
+  alerta("info", "Fichaje abandonado: espera 7 días para volver a negociar.");
+  pintarTodo();
+};
 
-  const cv = document.getElementById("cvReplay");
-  const ctx2 = cv.getContext("2d");
-  const snaps = r.snapshots;
-  const nombres = {};
-  for (const id of r.alinC.once) { const j = JG.jugadores[id]; if (j) nombres[id] = j.nombre.split(" ").slice(-1)[0]; }
-  for (const id of r.alinF.once) { const j = JG.jugadores[id]; if (j) nombres[id] = j.nombre.split(" ").slice(-1)[0]; }
-  // estado actual (interpolado)
-  let estado = { casa: new Map(), fuera: new Map() };
-  for (const p of snaps[0].casa) estado.casa.set(p.id, { x: p.x, y: p.y });
-  for (const p of snaps[0].fuera) estado.fuera.set(p.id, { x: p.x, y: p.y });
-  let gCasa = 0, gFuera = 0;
-  let timers = [], raf = null, detenido = false;
-  function limpiar() { for (const t of timers) clearTimeout(t); if (raf) cancelAnimationFrame(raf); }
+
+// ============================================================
+// v2.3 — VISTA PRENSA: noticias contextuales + rueda de prensa
+// ============================================================
+function vistaPrensa() {
+  const frag = document.createDocumentFragment();
+  const p = el("div", "panel");
+  const c = clubUsuario();
+  const d = prensaInit();
+  const animo = animoAficion();
+  const rueda = generarRuedaPrensa();
+
+  let html = "<h2>📰 Sala de prensa</h2>";
+  // estado del ambiente
+  html += '<div class="msg info" style="display:flex;gap:18px;flex-wrap:wrap;align-items:center">' +
+    '<span>🏟️ Afición: <b class="' + animo.color + '">' + animo.txt + '</b></span>' +
+    '<span>📈 Expectativa: <b>' + Math.round(d.expectativa) + '/100</b></span>' +
+    '<span>🔥 Tensión mediática: <b>' + Math.round(d.tension) + '</b></span>' +
+    (d.rachaV >= 2 ? '<span>✅ Racha: <b>' + d.rachaV + ' victorias</b></span>' : "") +
+    (d.rachaD >= 2 ? '<span>❌ Racha: <b>' + d.rachaD + " derrotas</b></span>" : "") +
+    "</div>";
+
+  // ---- RUEDA DE PRENSA ----
+  html += '<div id="zonaRueda" style="margin-top:14px">';
+  if (rueda && rueda.preguntas.length) {
+    html += "<h3>🎤 Rueda de prensa</h3>" +
+      '<p style="color:var(--tx2);font-size:.8rem;margin:4px 0 8px">' +
+      (rueda.preguntas.length) + " periodistas esperan tu comparecencia tras el último partido. Tus respuestas afectan a la moral del vestuario y al ánimo de la afición.</p>";
+    // estado de la rueda en UI._rueda (índice de pregunta actual)
+    if (UI._rueda == null || UI._ruedaId !== diaActual()) { UI._rueda = 0; UI._ruedaId = diaActual(); UI._ruedaResp = []; }
+    if (UI._rueda < rueda.preguntas.length) {
+      const q = rueda.preguntas[UI._rueda];
+      html += '<div style="border:1px solid var(--line);border-radius:10px;padding:12px;background:rgba(255,255,255,.02)">' +
+        '<div style="font-size:.85rem;margin-bottom:10px">' + esc(q.pregunta) + "</div>";
+      q.respuestas.forEach((r, i) => {
+        html += '<button class="btn small sec" style="display:block;width:100%;text-align:left;margin:5px 0" onclick="responderPrensa(' + i + ')">' + esc(r.txt) + "</button>";
+      });
+      html += "</div>";
+    } else {
+      // rueda completada
+      html += '<div class="msg ok">✅ Comparecencia completada. Los periodistas se marchan con titulares.</div>';
+    }
+  } else if (d.ruedaHecha) {
+    html += '<div class="msg info">Ya has pasado por la sala de prensa tras el último partido.</div>';
+  } else {
+    html += '<p style="color:var(--tx2)">No hay rueda de prensa pendiente: comparece tras cada partido oficial.</p>';
+  }
+  html += "</div>";
+
+  // ---- v2.8: RADAR DEL MERCADO (rumores y filtraciones vivos) ----
+  const vivos = rumoresVivos();

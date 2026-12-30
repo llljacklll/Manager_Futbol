@@ -1,3 +1,54 @@
+  for (const nombreClub in PLANTILLAS_L1) {
+    for (const fila of PLANTILLAS_L1[nombreClub]) {
+      const ces = fila.find(x => typeof x === "string" && (x.startsWith("A:") || x.startsWith("D:")));
+      if (ces && ces.startsWith("A:")) cedidosInternos.add(fila[0] + "|" + nombreClub);
+    }
+  }
+  // v2.1: plantillas reales de 2ª División 2026/27 — COMPLETA (22/22 clubes, Wikipedia ES)
+  const L2_TODAS = (typeof PLANTILLAS_L2 !== "undefined") ? PLANTILLAS_L2 : {};
+  for (const nombreClub in PLANTILLAS_L1) {
+    const club = Object.values(JG.clubes).find(c => c.nombre === nombreClub && c.comp === "L1");
+    if (!club) continue;
+    club.plantilla = [];
+    club.plantillaGenerada = false;
+    let dorsal = 1;
+    for (const fila of PLANTILLAS_L1[nombreClub]) {
+      const [nombre, edad, pos, media, valorM] = fila;
+      // col 6: posiciones secundarias reales (array tipo ["LI","ED"]) — Transfermarkt
+      // col final: cesión "A:"/"D:"
+      const posAlt = Array.isArray(fila[5]) ? fila[5] : null;
+      const cesion = fila.find(x => typeof x === "string" && (x.startsWith("A:") || x.startsWith("D:")));
+      // saltar duplicados: "D:X" donde el jugador ya entró por el "A:" de X
+      if (cesion && cesion.startsWith("D:")) {
+        const dueño = cesion.slice(2);
+        if (cedidosInternos.has(nombre + "|" + dueño)) continue;
+      }
+      const j = nuevoJugador({
+        nombre, edad, pos, media,
+        posicionesAlt: posAlt,
+        valor: valorM,
+        sueldo: sueldoDesdeMedia(media, 1, media >= 85),
+        contrato: rndInt(1, 4) * DIAS_ANIO + rndInt(0, 200),
+        clausula: media >= 80 && Math.random() < 0.35 ? +(valorM * rnd(3, 8)).toFixed(1) : 0,
+        clubId: club.id,
+        dorsal: dorsal++,
+      });
+      aplicarExtrasFila(j, fila);
+      if (cesion) {
+        if (cesion.startsWith("A:")) {
+          // cedido a otro club: pertenece a este club pero juega fuera
+          j.cedidoA = cesion.slice(2);
+          cedidosFuera.push(j);
+        } else if (cesion.startsWith("D:")) {
+          // cedido por otro club: juega aquí, propiedad del origen
+          j.cedidoDe = cesion.slice(2);
+        }
+      }
+      club.plantilla.push(j.id);
+    }
+  }
+  // resolver cedidos "A:" (propios cedidos a otros clubes):
+  // el jugador SALE de la plantilla del dueño y ENTRA en la del destino.
   // clubId pasa a ser el destino; cedidoDe guarda al dueño.
   for (const j of cedidosFuera) {
     const destino = Object.values(JG.clubes).find(c => c.nombre === j.cedidoA);
@@ -176,22 +227,3 @@ function estrellasRelativas(club) {
 // completa una plantilla corta (por cesiones reales) hasta n jugadores,
 // respetando la estructura por posiciones
 function rellenarPlantilla(club, n) {
-  const ideal = { POR: 2, LD: 2, DFC: 3, LI: 2, MCD: 1, MC: 2, MP: 1, EI: 2, ED: 2, DC: 2 };
-  let guard = 0;
-  while (club.plantilla.length < n && guard++ < 25) {
-    // posición más necesitada
-    let peorPos = "MC", peorGap = -99;
-    for (const pos of POSICIONES) {
-      const tengo = club.plantilla.filter(id => JG.jugadores[id] && JG.jugadores[id].pos === pos).length;
-      const gap = (ideal[pos] || 1) - tengo;
-      if (gap > peorGap) { peorGap = gap; peorPos = pos; }
-    }
-    const media = clamp(Math.round(club.fuerza + rnd(-8, 2)), 44, 88);
-    const j = nuevoJugador({
-      pos: peorPos, media, edad: rndInt(19, 33),
-      contrato: rndInt(1, 4) * DIAS_ANIO, clausula: 0, clubId: club.id,
-    });
-    j.sueldo = sueldoDesdeMedia(media, club.nivel, false);
-    club.plantilla.push(j.id);
-  }
-}

@@ -1,3 +1,26 @@
+    { tono: "neutral", rumorId: rumor.id, periodista: periodista.id }));
+  JG.noticias = JG.noticias.slice(0, 120);
+  return rumor;
+}
+
+// ---------- EVOLUCIÓN diaria de rumores vivos ----------
+function evolucionarRumores() {
+  const rumores = rumoresInit();
+  for (const r of rumores) {
+    if (["desmentido", "confirmado", "caducado", "cerrado", "reconciliado"].includes(r.estado)) continue;
+    const edad = JG.dia - r.dia;
+
+    // URGENCIA: caducar rumores viejos
+    if (edad > r.urgencia) {
+      r.estado = "caducado";
+      purgarEfectosRumor(r);
+      continue;
+    }
+
+    // el estado REAL sigue existiendo: si desaparece, el rumor se apaga
+    const j = JG.jugadores[r.jugadorId];
+    const c = JG.clubes[r.clubId];
+    if (!j || !c) { r.estado = "caducado"; purgarEfectosRumor(r); continue; }
     let estadoReal = true;
     if (r.tipo === "descontento" && (j.moralPct != null ? j.moralPct : j.moral * 10) > 45) estadoReal = false;
     if (r.tipo === "sinminutos" && !(j.pj >= 5 && j.minutos / j.pj < 25)) estadoReal = false;
@@ -72,7 +95,10 @@ function purgarEfectosRumor(rumor) {
     if (v.estado === "negociacion" || v.estado === "acuerdo") {
       if (v.tipo === "descontento" || v.tipo === "contrato") precio *= 1.12;
     }
-    if (v.tipo === "filtracion") { precio *= (v.interesada ? 1.20 : 1.15); extra += (v.interesada ? 0.25 : 0.15); }
+    if (v.tipo === "filtracion") {
+      if (v.interesada && v.esFalso) { precio *= 1.05; extra += 0.05; }
+      else { precio *= 1.15; extra += 0.15; }
+    }
   }
   j._precioEndurecido = precio > 1 ? precio : null;
   j._extraSalario = extra > 0 ? extra : null;
@@ -193,12 +219,3 @@ function filtrarNegociacion(jugadorId, compradorNombre, fase) {
   for (const o of origenes) { rr -= o.peso; if (rr <= 0) { origen = o.quien; break; } }
 
   const periodista = pick(PERIODISTAS);
-  const fiab = fiabilidadPeriodista(periodista);
-  const credibilidad = Math.round(clamp((interesada ? 55 : 80) * fiab + rnd(-10, 10), 20, 95));
-
-  const rumor = {
-    id: "fil" + JG.dia + "_" + Math.floor(Math.random() * 1e6),
-    tipo: "filtracion",
-    jugadorId, clubId: j.clubId,
-    texto: (interesada
-      ? "El " + compradorNombre + " habría ofrecido una cantidad millonaria por " + j.nombre

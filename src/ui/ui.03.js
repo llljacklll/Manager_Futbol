@@ -1,146 +1,148 @@
-  html += "<h3>" + esc(r.etiqueta) + " · " + esc(JG.clubes[r.casa].nombre) + " " + r.gC + " - " + r.gF + " " + esc(JG.clubes[r.fuera].nombre) + ' <span class="tag ' + (gMio > gRiv ? "MD" : gMio < gRiv ? "DEL" : "POR") + '">' + resTxt + "</span></h3>";
-  html += "<p style='color:var(--tx2);font-size:.85rem'>" + fechaTexto(r.dia) + " · " + (r.comp === "COPA" ? "Copa del Rey" : r.comp === "SUPERCOPA" ? "Supercopa" : r.comp === "PLAYOFF" ? "Playoff" : COMPETICIONES.find(x => x.id === r.comp).nombre) + (r.arbitro ? " · 👨‍⚖️ " + esc(r.arbitro.nombre) + " (" + r.arbitro.criterio + ")" : "") + (r.asistencia ? " · " + fmtNum(r.asistencia) + " espectadores" : "") + "</p>";
-  // crónica
-  html += '<div class="cronica">';
-  if (!r.eventos.length) html += "<div class='ev'>Sin eventos destacables.</div>";
-  for (const e of r.eventos) {
-    const jug = JG.jugadores[e.jug];
-    if (!jug && e.tipo !== "gol") continue;
-    const apellido = jug ? jug.nombre.split(" ").slice(-1)[0] : "?";
-    const mio = e.club === c.id;
-    let iconoTxt = "";
-    const icono = { gol: "⚽", amarilla: "🟨", roja: "🟥", lesion: "🚑", cambio: "🔁", penalti: "🎯", penalti_fallado: "🎯", gol_anulado: "📺" }[e.tipo] || "·";
-    let texto = "";
-    if (e.tipo === "gol") {
-      const asist = e.asist != null ? JG.jugadores[e.asist] : null;
-      texto = "<b>¡GOL de " + esc(apellido) + (asist ? " (asistencia de " + esc(asist.nombre.split(" ").slice(-1)[0]) + ")" : "") + "!</b>";
-    } else if (e.tipo === "amarilla") texto = "Amarilla para " + esc(apellido);
-    else if (e.tipo === "penalti") texto = (e.fallado ? "🎯 Penalti fallado por " + esc(apellido) : "🎯 Penalti para su equipo transformado por " + esc(apellido));
-    else if (e.tipo === "gol_anulado") texto = "📺 Gol anulado a " + esc(apellido) + " por " + esc(e.det || "revisión del VAR");
-    else if (e.tipo === "cambio") {
-      const entra = JG.jugadores[e.jug];
-      const sale = JG.jugadores[e.sale];
-      texto = "🔁 Entra " + (entra ? esc(entra.nombre.split(" ").slice(-1)[0]) : "?") + " por " + (sale ? esc(sale.nombre.split(" ").slice(-1)[0]) : "?");
-      iconoTxt = "🔁";
-    }
-    else if (e.tipo === "roja") texto = "<b>¡EXPULSADO " + esc(apellido) + (e.doble ? " (doble amarilla)" : "") + "!</b>";
-    else if (e.tipo === "lesion") texto = "Lesión de " + esc(apellido) + ": " + esc(e.detalle) + " (" + e.dias + " días)";
-    html += '<div class="ev ' + (mio ? "mio" : "") + '"><span class="min">' + e.min + "'</span> " + icono + " " + texto + "</div>";
-  }
-  html += "</div>";
-  // v2.0: estadísticas reales del partido
-  if (r.stats) {
-    const sC = r.stats.casa, sF = r.stats.fuera;
-    const fila = (nombre, a, b, pct) => {
-      const total = (pct ? 100 : (a + b)) || 1;
-      const pa = pct ? a : Math.round(a / total * 100);
-      const pb = pct ? b : Math.round(b / total * 100);
-      return "<tr><td class='num' style='width:15%'>" + a + "</td><td style='text-align:center;width:70%'><div style='background:rgba(255,255,255,.08);border-radius:4px;overflow:hidden'><div style='background:var(--gold);height:8px;width:" + pa + "%;float:right'></div><div style='background:#4a90d9;height:8px;width:" + pb + "%;float:left'></div></div><div style='font-size:.72rem;color:var(--tx2)'>" + nombre + "</div></div></td><td class='num' style='width:15%'>" + b + "</td></tr>";
+      box.innerHTML = `⏳ <b>Simulando partidos...</b> hasta <b>${esc(fechaTexto(dia))}</b> (<b id="simPct">0%</b> · día <span id="simDia">${JG.dia}</span>/${dia} · <span id="simPart">0</span> partidos)` + `<div style="margin-top:6px;height:6px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden"><div id="simBar" style="height:100%;width:0%;background:var(--gold);transition:width .12s"></div></div>`;
+      p.prepend(box);
+      const yieldFrame = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
+      let guard = 0;
+      let detenidoPorPartido = false;
+      while (JG.dia < dia && JG.dia <= DIAS_TEMPORADA && guard++ < 400) {
+        if (miPartidoHoyPendiente() && typeof simularPartido === "function") {
+          const cu = clubUsuario();
+          const cal = JG.calendarios && JG.calendarios[cu.comp];
+          const jAct = JG.jornadas && JG.jornadas[cu.comp] ? JG.jornadas[cu.comp] : 0;
+          const par = cal && cal[jAct - 1] && cal[jAct - 1].find(pr => pr[0] === cu.id || pr[1] === cu.id);
+          if (par && JG.clubes[par[0]] && JG.clubes[par[1]]) {
+            simularPartido(JG.clubes[par[0]], JG.clubes[par[1]], cu.comp, "J" + jAct, false);
+          }
+        }
+        if (!avanzarDia()) break;
+        partSim = Math.max(0, JG.resultados.length - resAntes);
+        if (guard % 2 === 0 || JG.dia >= dia) {
+          const pct = Math.min(100, Math.round(((JG.dia - diaIni) / totalDias) * 100));
+          const sd = box.querySelector("#simDia"); if (sd) sd.textContent = String(JG.dia);
+          const sp = box.querySelector("#simPct"); if (sp) sp.textContent = pct + "%";
+          const sn = box.querySelector("#simPart"); if (sn) sn.textContent = String(partSim);
+          const sb = box.querySelector("#simBar"); if (sb) sb.style.width = pct + "%";
+          await yieldFrame();
+        }
+      }
+      pintarTodo();
+      const aviso = document.createElement("div");
+      aviso.className = "panel";
+      aviso.style.cssText = "margin-bottom:10px;border-color:#2e9e57;background:rgba(46,158,87,.12)";
+      const avanzados = Math.max(0, JG.dia - diaIni);
+      const totalPart = Math.max(partSim, JG.resultados.length - resAntes);
+      aviso.innerHTML = `✅ <b>Simulación completada</b> (100%) hasta <b>${esc(fechaTexto(JG.dia))}</b> · ${avanzados} día(s) · <b>${totalPart}</b> partido(s) simulados${detenidoPorPartido ? " · <i>pausado por partido pendiente</i>" : ""}.`;
+      const v = document.getElementById("vista");
+      if (v) v.prepend(aviso);
     };
-    html += "<h3>Estadísticas</h3><div class='tscroll'><table style='font-size:.85rem'>";
-    html += "<tr><td class='num' style='color:var(--gold);font-weight:700'>" + sC.posesion + "%</td><td style='text-align:center;color:var(--tx2);font-size:.78rem'>POSESIÓN</td><td class='num' style='color:#4a90d9;font-weight:700'>" + sF.posesion + "%</td></tr>";
-    html += fila("xG", sC.xg, sF.xg, true);
-    html += fila("Disparos", sC.disparos, sF.disparos);
-    html += fila("A puerta", sC.disparosPuerta, sF.disparosPuerta);
-    html += fila("Precisión de pase", sC.precision + "%", sF.precision + "%", true);
-    html += fila("Pases", sC.pases, sF.pases);
-    html += fila("Corners", sC.corners, sF.corners);
-    html += fila("Entradas", sC.entradas, sF.entradas);
-    html += fila("Intercepciones", sC.intercepciones, sF.intercepciones);
-    html += fila("Paradas", sC.paradas, sF.paradas);
-    html += fila("Faltas", sC.faltas, sF.faltas);
-    html += "</table></div>";
-    // botón replay 2D: solo si no se ha visto ya y el partido lo permite
-    if (!r._visto && r.snapshots && r.snapshots.length) {
-      html += '<div style="margin-top:10px;text-align:center"><button class="btn" onclick="abrirReplay(' + r.id + ')">▶ Ver el partido (2D)</button></div>';
-    }
-  }
-  // alineaciones con notas
-  html += "<h3>Once inicial</h3>";
-  for (const [clubId, alin, esCasa] of [[r.casa, r.alinC, true], [r.fuera, r.alinF, false]]) {
-    const club = JG.clubes[clubId];
-    html += "<p style='margin:6px 0 2px'><b>" + (esCasa ? "🏠" : "✈️") + " " + esc(club.nombre) + "</b></p><div class='tscroll'><table><tr><th>Jugador</th><th>Pos</th><th class='num'>Nota</th><th>Min</th><th>G</th><th>A</th></tr>";
-    for (const id of alin.once) {
-      const j = JG.jugadores[id];
-      if (!j) continue;
-      const notas = j.notas;
-      html += "<tr><td>" + esc(j.nombre.split(" ").slice(-1)[0]) + (alin.repos[id] ? ' <span style="color:var(--tx2);font-size:.72rem">(' + alin.repos[id] + ")</span>" : "") + "</td><td><span class='tag " + j.pos + "'>" + j.pos + "</span></td><td class='num'>" + (notas.length ? notas[0].toFixed(1) : "-") + "</td><td class='num'>90'</td><td class='num'>" + "</td><td></td></tr>";
-    }
-    html += "</table></div>";
-  }
-  box.innerHTML = html;
-  $("modal").classList.add("on");
+  });
+  return frag;
 }
-window.abrirPartido = abrirPartido;
 
-// ---------- VISTA: partidos ----------
-// v3.2 — CALENDARIO por mes: todos los partidos de MI equipo (jornada,
-// copa, supercopa). Los jugados muestran resultado y al pulsarlos abren
-// el resumen; una fecha futura ofrece simular día a día hasta ella.
-function vistaPartidos() {
+// ---------- VISTA: plantilla ----------
+function vistaPlantilla() {
   const c = clubUsuario();
   const frag = document.createDocumentFragment();
   const p = el("div", "panel");
-  // mapa día → partidos de mi club (de TODAS las competiciones)
-  const porDia = {};
-  const comps = [c.comp, "CDR", "SUP"];
-  const añadirCal = (dia, casa, fuera, comp) => {
-    if (casa !== c.id && fuera !== c.id) return;
-    (porDia[dia] = porDia[dia] || []).push({ casa, fuera, comp });
-  };
-  for (const compId of [c.comp, "CDR", "SUP"]) {
-    const cal = JG.calendarios && JG.calendarios[compId];
-    if (!cal) continue;
-    cal.forEach((jornada, j) => {
-      for (const [a, b] of jornada) {
-        // día de la jornada: EXACTO desde JG.plan (motor), o el del
-        // primer resultado ya jugado con esa etiqueta ("J3")
-        let diaJ = JG.plan && JG.plan[compId] ? JG.plan[compId][j] : null;
-        if (diaJ == null) {
-          const jugados = JG.resultados.filter(r => r.comp === compId && r.etiqueta === "J" + (j + 1));
-          if (jugados.length) diaJ = jugados[0].dia;
-        }
-        if (diaJ) añadirCal(diaJ, a, b, compId);
-      }
-    });
+  const jugadores = c.plantilla.map(id => JG.jugadores[id]).filter(Boolean);
+  // propios cedidos a otros clubes: juegan fuera pero son del club (feedback)
+  const cedidosFuera = Object.values(JG.jugadores).filter(j =>
+    j.cedidoDe === c.id && j.cedidoA != null && j.cedidoA > 0 && j.clubId !== c.id);
+  const disponibles = jugadores.filter(j => j.cedidoA == null);
+  const finContrato = disponibles.filter(j => j.contrato > 0 && j.contrato <= 183);
+  let html = "<h2>Plantilla (" + disponibles.length + " jugadores)</h2>";
+  if (finContrato.length) {
+    html += '<div class="msg bad">⚠️ ' + finContrato.length + " jugador(es) con contrato &lt;6 meses: " + finContrato.slice(0, 4).map(j => esc(j.nombre)).join(", ") + (finContrato.length > 4 ? "…" : "") + "</div>";
   }
-  // resultados reales (fuente de verdad para lo ya jugado)
-  for (const r of JG.resultados) {
-    if (r.casa !== c.id && r.fuera !== c.id) continue;
-    (porDia[r.dia] = porDia[r.dia] || []).forEach(x => { if (x.casa === r.casa && x.fuera === r.fuera && x.comp === r.comp) Object.assign(x, { jugado: true, r }); });
+  html += '<div class="tscroll"><table>' +
+    "<tr><th>Nombre</th><th>Pos</th><th class='num'>Edad</th><th class='num' title='Media efectiva hoy (energía, forma, moral); entre paréntesis la media base'>OVR (base)</th><th class='num'>Pot.</th><th class='num'>Energía</th><th class='num'>Forma</th><th class='num'>Moral</th><th class='num'>Ritmo</th><th class='num'>Conf.</th><th class='num'>Valor</th><th class='num'>Sueldo</th><th>Contrato</th><th class='num'>Cláusula</th><th class='num'>PJ</th><th class='num'>Min</th><th class='num'>G</th><th class='num'>A</th><th class='num'>Nota</th><th>Estado</th></tr>";
+  const ordenPos = { POR:0, LD:1, DFC:2, LI:3, MCD:4, MC:5, MP:6, EI:7, ED:8, DC:9 };
+  jugadores.sort((a, b) => (a.cedidoA != null) - (b.cedidoA != null) || ordenPos[a.pos] - ordenPos[b.pos] || b.mediaBase - a.mediaBase);
+  for (const j of jugadores) {
+    const fuera = j.cedidoA != null;
+    html += '<tr class="jrow' + (fuera ? " cedido-fuera" : "") + '" data-jid="' + j.id + '">' +
+      "<td><b>" + esc(j.nombre) + "</b>" + (j.canterano ? " 🎓" : "") + (j.delFilial && !j.fijoPrimero ? ' <span class="tag fil" title="Subido del filial">🎽 filial</span>' : "") + etiquetaCesion(j) + "</td>" +
+      '<td><span class="tag ' + j.pos + '">' + j.pos + "</span>" + (j.posicionesAlt || []).map(p => ' <span class="tag ' + p + '" style="opacity:.65">' + p + "</span>").join("") + "</td>" +
+      "<td class='num'>" + j.edad + "</td>" +
+      '<td class="num"><span class="media ' + medCls(mediaEfectiva(j)) + '">' + Math.round(mediaEfectiva(j)) + "</span> <span class='forma'>(" + j.mediaBase + ")</span></td>" +
+      "<td class='num'>" + j.potencial + "</td>" +
+      '<td class="num">' + energiaTxt(j) + "</td>" +
+      '<td class="num">' + formaTxt(j) + "</td>" +
+      '<td class="num">' + moralTxt(j) + "</td>" +
+      '<td class="num">' + pctTxt(j.ritmoComp, 45) + "</td>" +
+      '<td class="num">' + pctTxt(j.confianza, 45) + "</td>" +
+      "<td class='num'>" + fmtM(j.valor) + "</td>" +
+      "<td class='num'>" + fmtM(j.sueldo) + "/a</td>" +
+      "<td>" + contratoTexto(j) + "</td>" +
+      "<td class='num'>" + (j.clausula ? fmtM(j.clausula) : "—") + "</td>" +
+      "<td class='num'>" + j.pj + "</td><td class='num'>" + j.minutos + "</td><td class='num'>" + j.goles + "</td><td class='num'>" + j.asist + "</td>" +
+      "<td class='num'>" + (j.notaMedia ? j.notaMedia.toFixed(1) : "—") + "</td>" +
+      "<td>" + estadoJugador(j) + "</td></tr>";
   }
-  const diasConPartido = Object.keys(porDia).map(Number).sort((a, b) => a - b);
-  // mes mostrado (por defecto el actual)
-  const fechaDeDia = (dia) => new Date(2026, 7, 10 + (dia - 1));
-  const hoy = fechaDeDia(JG.dia);
-  if (UI.calendarioMes == null) UI.calendarioMes = { y: hoy.getFullYear(), m: hoy.getMonth() };
-  const { y, m } = UI.calendarioMes;
-  const nombreMes = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"][m];
-  // construir rejilla del mes (lun-dom)
-  const primero = new Date(y, m, 1);
-  const desplaz = (primero.getDay() + 6) % 7;   // lunes=0
-  const diasMes = new Date(y, m + 1, 0).getDate();
-  let html = "<h2>Calendario — " + nombreMes + " " + y + "</h2>" +
-    '<div style="display:flex;gap:8px;align-items:center;margin-bottom:10px">' +
-    '<button class="btn small sec" id="calPrev">◀ Mes anterior</button>' +
-    '<button class="btn small sec" id="calHoy">Hoy</button>' +
-    '<button class="btn small sec" id="calNext">Mes siguiente ▶</button></div>' +
-    '<div class="tscroll"><table class="calendario"><tr><th>Lun</th><th>Mar</th><th>Mié</th><th>Jue</th><th>Vie</th><th>Sáb</th><th>Dom</th></tr><tr>';
-  for (let i = 0; i < desplaz; i++) html += "<td class='calvacio'></td>";
-  for (let d = 1; d <= diasMes; d++) {
-    const fecha = new Date(y, m, d);
-    const dia = Math.round((fecha - new Date(2026, 7, 10)) / 86400000) + 1;
-    const esHoy = fecha.toDateString() === hoy.toDateString();
-    const partidos = (porDia[dia] || []).filter(x => x.jugado || dia >= 1);
-    const futuro = dia > JG.dia;
-    let cls = "caldia" + (esHoy ? " calhoy" : "") + (futuro ? " calfuturo" : "");
-    let contenido = "<b>" + d + "</b>";
-    if (partidos.length) {
-      for (const x of partidos.slice(0, 2)) {
-        const rival = x.casa === c.id ? x.fuera : x.casa;
-        const nomRival = JG.clubes[rival] ? JG.clubes[rival].nombre : "?";
-        const etiqueta = x.comp === "CDR" ? "Copa" : x.comp === "SUP" ? "Superc" : (x.comp === c.comp ? "Liga" : x.comp);
-        if (x.jugado && x.r) {
-          const esCasa = x.r.casa === c.id;
-          const gMio = esCasa ? x.r.gC : x.r.gF, gRiv = esCasa ? x.r.gF : x.r.gC;
-          const res = gMio > gRiv ? "V" : gMio < gRiv ? "D" : "E";
+  html += "</table></div>";
+  // sección: cedidos a otros clubes
+  if (cedidosFuera.length) {
+    html += "<h3 style='margin-top:16px'>Cedidos a otros clubes (no disponibles para partidos)</h3>" +
+      '<div class="tscroll"><table><tr><th>Nombre</th><th>Pos</th><th class="num">Edad</th><th class="num">Media</th><th class="num">Valor</th><th class="num">Sueldo</th><th>Cedido a</th><th>Vuelve</th><th></th></tr>';
+    for (const j of cedidosFuera) {
+      html += '<tr class="jrow cedido-fuera" data-jid="' + j.id + '"><td><b>' + esc(j.nombre) + "</b></td>" +
+        '<td><span class="tag ' + j.pos + '">' + j.pos + "</span></td>" +
+        "<td class='num'>" + j.edad + "</td>" +
+        '<td class="num"><span class="media ' + medCls(j.mediaBase) + '">' + j.mediaBase + "</span></td>" +
+        "<td class='num'>" + fmtM(j.valor) + "</td>" +
+        "<td class='num'>" + fmtM(j.sueldo) + "</td>" +
+        '<td><span class="tag ces">Cedido a ' + esc(j.cedidoA > 0 && JG.clubes[j.cedidoA] ? JG.clubes[j.cedidoA].nombre : j.cedidoAExterno || "?") + "</span></td>" +
+        "<td>Fin de temporada</td>" +
+        '<td><button class="btn small" onclick="recuperarCedidoUI(' + j.id + ')">↩ Recuperar (' + fmtM(costeRecuperarCedido(j, c)) + ")</button></td></tr>";
+    }
+    html += "</table></div>";
+  }
+  p.innerHTML = html;
+  frag.appendChild(p);
+  p.querySelectorAll(".jrow").forEach(row => row.onclick = () => abrirFichaJugador(+row.dataset.jid));
+  return frag;
+}
+
+function moralTxt(j) {
+  const m = j.moralPct != null ? j.moralPct : Math.round((j.moral || 5) * 10);
+  return pctTxt(m, 45);
+}
+function pctTxt(v, umbralMal) {
+  if (v == null) return "—";
+  const color = v >= 65 ? "dinero-ok" : v < (umbralMal || 40) ? "dinero-mal" : "";
+  return '<span class="' + color + '">' + Math.round(v) + "%</span>";
+}
+function formaTxt(j) {
+  const f = j.forma != null ? j.forma : 50;
+  const color = f >= 70 ? "dinero-ok" : f >= 40 ? "" : "dinero-mal";
+  return '<span class="' + color + '">' + Math.round(f) + "%" + tendencia(f, j._ayerForma) + "</span>";
+}
+// v2.1: tendencia diaria (vs ayer) — flecha si cambió
+function tendencia(actual, ayer, invertir) {
+  if (ayer == null || actual == null) return "";
+  const d = actual - ayer;
+  if (Math.abs(d) < 0.8) return "";
+  const bien = invertir ? d < 0 : d > 0;
+  return ' <span style="font-size:.62rem">' + (d > 0 ? "▲" : "▼") + "</span>";
+}
+function energiaTxt(j) {
+  const e = j.energia;
+  const color = e >= 75 ? "dinero-ok" : e >= 50 ? "" : "dinero-mal";
+  return '<span class="' + color + '">' + Math.round(e) + "%" + tendencia(e, j._ayerEnergia) + "</span>";
+}
+
+// ---------- ficha de jugador ----------
+function abrirFichaJugador(jid) {
+  const j = JG.jugadores[jid];
+  if (!j) return;
+  const c = clubUsuario();
+  const esMio = j.clubId === c.id && j.cedidoA == null;
+  const box = $("modalBox");
+  const attrsHTML = Object.entries(j.attrs).map(([k, v]) => "<div class='at'><b>" + Math.round(v) + "</b><span>" + k + "</span></div>").join("");
+  const historial = (j.historial || []).slice(-5).reverse().map(h =>
+    "<tr><td>" + nombreTemporada(h.temporada) + "</td><td>" + (h.club != null && JG.clubes[h.club] ? esc(JG.clubes[h.club].nombre) : "Libre") + "</td><td class='num'>" + h.media + "</td><td class='num'>" + h.pj + "</td><td class='num'>" + h.goles + "</td></tr>").join("");
+  box.innerHTML =
+    '<button class="close" onclick="cerrarModal()">✕</button>' +
+    "<h3>" + esc(j.nombre) + ' <span class="tag ' + j.pos + '">' + j.pos + "</span>" + etiquetaCesion(j) + "</h3>" +
+    "<p style='color:var(--tx2);font-size:.9rem'>" + (j.clubId != null && JG.clubes[j.clubId] ? esc(JG.clubes[j.clubId].nombre) : "Agente libre") + " · " + j.edad + " años · " + POS_NOMBRE[j.pos] + ((j.posicionesAlt || []).length ? " · también " + j.posicionesAlt.map(p => POS_NOMBRE[p]).join(", ") : "") + " · potencial " + j.potencial + "</p>" +
+    '<div class="barras">' +
+    '<div>GRL base <b>' + grlBase(j) + '</b> · GRL actual <b class="media ' + medCls(grlActual(j)) + '">' + grlActual(j) + '</b> · GRL efectivo <b class="media ' + medCls(grlEfectivo(j)) + '">' + grlEfectivo(j) + "</b> · Potencial est. <b>" + potencialEstimado(j, c) + "</b></div>" +

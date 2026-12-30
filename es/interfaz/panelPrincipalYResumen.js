@@ -118,7 +118,7 @@ function vistaResumen() {
   }
   p2.innerHTML = html;
   frag.appendChild(p2);
-  p2.querySelectorAll("tr.click").forEach(tr => tr.onclick = () => abrirPartido(+tr.dataset.pid));
+  p2.querySelectorAll("tr.click").forEach(tr => tr.onclick = () => { const v = tr.dataset.pid; abrirPartido(/^\d+$/.test(v) ? +v : v); });
   // v2.1 A12: próximos partidos de TODAS las competiciones, ordenados por fecha
   const p3 = el("div", "panel");
   const prox = [];

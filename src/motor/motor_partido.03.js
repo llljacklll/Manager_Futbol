@@ -1,53 +1,3 @@
-  }
-  return mejor;
-}
-// receptor preferente — SUBBUTEO 3.2: puntúa LÍNEA DE PASE (¿está
-// interceptada?), avance, presión sobre el receptor, distancia y
-// desmarque. Pases hacia atrás permitidos para conservar.
-function lineaPaseBloqueada(de, a, eqDef) {
-  // muestrear el segmento: ¿hay un defensa a <7 del corredor del pase?
-  const n = 5;
-  for (let s = 1; s < n; s++) {
-    const px = lerpV(de.x, a.x, s / n), py = lerpV(de.y, a.y, s / n);
-    for (const d of eqDef.jug) {
-      if (d.rol === "por") continue;
-      if (dist(d.x, d.y, px, py) < 7) return true;
-    }
-  }
-  return false;
-}
-function elegirReceptor(eqAtk, portador, eqDef) {
-  const cands = eqAtk.jug.filter(pl => pl !== portador && pl.rol !== "por");
-  if (!cands.length) return null;
-  let mejor = null, ms = -1e9;
-  const men = eqAtk.mentalidad;
-  for (const pl of cands) {
-    const d = dist(portador.x, portador.y, pl.x, pl.y);
-    if (d > 46) continue;
-    const vert = (eqAtk.estilo === "directo" ? 1.5 : eqAtk.estilo === "contraataque" ? 1.2 : eqAtk.estilo === "posesion" ? 0.75 : 1) * (eqAtk._contraataque ? 1.4 : 1);
-    let s = (pl.y - portador.y) * CALIB.avance * vert;               // avanzar manda (según estilo)
-    s += (ROL_BIAS_PASE[pl.rol] || 0) - (pl.recibidos || 0) * 0.2 - (pl === eqAtk._anterior ? 14 : 0);   // v4: el delantero no recibe 150 pases
-    if (men <= 1) s -= (pl.y > 78 ? 8 : 0);                  // defensiva: menos pases al área
-    if (men >= 3) s += (pl.y > 70 ? 5 : 0);                  // ofensiva: atacar el área
-    if (d > 34) s -= 10;                                     // pase largo arriesgado
-    s -= presionEn(eqAtk._rival, pl.x, pl.y) * 9;            // receptor presionado
-    if (lineaPaseBloqueada(portador, pl, eqAtk._rival)) s -= 26;   // LÍNEA CORTADA
-    s += q(pl.attrs, pl.fe, "vision") * 0.10;
-    // personalidad del PASADOR: creativo ve el pase arriesgado
-    if (portador.personalidad === "ambicioso" && (pl.y - portador.y) > 18) s += 4;
-    s += rnd(-5, 5);
-    if (s > ms) { ms = s; mejor = pl; }
-  }
-  return mejor;
-}
-
-// ---------- acciones ----------
-// ============================================================
-// MOTOR v4 — realismo: una jugada es una cadena de acciones de ~3-5 s
-// (pases, regates, centros, disparos), la posesión termina por pérdida,
-// falta, fuera de juego, disparo... Hay faltas, tarjetas, penaltis,
-// córners con remate, fueras de juego, golpes francos, 5 cambios,
-// lesiones y expulsiones DENTRO del partido.
 // ============================================================
 const _ultimoPasador = new Map();
 const CAB_ATAQUE = ["dc", "seg", "ei", "ed", "mp"];
@@ -152,3 +102,95 @@ function tarjetaPorFalta(eqDef, culpable, portador, min, sucesos) {
   if (culpable.amarillas) pAm *= 0.40;     // con amarilla, el jugador se frena y el árbitro es más permisivo
   const pRoja = (portador.y > 80 ? 0.005 : 0.0004) * arb.amarilla;
   if (Math.random() < pRoja) { expulsar(eqDef, culpable, min, sucesos, false); return; }
+  if (Math.random() < pAm) {
+    culpable.amarillas++; eqDef.amarillas++;
+    sucesos.push({ t: "amarilla", min, x: portador.x, y: portador.y, jug: culpable.id, eq: eqDef.club.id });
+    if (culpable.amarillas >= 2) expulsar(eqDef, culpable, min, sucesos, true);
+  }
+}
+
+// ---------- falta, golpe franco y penalti ----------
+function resolverFalta(eqAtk, eqDef, portador, culpable, min, sucesos, marcador, esCasa, balon) {
+  const arb = ARBITRO.actual || { penal: 1 };
+  if (!culpable) return { cambio: true, motivo: "robo", seg: 3, muerto: 0 };
+  culpable.faltas++; eqDef.faltas++; portador.faltasRec++; eqAtk.faltasRec++;
+  const enArea = portador.y > 85 && Math.abs(portador.x - 50) < 22;
+  sucesos.push({ t: "falta", min, x: portador.x, y: portador.y, jug: culpable.id, jug2: portador.id, eq: eqDef.club.id });
+  tarjetaPorFalta(eqDef, culpable, portador, min, sucesos);
+  if (enArea && Math.random() < 0.80 * arb.penal) {
+    const lanz = lanzadorPenalti(eqAtk) || portador;
+    sucesos.push({ t: "penalti", min, x: 50, y: 92, jug: lanz.id, jug2: culpable.id, jug3: portador.id, eq: eqAtk.club.id });
+    ejecutarPenalti(eqAtk, eqDef, lanz, min, sucesos, marcador, esCasa);
+    return { cambio: true, motivo: "penalti", seg: 5, muerto: muertoTras("penalti") };
+  }
+  // golpe franco: conserva el balón el equipo que sufre la falta
+  balon.x = portador.x; balon.y = portador.y;
+  const d = dist(portador.x, portador.y, 50, 100);
+  if (d < 34 && Math.abs(portador.x - 50) < 30) {
+    const lanz = mejorLanzador(eqAtk);
+    if (lanz) {
+      if (d > 15 && d < 30 && Math.random() < 0.48) {
+        const qd = q(lanz.attrs, lanz.fe, "definicion") / 97;
+        const xgF = clamp((0.135 - d * 0.0028) * (0.62 + qd * 0.75), 0.025, 0.15);
+        lanz.x = portador.x; lanz.y = portador.y;
+        const r = disparar(eqAtk, eqDef, lanz, balon, min, sucesos, marcador, esCasa, { xgFijo: xgF, cabeceo: false, tipo: "falta" });
+        return { cambio: r.cambio, motivo: r.motivo, seg: 5, muerto: muertoTras("falta") };
+      }
+      if (Math.random() < 0.55) {
+        const r = balonParado(eqAtk, eqDef, lanz, balon, min, sucesos, marcador, esCasa, "falta", 0);
+        return { cambio: r.cambio, motivo: r.motivo, seg: 6, muerto: muertoTras("falta") };
+      }
+    }
+  }
+  return { cambio: false, motivo: "falta_a_favor", seg: 3, muerto: muertoTras("falta") };
+}
+
+// ---------- balón parado: córner / falta lateral al área ----------
+function ejecutarCorner(eqAtk, eqDef, balon, min, sucesos, marcador, esCasa, prof) {
+  eqAtk.corners++;
+  const lanz = mejorLanzador(eqAtk);
+  sucesos.push({ t: "corner", min, x: Math.random() < 0.5 ? 3 : 97, y: 97, jug: lanz ? lanz.id : null, eq: eqAtk.club.id });
+  if (!lanz) return { cambio: true, motivo: "corner" };
+  return balonParado(eqAtk, eqDef, lanz, balon, min, sucesos, marcador, esCasa, "corner", prof || 0);
+}
+function balonParado(eqAtk, eqDef, lanz, balon, min, sucesos, marcador, esCasa, tipo, prof) {
+  const qc = q(lanz.attrs, lanz.fe, "centro") / 97;
+  const pRemate = clamp(CALIB.pRemateCorner + (qc - 0.7) * 0.5, 0.08, 0.34);
+  if (Math.random() < pRemate) {
+    const rem = elegirRematador(eqAtk, lanz);
+    if (rem) {
+      rem.x = lerpV(rem.x, clamp(50 + rnd(-8, 8), 38, 62), 0.6);
+      rem.y = lerpV(rem.y, rnd(89, 96), 0.7);
+      _ultimoPasador.set(rem.id, lanz);
+      return disparar(eqAtk, eqDef, rem, balon, min, sucesos, marcador, esCasa, { cabeceo: Math.random() < 0.8, prof: (prof || 0) + 1 });
+    }
+  }
+  const desp = elegirPonderado(eqDef.jug.filter(pl => pl.rol !== "por"), pl => Math.pow(q(pl.attrs, pl.fe, "aerial") / 55, 2));
+  if (desp) {
+    desp.despejes++; desp.notaBase += 0.03;
+    sucesos.push({ t: "despeje", min, x: 50, y: 90, jug: desp.id, eq: eqDef.club.id });
+    balon.x = desp.x; balon.y = Math.max(8, desp.y - 20);
+    if (Math.random() < 0.22) eqDef._contraataque = true;
+  }
+  if ((prof || 0) < 2 && Math.random() < 0.10) return ejecutarCorner(eqAtk, eqDef, balon, min, sucesos, marcador, esCasa, (prof || 0) + 1);
+  return { cambio: true, motivo: "despeje" };
+}
+
+// ---------- regate ----------
+function regatear(eqAtk, eqDef, portador, defensor, min, sucesos) {
+  portador.regatesTotal++; eqAtk.regatesTotal++;
+  const p = probRegate(portador, defensor);
+  if (Math.random() < p) {
+    portador.regatesOk++; eqAtk.regatesOk++;
+    portador.notaBase += 0.05;
+    return "ok";
+  }
+  defensor.entradas++; eqDef.entradas++;
+  defensor.notaBase += 0.04;
+  portador.balonesPerdidos++;
+  if (Math.random() < 0.20 * (ARBITRO.actual ? ARBITRO.actual.falta : 1) * (eqDef.local ? 0.92 : 1.04)) return "falta";
+  sucesos.push({ t: "robo", min, x: portador.x, y: portador.y, jug: defensor.id, jug2: portador.id, eq: eqDef.club.id });
+  return "robo";
+}
+
+// ---------- disparo ----------

@@ -1,192 +1,219 @@
-      }
-      resumen.movimientos.push({ id, nombre: c.nombre, de: c.comp, a: destino, tipo: etiqueta });
-      c.comp = destino;
-      c.nivel = COMPETICIONES.find(x => x.id === destino).nivel;
+    JG.tablas[comp.id] = {};
+    for (const id of ids) {
+      JG.tablas[comp.id][id] = { id, nombre: JG.clubes[id].nombre, pj: 0, pg: 0, pe: 0, pp: 0, gf: 0, gc: 0, pts: 0 };
     }
-  };
-  mover(desciendenL1, "L2", "descenso");
-  mover(subenAL1, "L1", "ascenso");
-  mover(subenAL2, "L2", "ascenso");
-  repartirGeo(desciendenL2, ["R1G1","R1G2"], "descenso");
-  repartirGeo(subenAR1, ["R1G1","R1G2"], "ascenso");
-  repartirGeo(desciendenR1, ["R2G1","R2G2","R2G3","R2G4","R2G5"], "descenso");
-
-  reequilibrarLigas();
-
-  // ---- envejecimiento único + evolución ----
-  for (const j of Object.values(JG.jugadores)) {
-    // cesiones: volver al dueño
-    if (j.cedidoDe != null && j.cedidoDe > 0) {
-      const dueno = JG.clubes[j.cedidoDe];
-      const receptor = j.clubId != null && j.clubId > 0 ? JG.clubes[j.clubId] : null;
-      if (receptor && receptor.id !== dueno.id) receptor.plantilla = receptor.plantilla.filter(id => id !== j.id);
-      if (dueno) { dueno.plantilla.push(j.id); j.clubId = dueno.id; }
-      j.cedidoA = null; j.cedidoDe = null;
-    }
-    if (j.historial) j.historial.push({ temporada: JG.temporada, club: j.clubId, media: j.mediaBase, pj: j.pj, goles: j.goles });
-    const varFija = evolucionMedia(j);
-    j.mediaBase = clamp(j.mediaBase + varFija, 40, Math.max(40, Math.min(95, j.potencial)));
-    j.valor = valorDesdeMedia(j.mediaBase, j.edad);
-    j.edad++;
-    j.pj = 0; j.minutos = 0; j.goles = 0; j.asist = 0; j.tarjetasA = 0; j.tarjetasR = 0;
-    j.notas = []; j.notaMedia = 0;
-    j.energia = 100; j.forma = clamp(50 + rnd(-10, 10), 0, 100);
-    j.lesionDias = 0; j.lesionTipo = null; j.sancionPartidos = 0;
-    if (j.contrato > 0) j.contrato = Math.max(0, j.contrato);
-    // fin de contrato
-    if (j.contrato <= 0 && j.clubId != null && j.clubId > 0) {
-      const c = JG.clubes[j.clubId];
-      const enPlantilla = c && c.plantilla.includes(j.id);
-      const perdidos = c ? c.plantilla.filter(id => JG.jugadores[id] && JG.jugadores[id].contrato <= 0).length : 0;
-      const probRenovar = perdidos > 5 ? 0.85 : 0.6;   // si se queda sin plantilla, renueva casi todo
-      if (c && !c.esUsuario && enPlantilla && Math.random() < probRenovar && j.mediaBase >= c.fuerza - 10) {
-        j.contrato = rndInt(2, 4) * DIAS_ANIO;
-      } else if (enPlantilla) {
-        j.clubId = null; j.sueldo = 0; j.contrato = 0;
-        j.cedidoA = null; j.cedidoDe = null;
-        c.plantilla = c.plantilla.filter(id => id !== j.id);
-      }
-    }
-    if (j.clubId == null && j.edad > 38) delete JG.jugadores[j.id];
   }
-
-  // canteranos de 18: promoción o salida (clubes IA), aviso al usuario
   for (const c of Object.values(JG.clubes)) {
-    for (const id of c.cantera.slice()) {
-      const j = JG.jugadores[id];
-      if (!j) { c.cantera = c.cantera.filter(x => x !== id); continue; }
-      if (j.edad >= 18) {
-        if (!c.esUsuario) {
-          if (j.mediaBase >= c.fuerza - 12 || c.plantilla.length < 20) promoverCanterano(c, j, "plantilla");
-          else liberarCanterano(c, j);
-        } else {
-          liberarCanterano(c, j);
-          JG.noticias.push({ dia: JG.dia, temporada: JG.temporada, titulo: j.nombre + " deja la cantera",
-            texto: j.nombre + " cumplió 18 años sin ser promocionado y queda como agente libre." });
-        }
-      }
-    }
+    const tv = ingresosTV(c);
+    registrarMovimiento(c, "Ingresos de TV y patrocinios (inicio de temporada)", tv, "tv");
+    c.presupuestoFichajes = +(Math.max(1, c.presupuestoFichajes * 0.4 + tv * 0.25)).toFixed(2);
+    c.presupuestoSalarial = calcularPresupuestoSalarial(c);
+    c.finanzas.porConcepto = {};
+    c.obras = [];
   }
-  // sanear clubes IA endeudados: VENDER (no liberar) hasta -5M€ como mucho,
-  // respetando siempre un mínimo de 16 jugadores; después reponer con agentes
-  // libres baratos si hiciera falta.
-  for (const c of Object.values(JG.clubes)) {
-    if (c.esUsuario) continue;
-    let guard = 0;
-    while (c.dinero < -5 && guard++ < 10 && c.plantilla.length > 16) {
-      const vendible = c.plantilla.map(id => JG.jugadores[id])
-        .filter(j => j && j.cedidoA == null && !j.cedidoDe)
-        .sort((a, b) => b.valor - a.valor)[0];
-      if (!vendible) break;
-      const compradores = Object.values(JG.clubes).filter(x =>
-        !x.esUsuario && x.id !== c.id && x.nivel <= c.nivel && x.dinero > 25 &&
-        presupuestoDisponible(x) > valorReal(vendible) && x.plantilla.length < 26);
-      if (compradores.length) {
-        ejecutarTraspaso(c, compradores[0], vendible, valorReal(vendible), { sueldo: null, anios: 3 });
-      } else {
-        // sin comprador: bajar sueldo del caro (renovación a la baja)
-        vendible.sueldo = +(vendible.sueldo * 0.5).toFixed(3);
-        break;   // evitar bucles: una renovación a la baja por temporada
-      }
-    }
-    // reponer si el saneamiento dejó la plantilla corta
-    if (c.plantilla.length < 16) rellenarPlantilla(c, 17);
-  }
-
-  evaluarDirectivas(resumen);
-  // relleno final de emergencia para TODOS los clubes (incluido el usuario)
-  for (const c of Object.values(JG.clubes)) {
-    if (c.plantilla.length < 15) {
-      const antes = c.plantilla.length;
-      rellenarPlantilla(c, 16);
-      if (c.esUsuario && c.plantilla.length > antes) {
-        JG.noticias.push({ dia: JG.dia, temporada: JG.temporada, titulo: "Fichajes de urgencia",
-          texto: "La plantilla quedó en " + antes + " jugadores tras el mercado de verano y el club ha incorporado " + (c.plantilla.length - antes) + " refuerzos de emergencia." });
-      }
-    }
-  }
-  JG.temporada++;
-  iniciarTemporada();
-  return resumen;
+  fijarObjetivos();
+  iniciarCopa();
+  JG.supercopaPendiente = false;
+  JG.transferencias = JG.transferencias || [];
+  JG.ofertasRecibidas = JG.ofertasRecibidas || [];
+  caducarOfertasRecibidas();
+  JG._mediaEstrellas = null;   // recalcular estrellas
+  JG.noticias.push({ dia: JG.dia, temporada: JG.temporada, titulo: "Empieza la temporada " + nombreTemporada(JG.temporada),
+    texto: "Nuevos calendarios con jornadas en fechas aleatorias, mercado abierto hasta el día 30 y Copa del Rey en el horizonte." });
 }
 
-function premiosIndividuales() {
-  const premios = { pichichi: null, mejorJoven: null, porComp: {} };
-  const jugadores = Object.values(JG.jugadores).filter(j => j.pj >= 10);
-  const goleadores = jugadores.slice().sort((a, b) => b.goles - a.goles);
-  if (goleadores.length) premios.pichichi = { id: goleadores[0].id, nombre: goleadores[0].nombre, goles: goleadores[0].goles };
-  const jovenes = jugadores.filter(j => j.edad <= 21).sort((a, b) => b.notaMedia - a.notaMedia);
-  if (jovenes.length) premios.mejorJoven = { id: jovenes[0].id, nombre: jovenes[0].nombre, nota: +jovenes[0].notaMedia.toFixed(1) };
+function nuevaPartida(config) {
+  CONT._pid = 1; CONT._cid = 1; CONT._tid = 1;
+  JG.jugadores = {};
+  JG.clubes = {};
+  JG.transferencias = [];
+  JG.ofertasRecibidas = [];
+  JG.noticias = [];
+  JG.temporada = 1;
+  JG.dificultad = config.dificultad || "normal";
   for (const comp of COMPETICIONES) {
-    const idsClub = new Set(Object.values(JG.clubes).filter(cl => cl.comp === comp.id).map(cl => cl.id));
-    const g = jugadores.filter(j => j.clubId != null && idsClub.has(j.clubId))
-      .sort((a, b) => b.goles - a.goles).slice(0, 3)
-      .map(j => ({ id: j.id, nombre: j.nombre, goles: j.goles, club: j.clubId }));
-    if (g.length) premios.porComp[comp.id] = g;
+    for (const def of EQUIPOS_POR_COMP[comp.id]) nuevoClub(def, comp.id);
   }
-  return premios;
-}
-function fijarObjetivos() {
   for (const c of Object.values(JG.clubes)) {
-    const tam = clasificacion(c.comp).length || 20;
-    const fuerzaRel = c.fuerza - (c.nivel === 1 ? 80 : c.nivel === 2 ? 66 : 59);
-    let objetivo;
-    if (fuerzaRel > 5) objetivo = { tipo: "titulo", texto: "luchar por el título", umbral: 3 };
-    else if (fuerzaRel > 0) objetivo = { tipo: "arriba", texto: "clasificarse en la parte alta", umbral: Math.ceil(tam * 0.25) };
-    else if (fuerzaRel > -5) objetivo = { tipo: "mitad", texto: "quedar en la mitad de la tabla", umbral: Math.ceil(tam * 0.55) };
-    else objetivo = { tipo: "salvacion", texto: "mantener la categoría", umbral: tam - 3 };
-    c.directiva.objetivo = objetivo;
-  }
-}
-function evaluarDirectivas(resumen) {
-  for (const c of Object.values(JG.clubes)) {
-    const orden = clasificacion(c.comp);
-    const pos = orden.findIndex(e => e.id === c.id) + 1;
-    const obj = c.directiva.objetivo;
-    if (!pos || !obj) continue;
-    const cumplido = pos <= obj.umbral;
-    if (c.esUsuario) {
-      const delta = cumplido ? 10 + (obj.umbral - pos) : -(6 + (pos - obj.umbral) * 0.8);
-      c.directiva.confianza = clamp(c.directiva.confianza + delta, 0, 100);
-      if (c.directiva.confianza <= 20) {
-        JG.noticias.push({ dia: JG.dia, temporada: JG.temporada, titulo: "⚠️ La directiva está muy molesta",
-          texto: "El presidente " + c.directiva.presidente + " amenaza con destituirte si no mejoran los resultados." });
-      }
-    } else {
-      c.reputacion = clamp(c.reputacion + (cumplido ? 3 : -4) + (pos === 1 ? 8 : 0), 5, 95);
+    if (c.filialDe) {
+      const padre = Object.values(JG.clubes).find(p => p.nombre === c.filialDe);
+      if (!padre) continue;
+      // con varios filiales reales (Castilla + Real Madrid C), el
+      // filial PRINCIPAL es el de categoría más alta (nivel más bajo)
+      const actual = padre.filialId ? JG.clubes[padre.filialId] : null;
+      if (!actual || c.nivel < actual.nivel) padre.filialId = c.id;
     }
-    resumen.variaciones.push({ id: c.id, nombre: c.nombre, pos, objetivo: obj.texto, cumplido, confianza: c.directiva.confianza });
+  }
+  // v2.0: filial para TODOS los clubes de nivel 1-2 sin filial propio.
+  // Los filiales reales (31) ya están enlazados. Los que faltan se
+  // generan como filial "amistoso": existe para la gestión (subir,
+  // bajar, ceder, cantera) pero NO compite en liga, para no alterar
+  // los tamaños reales de las categorías.
+  for (const c of Object.values(JG.clubes)) {
+    if (c.nivel > 3 || c.filialId || c.filialDe) continue;
+    const nombreFil = (c.nombre.length > 18 ? c.nombre.split(" ")[0] : c.nombre) + " B";
+    let nFinal = nombreFil, k = 2;
+    while (Object.values(JG.clubes).some(x => x.nombre === nFinal)) nFinal = nombreFil + " " + (k++);
+    const def = [nFinal, c.ciudad, "Ciudad Deportiva " + c.nombre.split(" ")[0], 3, 1, Math.max(50, c.fuerza - 14), c.nombre, c.ccaa];
+    const fil = nuevoClub(def, c.nivel === 1 ? "R1G1" : c.nivel === 2 ? "R2G1" : "R2G1");
+    fil.inventado = true;
+    fil.plantillaGenerada = true;
+    fil.soloGestion = true;          // compite en nada: existe para la gestión
+    fil.nivel = c.nivel + 2;         // nivel deportivo aproximado del filial
+    generarPlantilla(fil, 18);
+    generarCantera(fil, 8);
+    fil.tactica.formacion = c.tactica.formacion;
+    c.filialId = fil.id;
+  }
+  // plantillas: reales en L1 + Barça Atlètic; procedurales en el resto.
+  // Las cesiones reales pueden dejar clubes de 2ª División con pocos jugadores:
+  // rellenar hasta un mínimo con procedurales marcados (plantillaGenerada=true).
+  cargarPlantillasReales();
+  for (const c of Object.values(JG.clubes)) {
+    if (c.plantilla.length === 0) {
+      generarPlantilla(c, c.nivel === 1 ? 22 : 20);
+    } else if (c.plantilla.length < 18 && c.nivel <= 2) {
+      // completar por posiciones que falten
+      rellenarPlantilla(c, 20);
+    }
+    if (c.cantera.length === 0) generarCantera(c, 11);   // ~11 iniciales (feedback)
+  }
+  // ~100 agentes libres al empezar (feedback: mercado de libres con contenido)
+  generarLibresIniciales();
+  // v2.4: entrenadores para todo el mundo + capitanes
+  asignarEntrenadoresMundo();
+  for (const c of Object.values(JG.clubes)) elegirCapitanes(c);
+  if (config.sustituirNombreClub && config.nombreEquipoInventado) {
+    const objetivo = Object.values(JG.clubes).find(c => c.nombre === config.sustituirNombreClub);
+    if (objetivo) {
+      const inventado = sustituirPorInventado(objetivo.id, config.nombreEquipoInventado, config.ciudadInventada || "Villa Nueva", config.ccaaInventada);
+      config.equipoUsuario = inventado.id;
+    }
+  }
+  if (config.equipoUsuario == null && config.equipoUsuarioNombre) {
+    const club = Object.values(JG.clubes).find(c => c.nombre === config.equipoUsuarioNombre);
+    if (club) config.equipoUsuario = club.id;
+  }
+  if (config.equipoUsuario != null) {
+    JG.clubes[config.equipoUsuario].esUsuario = true;
+    JG.clubUsuario = config.equipoUsuario;
+    if (JG.dificultad === "dificil") JG.clubes[config.equipoUsuario].directiva.confianza = 50;
+    else if (JG.dificultad === "facil") JG.clubes[config.equipoUsuario].directiva.confianza = 80;
+  }
+  iniciarTemporada();
+}
+
+function sustituirPorInventado(clubId, nombre, ciudad, ccaaInv) {
+  const c = JG.clubes[clubId];
+  for (const id of c.plantilla) JG.jugadores[id].clubId = null;
+  c.plantilla = [];
+  for (const id of c.cantera) JG.jugadores[id].clubId = null;
+  c.cantera = [];
+  c.nombre = nombre;
+  c.ciudad = ciudad;
+  c.ccaa = ccaaInv || "Madrid";
+  c.estadio = { nombre: "Estadio " + ciudad, aforo: Math.max(5000, Math.round(c.estadio.aforo * 0.8)), nivel: 1 };
+  c.inventado = true;
+  c.esUsuario = true;
+  c.plantillaGenerada = true;
+  c.colores = ["#" + Math.floor(Math.random() * 0xffffff).toString(16).padStart(6, "0").toUpperCase(),
+               "#" + Math.floor(Math.random() * 0xffffff).toString(16).padStart(6, "0").toUpperCase()];
+  generarPlantilla(c, 20);
+  generarCantera(c, 11);
+  return c;
+}
+
+// ---------- acciones del usuario ----------
+function ponerTransferible(clubId, jugadorId, estado) {
+  const j = JG.jugadores[jugadorId];
+  if (!j || j.clubId !== clubId) return { ok: false, msg: "No encontrado." };
+  j.transferible = estado;
+  return { ok: true, msg: j.nombre + (estado ? " marcado como transferible." : " retirado del mercado.") };
+}
+function renovarJugador(clubId, jugadorId, anios, sueldo) {
+  const c = JG.clubes[clubId];
+  const j = JG.jugadores[jugadorId];
+  if (!c || !j) return { ok: false, msg: "No encontrado." };
+  // v2.1: también se renueva a jugadores del FILIAL propio (no es fichaje)
+  const esMio = j.clubId === clubId || (c.filialId && j.clubId === c.filialId);
+  if (!esMio) return { ok: false, msg: "No es jugador de tu club." };
+  // el mínimo de sueldo lo marca el club donde juega (el filial paga menos)
+  const clubReal = JG.clubes[j.clubId];
+  const min = sueldoDesdeMedia(j.mediaBase, clubReal ? clubReal.nivel : c.nivel, j.mediaBase >= 85);
+  const pide = min * (j.contrato <= DIAS_ANIO * 0.5 ? 1.15 : 1.0) * (j.edad > 32 ? 0.8 : 1);
+  const nuevaMasa = masaSalarialAnual(c) - j.sueldo + sueldo;
+  if (nuevaMasa > c.presupuestoSalarial) {
+    return { ok: false, msg: "La renovación supera tu presupuesto salarial (" + fmtM(c.presupuestoSalarial) + "/año)." };
+  }
+  if (sueldo >= pide) {
+    j.sueldo = sueldo;
+    j.contrato = anios * DIAS_ANIO;
+    j.moral = clamp(j.moral + 0.5, 0, 10);
+    return { ok: true, msg: j.nombre + " renueva " + anios + " año(s) por " + fmtM(sueldo) + "/año." };
+  }
+  return { ok: false, msg: j.nombre + " pide al menos " + fmtM(pide) + "/año.", pide: +pide.toFixed(2) };
+}
+function promoverCanteranoUsuario(clubId, jugadorId, destino) {
+  const c = JG.clubes[clubId];
+  const j = JG.jugadores[jugadorId];
+  if (!c || !j) return { ok: false, msg: "No encontrado." };
+  if (!c.cantera.includes(jugadorId)) return { ok: false, msg: "No está en tu cantera." };
+  if (j.edad < 16) return { ok: false, msg: "Debe tener al menos 16 años." };
+  if (destino === "filial") {
+    if (!c.filialId || !JG.clubes[c.filialId]) return { ok: false, msg: "Tu club no tiene filial en el juego." };
+    c.cantera = c.cantera.filter(id => id !== jugadorId);
+    const fil = JG.clubes[c.filialId];
+    j.canterano = false;
+    j.contrato = rndInt(2, 4) * DIAS_ANIO;
+    fil.plantilla.push(jugadorId);
+    j.clubId = fil.id;
+    j.sueldo = sueldoDesdeMedia(j.mediaBase, fil.nivel, false);
+    return { ok: true, msg: j.nombre + " promocionado al filial (" + fil.nombre + ")." };
+  }
+  c.cantera = c.cantera.filter(id => id !== jugadorId);
+  j.canterano = false;
+  j.contrato = rndInt(2, 4) * DIAS_ANIO;
+  c.plantilla.push(jugadorId);
+  j.sueldo = sueldoDesdeMedia(j.mediaBase, c.nivel, false);
+  return { ok: true, msg: j.nombre + " promocionado al primer equipo." };
+}
+function promoverCanterano(club, j, destino) {
+  club.cantera = club.cantera.filter(id => id !== j.id);
+  j.canterano = false;
+  j.contrato = rndInt(2, 4) * DIAS_ANIO;
+  if (destino === "filial" && club.filialId && JG.clubes[club.filialId]) {
+    const fil = JG.clubes[club.filialId];
+    fil.plantilla.push(j.id);
+    j.clubId = fil.id;
+    j.sueldo = sueldoDesdeMedia(j.mediaBase, fil.nivel, false);
+  } else {
+    club.plantilla.push(j.id);
+    j.clubId = club.id;
+    j.sueldo = sueldoDesdeMedia(j.mediaBase, club.nivel, false);
   }
 }
-
-function gruposDeNivel(nivel) {
-  if (nivel === 3) return ["R1G1","R1G2"];
-  if (nivel === 4) return ["R2G1","R2G2","R2G3","R2G4","R2G5"];
-  return null;
+function liberarCanterano(club, j) {
+  club.cantera = club.cantera.filter(id => id !== j.id);
+  j.clubId = null;
+  j.contrato = 0;
+  j.sueldo = 0;
+  j.canterano = false;
 }
-function reequilibrarLigas() {
-  // ESTRATEGIA POR NIVELES (determinista):
-  // 1) Ajustar filiales (siempre por debajo del padre).
-  // 2) Por cada nivel de 1 a 4, ajustar el TOTAL de clubes del nivel al
-  //    tamaño requerido (20 + 22 + 40 + 90 = 172):
-  //      - sobra: bajar al último clasificado no filial-conflictivo
-  //      - falta: subir al mejor clasificado de la categoría inferior
-  // 3) Repartir los grupos RFEF por CCAA manteniendo sus tamaños exactos.
-  // 4) Verificación final grupo a grupo.
-  const meta = { L1: 20, L2: 22, R1G1: 20, R1G2: 20, R2G1: 18, R2G2: 18, R2G3: 18, R2G4: 18, R2G5: 18 };
-  const contar = (g) => Object.values(JG.clubes).filter(c => c.comp === g && !c.soloGestion).length;
-  const nivelDe = (g) => COMPETICIONES.find(x => x.id === g).nivel;
-  const ordenMerito = (g) => clasificacion(g).map(e => e.id);
 
-  // ---- 1) filiales ----
-  for (let guard = 0; guard < 6; guard++) {
-    let movido = false;
-    for (const fil of Object.values(JG.clubes)) {
-      if (!fil.filialDe || fil.soloGestion) continue;
-      const padre = Object.values(JG.clubes).find(p => p.nombre === fil.filialDe);
-      if (!padre || fil.nivel > padre.nivel) continue;
-      const nivelDestino = padre.nivel + 1;
-      if (nivelDestino > 4) {
-        if (padre.nivel === 4 && fil.comp === padre.comp) {
-          const otros = gruposDeNivel(4).filter(g => g !== padre.comp && contar(g) < meta[g]);
-          if (otros.length) { fil.comp = otros[0]; movido = true; }
+// ---------- validador ----------
+function validarEstado() {
+  const errores = [];
+  validarEstado._avisos = [];
+  const enPlantillas = {};
+  for (const c of Object.values(JG.clubes)) {
+    for (const id of c.plantilla) {
+      if (enPlantillas[id] != null && enPlantillas[id] !== c.id) errores.push("Jugador " + id + " en dos plantillas (" + JG.clubes[enPlantillas[id]].nombre + " y " + c.nombre + ")");
+      enPlantillas[id] = c.id;
+    }
+    for (const id of c.cantera) {
+      if (enPlantillas[id] != null) errores.push("Canterano " + id + " duplicado en " + JG.clubes[enPlantillas[id]].nombre + " y " + c.nombre);
+      enPlantillas[id] = c.id;
+    }
+  }
+  for (const j of Object.values(JG.jugadores)) {
+    if (j.clubId != null && j.clubId > 0 && enPlantillas[j.id] !== j.clubId) {

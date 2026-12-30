@@ -1,9 +1,9 @@
 {
  "core": [
-  "core/tactica.00.js",
   "core/extras_fila.00.js",
   "core/data_real.00.js",
-  "core/data_real.01.js"
+  "core/data_real.01.js",
+  "core/tactica.00.js"
  ],
  "datos": [
   "datos/plantillas27.00.js",
@@ -55,13 +55,13 @@
   "motor/motor_partido.02.js",
   "motor/motor_partido.03.js",
   "motor/motor_partido.04.js",
-  "motor/motor_partido.05.js",
-  "motor/motor_partido.06.js"
+  "motor/motor_partido.05.js"
  ],
  "sim": [
   "sim/engine.00.js",
   "sim/engine.01.js",
-  "sim/engine.02.js"
+  "sim/engine.02.js",
+  "sim/engine.03.js"
  ],
  "liga": [
   "liga/engine2.00.js",
@@ -76,9 +76,7 @@
   "liga/engine2.09.js",
   "liga/engine2.10.js",
   "liga/engine2.11.js",
-  "liga/engine2.12.js",
-  "liga/engine2.13.js",
-  "liga/engine2.14.js"
+  "liga/engine2.12.js"
  ],
  "ui": [
   "ui/ui.00.js",
@@ -100,9 +98,7 @@
   "ui/ui.16.js",
   "ui/ui.17.js",
   "ui/ui.18.js",
-  "ui/ui.19.js",
-  "ui/ui.20.js",
-  "ui/ui.21.js"
+  "ui/ui.19.js"
  ],
  "extras": [
   "extras/desarrollo.00.js",
@@ -115,7 +111,6 @@
   "extras/prensa.01.js",
   "extras/prensa.02.js",
   "extras/prensa.03.js",
-  "extras/prensa.04.js",
   "extras/rumores.00.js",
   "extras/rumores.01.js",
   "extras/rumores.02.js"

@@ -1,213 +1,170 @@
-        }
-        continue;
-      }
-      const grupos = gruposDeNivel(nivelDestino);
-      if (grupos) {
-        const destino = grupos.reduce((best, g) =>
-          Object.values(JG.clubes).filter(x => x.comp === g && x.ccaa === fil.ccaa).length * 3 - contar(g) * 0.5
-          > Object.values(JG.clubes).filter(x => x.comp === best && x.ccaa === fil.ccaa).length * 3 - contar(best) * 0.5 ? g : best, grupos[0]);
-        if (destino !== fil.comp) { fil.comp = destino; fil.nivel = nivelDestino; movido = true; }
-      } else if (nivelDestino === 2 && fil.comp !== "L2") {
-        fil.comp = "L2"; fil.nivel = 2; movido = true;
-      }
-    }
-    if (!movido) break;
-  }
-
-  // ---- 2) ajuste por niveles de arriba abajo ----
-  const totalNivel = (n) => Object.values(JG.clubes).filter(c => c.nivel === n && !c.soloGestion).length;
-  const metaNivel = { 1: 20, 2: 22, 3: 40, 4: 90 };
-  for (const nivel of [1, 2, 3]) {
-    let guard = 0;
-    // sobra en el nivel: bajar al peor
-    while (totalNivel(nivel) > metaNivel[nivel] && guard++ < 30) {
-      const grupos = nivel === 1 ? ["L1"] : nivel === 2 ? ["L2"] : ["R1G1","R1G2"];
-      // elegir el club peor clasificado de todo el nivel (último de la peor tabla)
-      let victima = null;
-      for (const g of grupos) {
-        const orden = ordenMerito(g);
-        for (let i = orden.length - 1; i >= 0; i--) {
-          const c = JG.clubes[orden[i]];
-          if (!c || c.nivel !== nivel || c.soloGestion) continue;
-          const padre = c.filialDe ? Object.values(JG.clubes).find(p => p.nombre === c.filialDe) : null;
-          if (padre && nivel + 1 <= padre.nivel) continue;   // conflicto filial
-          victima = c; break;
-        }
-        if (victima) break;
-      }
-      if (!victima) break;
-      // destino: grupo del nivel+1 con hueco (por CCAA)
-      const gruposDest = nivel + 1 === 2 ? ["L2"] : gruposDeNivel(nivel + 1);
-      let destino = gruposDest[0];
-      if (gruposDest.length > 1) {
-        destino = gruposDest.reduce((best, g) =>
-          Object.values(JG.clubes).filter(x => x.comp === g && x.ccaa === victima.ccaa).length * 3 - contar(g) * 0.5
-          > Object.values(JG.clubes).filter(x => x.comp === best && x.ccaa === victima.ccaa).length * 3 - contar(best) * 0.5 ? g : best, gruposDest[0]);
-      }
-      victima.comp = destino;
-      victima.nivel = nivel + 1;
-    }
-    guard = 0;
-    // falta en el nivel: subir al mejor de la inferior
-    while (totalNivel(nivel) < metaNivel[nivel] && guard++ < 30) {
-      const grupos = nivel === 1 ? ["L1"] : nivel === 2 ? ["L2"] : ["R1G1","R1G2"];
-      const gruposAbajo = nivel === 1 ? ["L2"] : nivel === 2 ? ["R1G1","R1G2"] : gruposDeNivel(4);
-      let mejorCand = null, mejorPts = -1;
-      for (const g of gruposAbajo) {
-        for (const id of ordenMerito(g)) {
-          const c = JG.clubes[id];
-          if (!c || c.nivel !== nivel + 1 || c.soloGestion) continue;
-          const e = JG.tablas[g] && JG.tablas[g][id];
-          const pts = e ? e.pts : 0;
-          if (pts <= mejorPts) continue;
-          if (c.filialDe) {
-            const padre = Object.values(JG.clubes).find(p => p.nombre === c.filialDe);
-            if (padre && nivel <= padre.nivel) continue;
-          }
-          mejorCand = c; mejorPts = pts;
-        }
-      }
-      if (!mejorCand) break;
-      const destino = grupos.reduce((best, g) => contar(g) < contar(best) ? g : best, grupos[0]);
-      mejorCand.comp = destino;
-      mejorCand.nivel = nivel;
+      errores.push("Jugador " + j.nombre + ": clubId " + j.clubId + " ≠ plantilla " + enPlantillas[j.id]);
     }
   }
-
-  // ---- 3) reparto de grupos RFEF por CCAA (tamaños exactos) ----
-  for (const nivel of [3, 4]) {
-    const grupos = gruposDeNivel(nivel);
-    const metaG = nivel === 3 ? 20 : 18;
-    let guard = 0;
-    while (guard++ < 40) {
-      const tams = grupos.map(g => contar(g));
-      if (tams.every(t => t === metaG)) break;
-      const iMax = tams.indexOf(Math.max(...tams)), iMin = tams.indexOf(Math.min(...tams));
-      if (iMax === iMin || tams[iMax] <= metaG) break;
-      const miembros = Object.values(JG.clubes).filter(c => c.comp === grupos[iMax]);
-      const candidato = miembros.slice().sort((a, b) =>
-        miembros.filter(x => x.ccaa === a.ccaa).length - miembros.filter(x => x.ccaa === b.ccaa).length)[0];
-      if (!candidato) break;
-      candidato.comp = grupos[iMin];
+  for (const c of Object.values(JG.clubes)) {
+    if (c.soloGestion) continue;   // clubes de fondo (canteras externas, filiales inventados): no se simulan
+    if (c.plantilla.length < 13) errores.push(c.nombre + ": plantilla con solo " + c.plantilla.length + " jugadores");
+    const alin = alineacion(c);
+    if (alin.once.length !== 11) errores.push(c.nombre + ": alineación con " + alin.once.length + " jugadores");
+  }
+  const muestra = JG.resultados.slice(-30);
+  for (const r of muestra) {
+    const gc = r.eventos.filter(e => e.tipo === "gol" && e.esCasa).length;
+    const gf = r.eventos.filter(e => e.tipo === "gol" && !e.esCasa).length;
+    if (gc !== r.gC || gf !== r.gF) errores.push("Partido " + r.id + ": " + r.gC + "-" + r.gF + " ≠ goles " + gc + "-" + gf);
+  }
+  const meta = { L1: 20, L2: 22, R1G1: 20, R1G2: 20, R2G1: 18, R2G2: 18, R2G3: 18, R2G4: 18, R2G5: 18 };
+  for (const k in meta) {
+    const n = Object.values(JG.clubes).filter(c => c.comp === k && !c.soloGestion).length;
+    if (n !== meta[k]) errores.push(k + ": " + n + " equipos (esperados " + meta[k] + ")");
+  }
+  for (const fil of Object.values(JG.clubes)) {
+    if (!fil.filialDe) continue;
+    const padre = Object.values(JG.clubes).find(p => p.nombre === fil.filialDe);
+    if (!padre) continue;
+    if (padre.nivel === 4 && fil.nivel === 4) {
+      if (fil.comp === padre.comp) errores.push("Filial " + fil.nombre + " en el MISMO grupo que " + padre.nombre);
+    } else if (fil.nivel <= padre.nivel) {
+      errores.push("Filial " + fil.nombre + " (nivel " + fil.nivel + ") no está por debajo de " + padre.nombre + " (nivel " + padre.nivel + ")");
     }
   }
-
-  // ---- 4) verificación grupo a grupo (garantía) ----
-  for (let guard = 0; guard < 40; guard++) {
-    const grupos = ["L1","L2","R1G1","R1G2","R2G1","R2G2","R2G3","R2G4","R2G5"];
-    const conExceso = grupos.filter(g => contar(g) > meta[g]);
-    const conHueco = grupos.filter(g => contar(g) < meta[g]);
-    if (!conExceso.length || !conHueco.length) break;
-    const destino = conHueco[0];
-    const origen = conExceso.reduce((best, g) =>
-      Math.abs(nivelDe(g) - nivelDe(destino)) < Math.abs(nivelDe(best) - nivelDe(destino)) ? g : best, conExceso[0]);
-    const orden = ordenMerito(origen);
-    let movido = null;
-    for (let i = orden.length - 1; i >= 0; i--) {
-      const c = JG.clubes[orden[i]];
-      const padre = c.filialDe ? Object.values(JG.clubes).find(p => p.nombre === c.filialDe) : null;
-      if (padre && nivelDe(destino) <= padre.nivel) continue;
-      movido = c; break;
+  for (const c of Object.values(JG.clubes)) {
+    if (c.dinero < -50) errores.push(c.nombre + ": deuda extrema " + fmtM(c.dinero));
+  }
+  // ---- v2.8 AUD-005: verificación por subsistemas ----
+  // (los problemas críticos van a errores[]; los cosméticos a avisos)
+  validarEstadoSubsistemas(errores, validarEstado._avisos, enPlantillas);
+  return errores;
+}
+// v2.8 AUD-005: checks por subsistema. errores = bloqueantes, avisos = revisar.
+function validarEstadoSubsistemas(errores, avisos, enPlantillas) {
+  // 1) contratos: sin números absurdos
+  let sinContrato = 0;
+  for (const j of Object.values(JG.jugadores)) {
+    const enPlantillaActiva = enPlantillas[j.id] != null && !JG.clubes[enPlantillas[j.id]].soloGestion;
+    if (enPlantillaActiva) {
+      // -1 = cantera latente sin debutar (válido); null/negativo otro/6+ años = error
+      if (j.contrato == null || j.contrato < -1 || j.contrato > DIAS_ANIO * 6) {
+        errores.push("Jugador " + j.nombre + ": contrato inválido (" + j.contrato + ")");
+      }
+      if (j.contrato === 0) sinContrato++;
     }
-    if (!movido) break;
-    movido.comp = destino;
-    movido.nivel = nivelDe(destino);
+    // los sub-16 solo existen en cantera (válido); 46+ sería dato corrupto
+    if (j.edad == null || j.edad < 12 || j.edad > 45) avisos.push("Jugador " + j.nombre + ": edad sospechosa (" + j.edad + ")");
+    if (j.mediaBase == null || j.mediaBase < 30 || j.mediaBase > 99) avisos.push("Jugador " + j.nombre + ": media fuera de rango (" + j.mediaBase + ")");
+  }
+  if (sinContrato > 5) avisos.push(sinContrato + " jugadores con plantilla activa con contrato a 0");
+  // 2) cesiones: coherencia cedidoA/cedidoDe
+  for (const j of Object.values(JG.jugadores)) {
+    if (typeof j.cedidoA === "number" && j.cedidoA > 0) {
+      const destino = JG.clubes[j.cedidoA];
+      if (!destino) errores.push("Cesión de " + j.nombre + ": club destino inexistente");
+      else if (!destino.plantilla.includes(j.id)) errores.push("Cesión de " + j.nombre + ": no está en la plantilla de " + destino.nombre);
+    }
+    if (typeof j.cedidoDe === "number" && j.cedidoDe > 0) {
+      const dueño = JG.clubes[j.cedidoDe];
+      if (!dueño) errores.push("Cesión de " + j.nombre + ": dueño inexistente");
+      else if (dueño.plantilla.includes(j.id)) avisos.push(j.nombre + ": sigue en plantilla de su dueño " + dueño.nombre + " estando cedido");
+    }
+  }
+  // 3) rumores: referencias y estados coherentes (v2.8)
+  if (JG.prensa && Array.isArray(JG.prensa.rumores)) {
+    for (const r of JG.prensa.rumores) {
+      if (r.jugadorId != null && !JG.jugadores[r.jugadorId]) {
+        errores.push("Rumor " + r.id + ": jugador inexistente (" + r.jugadorId + ")");
+      }
+      if (r.clubId != null && !JG.clubes[r.clubId]) avisos.push("Rumor " + r.id + ": club inexistente (" + r.clubId + ")");
+      if (r.credibilidad == null || r.credibilidad < 0 || r.credibilidad > 100) errores.push("Rumor " + r.id + ": credibilidad fuera de rango");
+      // nota: r.dia es el día DENTRO de la temporada del rumor; tras
+      // finDeTemporada los rumores históricos pueden tener dia > JG.dia
+      // (solo aplica a vivos de la temporada actual)
+      const estaVivo = !["confirmado","desmentido","caducado","cerrado","reconciliado"].includes(r.estado);
+      if (r.dia == null || (estaVivo && r.temporada === JG.temporada && r.dia > JG.dia)) {
+        errores.push("Rumor " + r.id + ": fecha futura (" + r.dia + " > " + JG.dia + ")");
+      }
+    }
+    // sin efectos económicos de rumores cerrados (regla de oro v2.8)
+    const vivosJug = new Set(JG.prensa.rumores.filter(r => !["confirmado","desmentido","caducado","cerrado","reconciliado"].includes(r.estado)).map(r => r.jugadorId));
+    for (const j of Object.values(JG.jugadores)) {
+      if ((j._precioEndurecido != null || j._extraSalario != null) && !vivosJug.has(j.id)) {
+        errores.push("Jugador " + j.nombre + ": efectos de rumor activos sin rumor vivo");
+      }
+    }
+  }
+  // 4) calendario: jornadas jugadas dentro de rango
+  for (const comp of COMPETICIONES) {
+    const jugadas = JG.jornadas[comp.id] || 0;
+    if (jugadas > comp.jornadas) errores.push(comp.id + ": " + jugadas + " jornadas jugadas de " + comp.jornadas);
+    const plan = JG.plan[comp.id];
+    if (plan && plan.some(d => d == null || d <= 0 || d > DIAS_TEMPORADA)) {
+      avisos.push(comp.id + ": día de jornada fuera de rango");
+    }
+  }
+  // 5) estadísticas de jugadores: coherencia básica con partidos
+  for (const j of Object.values(JG.jugadores)) {
+    if (j.goles < 0 || j.asist < 0 || j.minutos < 0 || j.pj < 0) {
+      errores.push("Jugador " + j.nombre + ": estadísticas negativas");
+    }
+    if (j.pj > 0 && j.minutos === 0 && j.clubId === JG.clubUsuario) {
+      avisos.push(j.nombre + ": " + j.pj + " partidos con 0 minutos");
+    }
+  }
+  // 6) IDs: sin duplicados (el generador global es compartido)
+  const vistos = new Set();
+  for (const j of Object.values(JG.jugadores)) {
+    if (vistos.has(j.id)) errores.push("ID de jugador duplicado: " + j.id);
+    vistos.add(j.id);
+  }
+  // 7) prensa: periodistas con confianza/relación en rango
+  if (JG.prensa && JG.prensa.periodistas) {
+    for (const [pid, per] of Object.entries(JG.prensa.periodistas)) {
+      if (per.con != null && (per.con < 0 || per.con > 100)) errores.push("Periodista " + pid + ": confianza fuera de rango (" + per.con + ")");
+    }
   }
 }
-
-function evolucionMedia(j) {
-  const minJugados = j.minutos > 900 ? 15 : j.minutos > 300 ? 5 : j.pj >= 5 ? 3 : 0;
-  let d = 0;
-  if (j.edad <= 21) d = minJugados >= 15 ? rnd(1, 3.5) : minJugados >= 5 ? rnd(0.5, 2) : rnd(-0.5, 1.2);
-  else if (j.edad <= 24) d = minJugados >= 15 ? rnd(0.5, 2.2) : minJugados >= 5 ? rnd(0, 1.5) : rnd(-0.5, 0.5);
-  else if (j.edad <= 28) d = minJugados >= 10 ? rnd(-0.3, 1.2) : rnd(-1, 0.5);
-  else if (j.edad <= 31) d = minJugados >= 10 ? rnd(-1.5, 0.6) : rnd(-2, 0);
-  else d = minJugados >= 10 ? rnd(-3, 0) : rnd(-3.5, -0.5);
-  if (j.mediaBase >= j.potencial) d = Math.min(d, 0);
-  if (j.notaMedia >= 7.2 && j.pj >= 10) d += 0.8;
-  if (j.notaMedia < 5.8 && j.pj >= 10) d -= 0.8;
-  return Math.round(d);
-}
+// (v3.3 migración ES) validarEstado._avisos se inicializa DENTRO de la
+// función (línea de reset); la asignación top-level redundante se retiró
+// porque los módulos ES no permiten escribir imports en top-level.
 
 // ============================================================
-// ARRANQUE DE TEMPORADA E INICIO DE PARTIDA
+// v1.4 — ENTRENAMIENTOS INDIVIDUALES
+// Cada jugador tiene un foco de entrenamiento:
+//   fisico | tecnico | defensivo | ofensivo | forma | recuperacion | ninguno
+// Los focos de cualidad suben atributos despacio (con techo en el potencial),
+// "forma" sube la forma (0-100%), "recuperacion" recupera energía extra.
+// El entrenamiento consume energía salvo "recuperacion", que la repone.
 // ============================================================
-function iniciarTemporada() {
-  JG.dia = 1;
-  JG.resultados = [];
-  JG.resultadosPlayoff = [];
-  JG.tablas = {};
-  JG.calendarios = {};
-  JG.jornadas = {};
-  JG.plan = planificarTemporada();     // días ALEATORIOS por jornada (feedback usuario)
-  for (const comp of COMPETICIONES) {
-    const ids = Object.values(JG.clubes).filter(c => c.comp === comp.id && !c.soloGestion).map(c => c.id);
-    if (ids.length < 2) continue;
-    const ida = generarCalendario(ids);
-    const vuelta = ida.map(jor => jor.map(p => [p[1], p[0]]));
-    // barajar el orden de las jornadas de ida y vuelta para más variedad
-    for (const bloq of [ida, vuelta]) {
-      for (let i = bloq.length - 1; i > 0; i--) {
-        const k = Math.floor(Math.random() * (i + 1));
-        [bloq[i], bloq[k]] = [bloq[k], bloq[i]];
-      }
-    }
-    JG.calendarios[comp.id] = ida.concat(vuelta);
-    JG.jornadas[comp.id] = 0;
-    JG.tablas[comp.id] = {};
-    for (const id of ids) {
-      JG.tablas[comp.id][id] = { id, nombre: JG.clubes[id].nombre, pj: 0, pg: 0, pe: 0, pp: 0, gf: 0, gc: 0, pts: 0 };
-    }
-  }
-  for (const c of Object.values(JG.clubes)) {
-    const tv = ingresosTV(c);
-    registrarMovimiento(c, "Ingresos de TV y patrocinios (inicio de temporada)", tv, "tv");
-    c.presupuestoFichajes = +(Math.max(1, c.presupuestoFichajes * 0.4 + tv * 0.25)).toFixed(2);
-    c.presupuestoSalarial = calcularPresupuestoSalarial(c);
-    c.finanzas.porConcepto = {};
-    c.obras = [];
-  }
-  fijarObjetivos();
-  iniciarCopa();
-  JG.supercopaPendiente = false;
-  JG.transferencias = JG.transferencias || [];
-  JG.ofertasRecibidas = JG.ofertasRecibidas || [];
-  caducarOfertasRecibidas();
-  JG._mediaEstrellas = null;   // recalcular estrellas
-  JG.noticias.push({ dia: JG.dia, temporada: JG.temporada, titulo: "Empieza la temporada " + nombreTemporada(JG.temporada),
-    texto: "Nuevos calendarios con jornadas en fechas aleatorias, mercado abierto hasta el día 30 y Copa del Rey en el horizonte." });
+const FOCOS_ENTRENO = [
+  { id: "ninguno", nombre: "Normal", desc: "Sin foco especial: reparto equilibrado", energia: 0 },
+  { id: "fisico", nombre: "Físico", desc: "Mejora ritmo y físico", attrs: ["ritmo", "fisico"], energia: -1.2 },
+  { id: "tecnico", nombre: "Técnico", desc: "Mejora pase y regate", attrs: ["pase", "regate"], energia: -1.0 },
+  { id: "defensivo", nombre: "Defensivo", desc: "Mejora defensa", attrs: ["defensa"], energia: -1.0 },
+  { id: "ofensivo", nombre: "Ofensivo", desc: "Mejora tiro", attrs: ["tiro"], energia: -1.2 },
+  { id: "forma", nombre: "Puesta a punto", desc: "Sube el estado de forma", attrs: [], energia: -0.8, forma: +1.5 },
+  { id: "recuperacion", nombre: "Recuperación", desc: "Recupera energía extra", attrs: [], energia: +2.5 },
+  // v3.2 (feedback usuario): reentrenar una posición secundaria/afín
+  { id: "posicion", nombre: "Posición", desc: "Adapta al jugador a una nueva posición (tiempo según cercanía)", attrs: [], energia: -1.0 },
+];
+// días de adaptación necesarios para reentrenar una posición: depende de
+// la CERCANÍA (misma banda/línea rápido; cambio de línea mucho más lento),
+// de la polivalencia actual y de la edad (jóvenes se adaptan antes)
+function diasAdaptacionPosicion(j, posObjetivo) {
+  if (posObjetivo === j.pos) return 0;
+  if ((j.posicionesAlt || []).includes(posObjetivo)) return 0;   // ya la domina
+  const dl = Math.abs(POS_LINEA[j.pos] - POS_LINEA[posObjetivo]);
+  const mismaBanda = (["LD", "ED"].includes(j.pos) && ["LD", "ED"].includes(posObjetivo)) ||
+    (["LI", "EI"].includes(j.pos) && ["LI", "EI"].includes(posObjetivo));
+  let base = dl === 0 ? 10 : dl === 1 ? 28 : 56;          // misma línea / 1 línea / 2 líneas
+  if (mismaBanda && dl <= 1) base = 14;                   // extremo↔lateral rápido
+  if ((j.posicionesAlt || []).length) base = Math.round(base * 0.75);   // polivalente aprende antes
+  const fEdad = j.edad <= 21 ? 0.7 : j.edad <= 25 ? 1.0 : j.edad <= 29 ? 1.35 : 1.8;
+  return Math.max(5, Math.round(base * fEdad));
 }
-
-function nuevaPartida(config) {
-  CONT._pid = 1; CONT._cid = 1; CONT._tid = 1;
-  JG.jugadores = {};
-  JG.clubes = {};
-  JG.transferencias = [];
-  JG.ofertasRecibidas = [];
-  JG.noticias = [];
-  JG.temporada = 1;
-  JG.dificultad = config.dificultad || "normal";
-  for (const comp of COMPETICIONES) {
-    for (const def of EQUIPOS_POR_COMP[comp.id]) nuevoClub(def, comp.id);
-  }
-  for (const c of Object.values(JG.clubes)) {
-    if (c.filialDe) {
-      const padre = Object.values(JG.clubes).find(p => p.nombre === c.filialDe);
-      if (!padre) continue;
-      // con varios filiales reales (Castilla + Real Madrid C), el
-      // filial PRINCIPAL es el de categoría más alta (nivel más bajo)
-      const actual = padre.filialId ? JG.clubes[padre.filialId] : null;
-      if (!actual || c.nivel < actual.nivel) padre.filialId = c.id;
-    }
-  }
-  // v2.0: filial para TODOS los clubes de nivel 1-2 sin filial propio.
-  // Los filiales reales (31) ya están enlazados. Los que faltan se
-  // generan como filial "amistoso": existe para la gestión (subir,
-  // bajar, ceder, cantera) pero NO compite en liga, para no alterar
-  // los tamaños reales de las categorías.
-  for (const c of Object.values(JG.clubes)) {
-    if (c.nivel > 3 || c.filialId || c.filialDe) continue;
-    const nombreFil = (c.nombre.length > 18 ? c.nombre.split(" ")[0] : c.nombre) + " B";
-    let nFinal = nombreFil, k = 2;
-    while (Object.values(JG.clubes).some(x => x.nombre === nFinal)) nFinal = nombreFil + " " + (k++);
-    const def = [nFinal, c.ciudad, "Ciudad Deportiva " + c.nombre.split(" ")[0], 3, 1, Math.max(50, c.fuerza - 14), c.nombre, c.ccaa];
+function entrenamientoDiario(j, club) {
+  if (j.lesionDias > 0) return;
+  const foco = FOCOS_ENTRENO.find(f => f.id === j.entreno) || FOCOS_ENTRENO[0];
+  if (foco.id === "ninguno") return;
+  // coste/beneficio de energía
+  j.energia = clamp(j.energia + foco.energia, 5, 100);
+  // forma
+  if (foco.forma) j.forma = clamp(j.forma + foco.forma, 0, 100);

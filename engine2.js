@@ -163,8 +163,9 @@ const FORMACIONES = Object.keys(FORMACIONES_DATA);
 // que usan el motor y la UI (mismo contrato que las formaciones base)
 function huecosDelClub(club) {
   if (club.tactica && club.tactica.huecosCustom && club.tactica.huecosCustom.length === 11) {
+    const ALIAS_ROL = { mi: "mc", md: "mc", mco: "mp", box: "mc", org: "mp", seg: "dc", carr: "mc", dfcLib: "dfc", lib: "por" }; // v18: roles históricos → motor
     return club.tactica.huecosCustom.map((h, i) => ({
-      indice: i, rol: h.rol, x: h.x, y: h.y,
+      indice: i, rol: ALIAS_ROL[h.rol] || h.rol, x: h.x, y: h.y,
       lado: h.x > 62 ? "d" : h.x < 38 ? "i" : "c",
     }));
   }

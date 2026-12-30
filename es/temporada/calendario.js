@@ -10,7 +10,7 @@
 //   - sortearDiasJornadas: sortea n días crecientes con separación mínima por categoría.
 //   - huecosDelClub: huecos efectivos del club (huecosCustom editados o formación base).
 import { FORMACIONES_DATA, obtenerHuecosFormacion } from "../futbol/index.js";
-import { rnd, rndInt } from "../core/index.js";
+import { rndInt } from "../core/index.js";
 import { COMPETICIONES } from "../datos/index.js";
 
 // ============================================================
@@ -77,7 +77,11 @@ function planificarTemporada() {
     // ventana: nivel 1-2: día 15..300; RFEF: 15..290 (para copa y playoffs)
     const inicio = 15, fin = comp.id === "L1" || comp.id === "L2" ? 295 : 285;
     const diasIda = sortearDiasJornadas(inicio, inicio + Math.floor((fin - inicio) * 0.55), ida, comp.id);
-    const diasVuelta = sortearDiasJornadas(diasIda[diasIda.length - 1] + 5, fin, vuelta, comp.id);
+    const separacion = comp.id === "L1" || comp.id === "L2" ? 5 : 6;
+    const diasVuelta = sortearDiasJornadas(
+      diasIda[diasIda.length - 1] + separacion,
+      fin, vuelta, comp.id
+    );
     plan[comp.id] = diasIda.concat(diasVuelta);
   }
   return plan;
@@ -86,28 +90,35 @@ function planificarTemporada() {
 // sortea n días crecientes en [a,b] con separación mínima según categoría
 
 function sortearDiasJornadas(a, b, n, compId) {
-  const sepMin = compId === "L1" ? 5 : compId === "L2" ? 5 : 6; // ~1-2 semanas
-  const rango = b - a;
-  if (rango < n * sepMin) {
-    // sin espacio: equiespaciado
-    const dias = [];
-    for (let i = 0; i < n; i++) dias.push(Math.round(a + (rango * i) / Math.max(1, n - 1)));
-    return dias;
+  const sepMin = compId === "L1" || compId === "L2" ? 5 : 6;
+
+  if (!Number.isInteger(a) || !Number.isInteger(b) ||
+      !Number.isInteger(n) || n < 0 || b < a) {
+    throw new RangeError("Intervalo o número de jornadas inválido: " +
+      [a, b, n, compId].join(", "));
   }
-  // sortear con separación: generar puntos aleatorios y ordenar
-  for (let intento = 0; intento < 60; intento++) {
-    const pts = [];
-    for (let i = 0; i < n; i++) pts.push(rndInt(a, b));
-    pts.sort((x, y) => x - y);
-    let ok = true;
-    for (let i = 1; i < n; i++) if (pts[i] - pts[i - 1] < sepMin) { ok = false; break; }
-    if (ok) return pts;
+
+  if (n === 0) return [];
+
+  // Reservamos la separación mínima entre las n jornadas.
+  // El sorteo se realiza sobre las posiciones libres; después se
+  // añade i * sepMin para garantizar todos los intervalos.
+  const ultimaBase = b - (n - 1) * sepMin;
+
+  if (ultimaBase < a) {
+    throw new RangeError("Ventana insuficiente para " + n +
+      " jornadas de " + compId + ": " + a + ".." + b +
+      " (separación mínima " + sepMin + ")");
   }
-  // fallback equiespaciado con jitter
-  const dias = [];
-  for (let i = 0; i < n; i++) dias.push(Math.round(a + (rango * i) / Math.max(1, n - 1) + rnd(-1, 1)));
-  dias.sort((x, y) => x - y);
-  return dias;
+
+  const bases = [];
+  for (let i = 0; i < n; i++) {
+    bases.push(rndInt(a, ultimaBase));
+  }
+
+  bases.sort((x, y) => x - y);
+
+  return bases.map((dia, i) => dia + i * sepMin);
 }
 
 // ---------- formaciones por posición específica ----------
@@ -130,8 +141,9 @@ const FORMACIONES = Object.keys(FORMACIONES_DATA);
 
 function huecosDelClub(club) {
   if (club.tactica && club.tactica.huecosCustom && club.tactica.huecosCustom.length === 11) {
+    const ALIAS_ROL = { mi: "mc", md: "mc", mco: "mp", box: "mc", org: "mp", seg: "dc", carr: "mc", dfcLib: "dfc", lib: "por" }; // v18: roles históricos → motor
     return club.tactica.huecosCustom.map((h, i) => ({
-      indice: i, rol: h.rol, x: h.x, y: h.y,
+      indice: i, rol: ALIAS_ROL[h.rol] || h.rol, x: h.x, y: h.y,
       lado: h.x > 62 ? "d" : h.x < 38 ? "i" : "c",
     }));
   }

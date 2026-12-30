@@ -13,7 +13,8 @@ import { JG, clubUsuario, fechaTexto, fmtNum } from "../core/index.js";
 import { COMPETICIONES } from "../datos/index.js";
 
 function abrirPartido(pid) {
-  const r = JG.resultados.find(x => x.id === pid);
+  const r = JG.resultados.find(x => x && (x.id === pid || String(x.id) === String(pid)))
+    || (typeof pid === 'string' && pid.includes('|') ? JG.resultados.find(x => x && [x.comp, x.etiqueta, x.dia, x.casa, x.fuera].join('|') === pid) : null);
   if (!r) return;
   r._visto = true;   // v2.2: resultado visto (para el bloqueo del día de partido)
   const c = clubUsuario();
@@ -83,12 +84,43 @@ function abrirPartido(pid) {
   html += "<h3>Once inicial</h3>";
   for (const [clubId, alin, esCasa] of [[r.casa, r.alinC, true], [r.fuera, r.alinF, false]]) {
     const club = JG.clubes[clubId];
+    const lineasClub = (r.jugadores && Array.isArray(r.jugadores[clubId])) ? r.jugadores[clubId] : [];
+    const porId = Object.fromEntries(lineasClub.map(x => [x.id, x]));
+    const golesEv = {}, asistEv = {};
+    for (const ev of (r.eventos || [])) {
+      if (ev.tipo === "gol" || (ev.tipo === "penalti" && !ev.fallado)) {
+        if (ev.jug != null) golesEv[ev.jug] = (golesEv[ev.jug] || 0) + 1;
+        if (ev.asist != null) asistEv[ev.asist] = (asistEv[ev.asist] || 0) + 1;
+      }
+    }
+    const idsEntrantes = (r.eventos || []).filter(ev => ev.tipo === "cambio" && ev.club === clubId && ev.jug != null).map(ev => ev.jug);
+    const idsLineas = lineasClub.filter(x => (x.min || 0) > 0 || x.entra > 0).map(x => x.id);
+    const idsMostrar = [...new Set([...(alin.once || []), ...idsEntrantes, ...idsLineas])];
+    const entraInfo = {}, saleInfo = {};
+    for (const ev of (r.eventos || [])) {
+      if (ev.tipo === "cambio" && ev.club === clubId) {
+        const saleJug = ev.sale != null ? JG.jugadores[ev.sale] : null;
+        const entraJug = ev.jug != null ? JG.jugadores[ev.jug] : null;
+        if (ev.jug != null) entraInfo[ev.jug] = { min: ev.min, por: saleJug ? saleJug.nombre.split(" ").slice(-1)[0] : null };
+        if (ev.sale != null) saleInfo[ev.sale] = { min: ev.min, entra: entraJug ? entraJug.nombre.split(" ").slice(-1)[0] : null };
+      }
+    }
     html += "<p style='margin:6px 0 2px'><b>" + (esCasa ? "🏠" : "✈️") + " " + esc(club.nombre) + "</b></p><div class='tscroll'><table><tr><th>Jugador</th><th>Pos</th><th class='num'>Nota</th><th>Min</th><th>G</th><th>A</th></tr>";
-    for (const id of alin.once) {
+    for (const id of idsMostrar) {
       const j = JG.jugadores[id];
       if (!j) continue;
-      const notas = j.notas;
-      html += "<tr><td>" + esc(j.nombre.split(" ").slice(-1)[0]) + (alin.repos[id] ? ' <span style="color:var(--tx2);font-size:.72rem">(' + alin.repos[id] + ")</span>" : "") + "</td><td><span class='tag " + j.pos + "'>" + j.pos + "</span></td><td class='num'>" + (notas.length ? notas[0].toFixed(1) : "-") + "</td><td class='num'>90'</td><td class='num'>" + "</td><td></td></tr>";
+      const ln = porId[id] || {};
+      const minVal = ln.min != null ? ln.min : (ln.sale != null ? Math.max(0, ln.sale - (ln.entra || 0)) : (ln.entra ? Math.max(0, 90 - ln.entra) : ((alin.once || []).includes(id) ? 90 : 0)));
+      const notaTxt = ln.nota != null ? Number(ln.nota).toFixed(1) : (j.notas && j.notas.length ? j.notas[j.notas.length - 1].toFixed(1) : "-");
+      const g = ln.g != null ? ln.g : (golesEv[id] || 0);
+      const a = ln.a != null ? ln.a : (asistEv[id] || 0);
+      const repo = (alin.repos && alin.repos[id]) ? ' <span style="color:var(--tx2);font-size:.72rem">(' + alin.repos[id] + ")</span>" : "";
+      const eInfo = entraInfo[id];
+      const sInfo = saleInfo[id];
+      let subTxt = "";
+      if (eInfo) subTxt += ' <span style="color:var(--tx2);font-size:.72rem">↑ ' + eInfo.min + "'" + (eInfo.por ? " por " + esc(eInfo.por) : "") + "</span>";
+      if (sInfo) subTxt += ' <span style="color:var(--tx2);font-size:.72rem">↓ ' + sInfo.min + "'</span>";
+      html += "<tr><td>" + esc(j.nombre.split(" ").slice(-1)[0]) + repo + subTxt + "</td><td><span class='tag " + j.pos + "'>" + j.pos + "</span></td><td class='num'>" + notaTxt + "</td><td class='num'>" + (minVal > 0 ? minVal + "'" : "—") + "</td><td class='num'>" + (g || "") + "</td><td class='num'>" + (a || "") + "</td></tr>";
     }
     html += "</table></div>";
   }

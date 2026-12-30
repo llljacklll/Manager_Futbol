@@ -260,5 +260,5 @@ console.log("=== EXTRA. Evolución entre temporadas ===");
   check(vmRun("JG.prensa.periodistas[1].ren >= 0 && JG.prensa.periodistas[1].ren <= 100"), "el rencor se enfría con el tiempo (rango 0-100)");
 }
 
-console.log(fallos === 0 ? "\\n✅ LOS 8 REQUISITOS v2.7 SE CUMPLEN" : "\\n❌ " + fallos + " FALLO(S)");
+console.log(fallos === 0 ? "\n✅ LOS 8 REQUISITOS v2.7 SE CUMPLEN" : "\n❌ " + fallos + " FALLO(S)");
 process.exit(fallos === 0 ? 0 : 1);

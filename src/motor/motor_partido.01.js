@@ -1,3 +1,30 @@
+  rol: rol || "mc", posBase: { x: bx, y: by },
+  x: bx, y: by,
+  attrs: attrsMotor(j), en: j.energia, fe: factorEstado(j, j.energia),
+  personalidad: j.personalidad || null,
+  pasesOk: 0, pasesTotal: 0, regatesOk: 0, regatesTotal: 0,
+  entradas: 0, intercepciones: 0, disparos: 0, disparosPuerta: 0,
+  paradas: 0, goles: 0, asist: 0, xg: 0, centros: 0, faltas: 0, faltasRec: 0,
+  balonesPerdidos: 0, notaBase: 6.0,
+  rolIni: rol || null, amarillas: 0, roja: false, rojaDoble: false, lesionado: false, lesionEn: null,
+  minEntra: 0, minSale: null, fuerasJuego: 0, bloqueos: 0, despejes: 0,
+  };
+}
+// ¿está el jugador naturalmente capacitado para el rol? (para la IA de
+// cambios: el suplente entra al hueco del que sale)
+// factor de estado EN el partido (energía local + ventaja de campo)
+function feActual(eq, pl) {
+  let f = factorEstado(pl.j, pl.en) * (eq.local ? 1.018 : 0.99);
+  if (pl.lesionado) f *= 0.75;
+  return clamp(f, 0.62, 1.1);
+}
+function refrescarFe(eq) { for (const pl of eq.jug) pl.fe = feActual(eq, pl); }
+
+// lesión EN el partido: se sortea el minuto al empezar (o al entrar el
+// suplente) con el mismo riesgo que antes, pero ahora el jugador se lesiona
+// de verdad en ese minuto: puede ser sustituido, juega mermado, etc.
+function rollLesion(eq, pl, desdeMin) {
+  if (eq._yaLesionados >= 3) { pl.lesionEn = null; return; }
   const restante = Math.max(0, 90 - desdeMin) / 90;
   const med = eq.club.instalaciones && eq.club.instalaciones.medico ? eq.club.instalaciones.medico.nivel : 1;
   const riesgo = 0.020 * (1 + (100 - pl.en) / 160) * (1 - (med - 1) * 0.03) * restante;
@@ -141,3 +168,35 @@ function presionEn(eqDef, x, y) {
     const d = Math.hypot(pl.x - x, pl.y - y);
     if (d < d1) { a3 = a2; d3 = d2; a2 = a1; d2 = d1; a1 = pl; d1 = d; }
     else if (d < d2) { a3 = a2; d3 = d2; a2 = pl; d2 = d; }
+    else if (d < d3) { a3 = pl; d3 = d; }
+  }
+  let p = 0;
+  for (let k = 0; k < 3; k++) {
+    const pl = k === 0 ? a1 : k === 1 ? a2 : a3, d = k === 0 ? d1 : k === 1 ? d2 : d3;
+    if (!pl) continue;
+    const calidad = q(pl.attrs, pl.fe, pl.rol === "por" ? "reflejos" : "entrada") / 97;
+    const trab = pl.personalidad === "trabajador" || pl.personalidad === "competitivo" ? 1.15 : 1;
+    if (d < 9) p += 0.55 * calidad * trab;
+    else if (d < 16) p += 0.30 * calidad * trab;
+    else if (d < 26) p += 0.12 * calidad * trab;
+  }
+  // presión táctica: 0.8 (muy baja) → 1.35 (muy alta)
+  const mult = 0.8 + (eqDef.presion || 2) * 0.14;
+  return clamp(p * mult, 0, 0.95);
+}
+
+function probPase(pasador, receptor, presion, eq) {
+  const qp = q(pasador.attrs, pasador.fe, "pase") / 97;
+  const d = dist(pasador.x, pasador.y, receptor.x, receptor.y);
+  const penalDist = d > 45 ? 0.10 : d > 30 ? 0.05 : 0;
+  const est = eq && eq.estilo === "posesion" ? 0.02 : eq && eq.estilo === "directo" ? -0.03 : 0;
+  // v4: la calidad del pasador separa mucho más (Barça ~89% vs Getafe ~75% de precisión)
+  return clamp(CALIB.paseBase + qp * CALIB.paseK - presion * CALIB.pasePres - penalDist + est, 0.10, 0.985);
+}
+function probRegate(atacante, defensor) {
+  const qa = q(atacante.attrs, atacante.fe, "regate") / 97;
+  const qd = q(defensor.attrs, defensor.fe, "entrada") / 97;
+  const rit = (atacante.attrs.ritmo - defensor.attrs.ritmo) / 400;
+  return clamp(0.44 + (qa - qd) * 0.55 + rit, 0.12, 0.92);
+}
+// xG condicionado: distancia, ángulo, presión, calidad, tipo

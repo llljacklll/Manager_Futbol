@@ -21,24 +21,21 @@
 
 // roles tácticos de cada hueco (determinan movimiento y decisiones)
 const ROLES_TACTICOS = {
-  por: "Portero", lib: "Portero-líbero", ld: "Lateral derecho", li: "Lateral izquierdo",
-  dfc: "Central", dfcLib: "Central-líbero", carr: "Carrilero", mcd: "Pivote",
-  mc: "Mediocentro", box: "Interior-box to box", org: "Organizador",
-  mp: "Mediapunta", ei: "Extremo izquierdo", ed: "Extremo derecho",
-  dc: "Delantero centro", seg: "Segundo delantero",
+  por: "Portero", ld: "Lateral derecho", li: "Lateral izquierdo",
+  dfc: "Central", mcd: "Pivote", mc: "Mediocentro", mp: "Mediapunta",
+  ei: "Extremo izquierdo", ed: "Extremo derecho", dc: "Delantero centro",
 };
 // posición natural que mejor cubre cada rol (para alineación automática)
 const ROL_POS = {
-  por: "POR", lib: "POR", ld: "LD", li: "LI", dfc: "DFC", dfcLib: "DFC",
-  carr: "LD", mcd: "MCD", mc: "MC", box: "MC", org: "MP", mp: "MP",
-  ei: "EI", ed: "ED", dc: "DC", seg: "DC",
+  por: "POR", ld: "LD", li: "LI", dfc: "DFC",
+  mcd: "MCD", mc: "MC", mp: "MP",
+  ei: "EI", ed: "ED", dc: "DC",
 };
 // afinidad de rol→posiciones aceptables (para el relleno del once)
 const ROL_AFIN = {
-  lib: ["POR", "DFC"], dfcLib: ["DFC", "MCD"], carr: ["LD", "MC", "LI"],
-  mcd: ["MC", "DFC"], mc: ["MCD", "MP", "EI", "ED"], box: ["MC", "MCD"],
-  org: ["MP", "MC"], mp: ["MC", "EI", "ED", "DC"], ei: ["ED", "MP", "DC"],
-  ed: ["EI", "MP", "DC"], dc: ["MP", "EI", "ED"], seg: ["MP", "EI", "ED"],
+  mcd: ["MC", "DFC"], mc: ["MCD", "MP", "EI", "ED"],
+  mp: ["MC", "EI", "ED", "DC"], ei: ["ED", "MP", "DC"],
+  ed: ["EI", "MP", "DC"], dc: ["MP", "EI", "ED"],
 };
 
 // ---------- LAS 15 FORMACIONES: 11 huecos con coordenadas ----------
@@ -86,22 +83,22 @@ const FORMACIONES_DATA = {
   ],
   "3-5-2": [
     ["por", 50, 5], ["dfc", 68, 19], ["dfc", 50, 17], ["dfc", 32, 19],
-    ["carr", 88, 43], ["mc", 68, 45], ["mcd", 50, 39], ["mc", 32, 45], ["carr", 12, 43],
+    ["mc", 88, 43], ["mc", 68, 45], ["mcd", 50, 39], ["mc", 32, 45], ["mc", 12, 43],
     ["dc", 61, 79], ["dc", 39, 79],
   ],
   "3-4-3": [
     ["por", 50, 5], ["dfc", 68, 19], ["dfc", 50, 17], ["dfc", 32, 19],
-    ["carr", 88, 43], ["mc", 62, 45], ["mc", 38, 45], ["carr", 12, 43],
+    ["mc", 88, 43], ["mc", 62, 45], ["mc", 38, 45], ["mc", 12, 43],
     ["ed", 84, 67], ["dc", 50, 80], ["ei", 16, 67],
   ],
   "3-4-2-1": [
     ["por", 50, 5], ["dfc", 68, 19], ["dfc", 50, 17], ["dfc", 32, 19],
-    ["carr", 88, 43], ["mc", 62, 45], ["mc", 38, 45], ["carr", 12, 43],
+    ["mc", 88, 43], ["mc", 62, 45], ["mc", 38, 45], ["mc", 12, 43],
     ["mp", 63, 60], ["mp", 37, 60], ["dc", 50, 80],
   ],
   "3-4-1-2": [
     ["por", 50, 5], ["dfc", 68, 19], ["dfc", 50, 17], ["dfc", 32, 19],
-    ["carr", 88, 43], ["mc", 62, 45], ["mc", 38, 45], ["carr", 12, 43],
+    ["mc", 88, 43], ["mc", 62, 45], ["mc", 38, 45], ["mc", 12, 43],
     ["mp", 50, 58], ["dc", 61, 79], ["dc", 39, 79],
   ],
   "5-3-2": [

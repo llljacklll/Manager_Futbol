@@ -393,5 +393,5 @@ console.log("=== A10. Partidos con el fix de asistencias: stats íntegras ===");
   check(res.ratio > 0.5 && res.ratio < 1.05, `ratio asistencias/gol ${res.ratio} (motor v3: más construcción, 60-95% de goles con pase previo)`);
 }
 
-console.log(fallos === 0 ? "\\nOK: AUDITORÍA v2.8 — TODAS LAS CORRECCIONES VERIFICADAS" : "\\nFALLOS: " + fallos);
+console.log(fallos === 0 ? "\nOK: AUDITORÍA v2.8 — TODAS LAS CORRECCIONES VERIFICADAS" : "\nFALLOS: " + fallos);
 process.exit(fallos === 0 ? 0 : 1);

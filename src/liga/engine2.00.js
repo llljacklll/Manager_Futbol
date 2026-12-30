@@ -3,6 +3,56 @@
 // aleatorias, alineaciones por posición específica, XI manual,
 // partidos con sustituciones (5 en 3 ventanas) y eventos.
 // ============================================================
+// v15: cabecera de documentación
+// Motor 2/2: calendario, alineaciones, simulación de partido, avance diario (prensa, mercado IA, finanzas, obras, copa), fin de temporada con ascensos/descensos y acciones de gestión del usuario.
+// Contenido clave:
+//   - generarCalendario: calendario round-robin (método círculo) barajado con localías alternas.
+//   - planificarTemporada: asigna día de juego a cada jornada de cada competición.
+//   - alineacion: arma el once: onceV3/onceManual del usuario o automático por huecos con emergencias.
+//   - completarAlineacion: construye el banquillo de 9 cubriendo cada puesto del once.
+//   - factorPosicion: factor de rendimiento al jugar fuera de posición (secundaria 1, afín 0.97, POR 0.55).
+//   - fuerzaOnce: fuerza del once: media efectiva × factor posición + ciudad deportiva + localía.
+//   - cumplirSanciones: decae 1 partido de sanción a toda la plantilla tras alinear.
+//   - simularPartido: partido completo: motor de acciones + volcado de minutos/fatiga/tarjetas + taquilla + tablas.
+//   - aplicarGolesDelMotor: vuelca los sucesos del motor a la crónica clásica ordenada por minuto.
+//   - notaJugadorMotor: nota 3-10 del jugador desde su participación real (goles, pases, paradas, faltas).
+//   - jugarPartidoEquipo: aplica minutos, desgaste, tarjetas/sanciones, nota e indicadores a cada participante.
+//   - avanzarDia: un día de juego: entrenadores, cesiones IA, confianza, ojeadores, jornadas, copa, prensa, rumores, finanzas, mercado IA, obras.
+//   - eventosDiariosJugadores: rutina diaria por jugador: lesiones, recuperación, contratos, entrenamientos y evolución.
+//   - registrarMovimiento: apunta un ingreso/gasto en finanzas del club (poda a 800 movimientos).
+//   - finanzasDiarias: sueldos, mantenimiento, generales, comercial y tienda (1/365 diario).
+//   - ingresosTiendaDia: ingreso diario de tienda según aforo, estrellas, nivel y racha.
+//   - ingresosTV: ingreso anual de TV estimado por nivel y fuerza.
+//   - calcularPresupuestoSalarial: presupuesto salarial anual desde TV+comercial+taquilla (×0.6).
+//   - mejorarInstalacion: inicia una obra validando duplicado, máximo, coste y caja.
+//   - avanzarObras: descuenta días de obras y aplica niveles terminados (estadio +5000 localidades).
+//   - valorReal: valor ajustado por contrato corto y edad.
+//   - enVentanaFichajes: true en ventanas de agosto (días ≤30) y enero (180-225).
+//   - generarLibresIniciales: crea los ~50 agentes libres 2026/27 desde LIBRES_2026.
+//   - ofertaUsuarioAJugador: oferta del usuario: agente libre (negociarLibre) o club (fase 1 negociarConClub).
+//   - traspasoLibre: ficha un agente libre (contrato en días, noticia, cierre de filtración).
+//   - ejecutarTraspaso: traspaso entre clubes: plantillas, contrato, movimientos financieros y registro.
+//   - iaFichajes: mercado IA: refuerzos probabilísticos por necesidad + relleno de emergencia.
+//   - decisionVendedor: umbral de venta del club IA según nivel, estrella, transferible y contrato.
+//   - registrarOfertaRecibida: crea oferta pendiente en la bandeja del usuario (expira a 30 días).
+//   - responderOferta: acepta/rechaza una oferta recibida (ejecuta traspaso o baja moral).
+//   - iaCesiones: cada 60 días los clubes IA ceden jóvenes sin sitio a categorías afines.
+//   - buscarCanterano: lanza búsqueda de ojeadores por zona/posición con coste y espera.
+//   - iniciarCopa: sortea la Copa del Rey (L1+L2+14 R1, cruces aleatorios).
+//   - jugarCopaSiToca: juega la ronda de copa del día con prórroga/penaltis y avanza cruces.
+//   - jugarSupercopaSiToca: Supercopa (día 285) entre campeón de Liga y de Copa.
+//   - clasificacion: tabla ordenada por puntos, diferencia de goles y goles.
+//   - finDeTemporada: cierre: títulos, premios, ascensos/descensos, envejecimiento, contratos y arranque de la siguiente.
+//   - premiosIndividuales: pichichi, mejor joven y top goleadores por competición.
+//   - reequilibrarLigas: ajusta filiales y tamaños exactos de las 9 competiciones por niveles y CCAA.
+//   - iniciarTemporada: resetea día/resultados, genera calendarios, tablas, ingresos TV, objetivos y copa.
+//   - nuevaPartida: crea el mundo completo: clubes, filiales, plantillas reales, libres, entrenadores y temporada 1.
+//   - renovarJugador: renueva respetando presupuesto salarial; admite jugadores del filial.
+//   - validarEstado: validador global: plantillas duplicadas, alineaciones, goles, tamaños de liga, filiales, deuda.
+//   - entrenamientoDiario: foco individual diario: energía, forma, adaptación de posición y +1 atributos con techo.
+//   - recuperarCedido: trae de vuelta al cedido pagando la penalización.
+//   - pedirCesion: cesión entrante negociada: % sueldo, duración, opción y contraoferta del dueño.
+//   - evaluarConfianzaMensual: confianza de directiva mensual según posición vs objetivo y racha.
 "use strict";
 
 // ---------- calendario round-robin ----------
@@ -112,81 +162,3 @@ const FORMACIONES = Object.keys(FORMACIONES_DATA);
 // el subapartado Táctica (huecosCustom), esas coordenadas/roles son las
 // que usan el motor y la UI (mismo contrato que las formaciones base)
 function huecosDelClub(club) {
-  if (club.tactica && club.tactica.huecosCustom && club.tactica.huecosCustom.length === 11) {
-    return club.tactica.huecosCustom.map((h, i) => ({
-      indice: i, rol: h.rol, x: h.x, y: h.y,
-      lado: h.x > 62 ? "d" : h.x < 38 ? "i" : "c",
-    }));
-  }
-  return obtenerHuecosFormacion(club.tactica.formacion);
-}
-
-function alineacion(club) {
-  // normalizar táctica v3 (partidas antiguas / clubes IA recién creados)
-  club.tactica = normalizarTacticaV3(club.tactica);
-  const huecos = huecosDelClub(club);
-  // disponibles: propios no cedidos + cedidos que llegan (cedidoDe)
-  const disp = club.plantilla
-    .map(id => JG.jugadores[id])
-    .filter(j => j && j.cedidoA == null && disponible(j));
-  const ordenados = disp.slice().sort((a, b) => mediaEfectiva(b) - mediaEfectiva(a));
-  const puestosJugados = (ids) => ids.map((id, i) => {
-    const h = huecos[i];
-    const j = JG.jugadores[id];
-    // el hueco manda; si el jugador ya juega esa posición natural, sin repo
-    return j && j.pos === ROL_POS[h.rol] ? null : ROL_POS[h.rol];
-  });
-
-  // --- A) once V3: [{id, hueco}] guardado por la pantalla táctica ---
-  if (club.esUsuario && club.tactica.onceV3 && club.tactica.onceV3.length === 11) {
-    const ids = [];
-    const usados = new Set();
-    let valido = true;
-    for (const e of club.tactica.onceV3) {
-      const j = JG.jugadores[e && e.id];
-      if (!j || !disp.some(d => d.id === e.id) || usados.has(e.id)) { valido = false; break; }
-      ids.push(e.id);
-      usados.add(e.id);
-    }
-    if (valido) {
-      const repos = {};
-      ids.forEach((id, i) => {
-        const j = JG.jugadores[id];
-        if (j.pos !== ROL_POS[huecos[i].rol]) repos[id] = ROL_POS[huecos[i].rol];
-      });
-      return completarAlineacion(club, ids, huecos, repos, true, disp, ordenados);
-    }
-  }
-
-  // --- B) once manual clásico (v2.x): ids; cada uno hereda el hueco i ---
-  if (club.esUsuario && club.tactica.onceManual && club.tactica.onceManual.length === 11) {
-    const ids = [];
-    const usados = new Set();
-    for (const id of club.tactica.onceManual) {
-      const j = JG.jugadores[id];
-      if (j && disp.some(d => d.id === id) && !usados.has(id)) {
-        ids.push(id);
-        usados.add(id);
-      }
-    }
-    if (ids.length === 11) {
-      const repos = {};
-      ids.forEach((id, i) => {
-        const j = JG.jugadores[id];
-        if (j.pos !== ROL_POS[huecos[i].rol]) repos[id] = ROL_POS[huecos[i].rol];
-      });
-      return completarAlineacion(club, ids, huecos, repos, true, disp, ordenados);
-    }
-  }
-
-  // --- C) automático por huecos: el mejor jugador para cada ROL ---
-  const ids = new Array(11).fill(null);
-  const usados = new Set();
-  const valorJugador = (j, h) => {
-    // calidad en el rol: natural > secundaria > afin > con penalización
-    const pos = ROL_POS[h.rol];
-    return mediaEfectiva(j) * factorPosicion(j, pos);
-  };
-  // 1) portero
-  const por = ordenados.find(j => j.pos === "POR");
-  if (por) { ids[0] = por.id; usados.add(por.id); }

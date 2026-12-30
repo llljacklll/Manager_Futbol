@@ -10,6 +10,20 @@
 // ============================================================
 
 // ---------- inicialización (persistente en JG.prensa.rumores) ----------
+// v15: cabecera de documentación
+// Mercado periodístico v2.8: rumores generados desde estados reales del simulador (descontento, contrato corto, sin minutos, crisis económica, oferta rechazada, canterano), con evolución rumor→negociación→acuerdo y filtraciones con consecuencias económicas.
+// Contenido clave:
+//   - rumoresInit: garantiza JG.prensa.rumores y devuelve el array.
+//   - fiabilidadPeriodista: fiabilidad 0.15-0.98 derivada de profesionalidad y confianza.
+//   - generarRumoresDia: genera (≤12 vivos, ~30% de días) un rumor desde 6 estados reales.
+//   - evolucionarRumores: evolución diaria: caducidad, apagado si el motivo desaparece, cadena de estados.
+//   - purgarEfectosRumor: recalcula idempotentemente _precioEndurecido/_extraSalario desde los vivos.
+//   - rumorFichajeReal: hook del motor: cierra como confirmado el rumor de un fichaje real.
+//   - responderRumor: respuesta del entrenador (confirmar/desmentir/evitar/interés/criticar).
+//   - filtrarNegociacion: filtra una puja real: endurece precio, abre puja y sube expectativa.
+//   - cerrarFiltracion: cierra la filtración al terminar la negociación y limpia pujas.
+//   - rumoresFinTemporada: poda el histórico a 8 y purga efectos huérfanos.
+//   - rumoresVivos: rumores no cerrados para la UI.
 function rumoresInit() {
   prensaInit();
   if (!JG.prensa.rumores) JG.prensa.rumores = [];
@@ -189,26 +203,3 @@ function generarRumoresDia() {
   const medioNombre = medioDe(periodista);
   JG.noticias.unshift(noticia("rumor", "RUMOR | " + (credibilidad >= 60 ? "Según fuentes " + (fuente.tipo === "periodista" ? "cercanas al club" : fuente.tipo === "representante" ? "del entorno del jugador" : "del propio club") : "Fuentes " + fuente.tipo) + ": " + jn + ", objeto de deseo",
     elegido.texto + ". Lo publica " + periodista.nombre + " (" + medioNombre + ").",
-    { tono: "neutral", rumorId: rumor.id, periodista: periodista.id }));
-  JG.noticias = JG.noticias.slice(0, 120);
-  return rumor;
-}
-
-// ---------- EVOLUCIÓN diaria de rumores vivos ----------
-function evolucionarRumores() {
-  const rumores = rumoresInit();
-  for (const r of rumores) {
-    if (["desmentido", "confirmado", "caducado", "cerrado", "reconciliado"].includes(r.estado)) continue;
-    const edad = JG.dia - r.dia;
-
-    // URGENCIA: caducar rumores viejos
-    if (edad > r.urgencia) {
-      r.estado = "caducado";
-      purgarEfectosRumor(r);
-      continue;
-    }
-
-    // el estado REAL sigue existiendo: si desaparece, el rumor se apaga
-    const j = JG.jugadores[r.jugadorId];
-    const c = JG.clubes[r.clubId];
-    if (!j || !c) { r.estado = "caducado"; purgarEfectosRumor(r); continue; }

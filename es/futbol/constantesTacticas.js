@@ -21,25 +21,22 @@ const PRESIONES_V3 = ["muy_baja", "baja", "media", "alta", "muy_alta"];
 const RITMOS = ["muy_lento", "lento", "normal", "rapido", "muy_rapido"];
 
 const ROLES_TACTICOS = {
-  por: "Portero", lib: "Portero-líbero", ld: "Lateral derecho", li: "Lateral izquierdo",
-  dfc: "Central", dfcLib: "Central-líbero", carr: "Carrilero", mcd: "Pivote",
-  mc: "Mediocentro", box: "Interior-box to box", org: "Organizador",
-  mp: "Mediapunta", ei: "Extremo izquierdo", ed: "Extremo derecho",
-  dc: "Delantero centro", seg: "Segundo delantero",
+  por: "Portero", ld: "Lateral derecho", li: "Lateral izquierdo",
+  dfc: "Central", mcd: "Pivote", mc: "Mediocentro", mp: "Mediapunta",
+  ei: "Extremo izquierdo", ed: "Extremo derecho", dc: "Delantero centro",
 };
 // posición natural que mejor cubre cada rol (para alineación automática)
 
 const ROL_AFIN = {
-  lib: ["POR", "DFC"], dfcLib: ["DFC", "MCD"], carr: ["LD", "MC", "LI"],
-  mcd: ["MC", "DFC"], mc: ["MCD", "MP", "EI", "ED"], box: ["MC", "MCD"],
-  org: ["MP", "MC"], mp: ["MC", "EI", "ED", "DC"], ei: ["ED", "MP", "DC"],
-  ed: ["EI", "MP", "DC"], dc: ["MP", "EI", "ED"], seg: ["MP", "EI", "ED"],
+  mcd: ["MC", "DFC"], mc: ["MCD", "MP", "EI", "ED"],
+  mp: ["MC", "EI", "ED", "DC"], ei: ["ED", "MP", "DC"],
+  ed: ["EI", "MP", "DC"], dc: ["MP", "EI", "ED"],
 };
 
 const ROL_POS = {
-  por: "POR", lib: "POR", ld: "LD", li: "LI", dfc: "DFC", dfcLib: "DFC",
-  carr: "LD", mcd: "MCD", mc: "MC", box: "MC", org: "MP", mp: "MP",
-  ei: "EI", ed: "ED", dc: "DC", seg: "DC",
+  por: "POR", ld: "LD", li: "LI", dfc: "DFC",
+  mcd: "MCD", mc: "MC", mp: "MP",
+  ei: "EI", ed: "ED", dc: "DC",
 };
 // afinidad de rol→posiciones aceptables (para el relleno del once)
 

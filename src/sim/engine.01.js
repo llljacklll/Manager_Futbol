@@ -1,3 +1,27 @@
+    if (media >= m0 && media <= m1) { base = s0 * Math.pow(s1 / s0, (media - m0) / (m1 - m0)); break; }
+  }
+  if (media < 48) base = 0.02;
+  const factorNivel = [1, 0.17, 0.06, 0.024, 0.011][nivelComp - 1] || 0.011;
+  const minimo = [0, 0.2, 0.12, 0.06, 0.03][nivelComp] || 0.03;
+  let s = base * factorNivel;
+  if (esEstrella) s *= 1.2;
+  return +Math.max(minimo, s).toFixed(3);
+}
+
+// ---------- lesiones (en DÍAS) ----------
+const TIPOS_LESION = [
+  { tipo: "Sobrecarga", min: 3, max: 8, p: 0.30 },
+  { tipo: "Distensión muscular", min: 8, max: 18, p: 0.25 },
+  { tipo: "Distensión de isquios", min: 14, max: 35, p: 0.14 },
+  { tipo: "Esguince de tobillo", min: 10, max: 25, p: 0.14 },
+  { tipo: "Lesión de ligamentos", min: 120, max: 240, p: 0.06 },
+  { tipo: "Fractura", min: 45, max: 90, p: 0.06 },
+  { tipo: "Conmoción cerebral", min: 4, max: 12, p: 0.05 },
+];
+function sortearLesion(j, club) {
+  const r = Math.random();
+  let acc = 0, elegida = TIPOS_LESION[0];
+  for (const t of TIPOS_LESION) { acc += t.p; if (r <= acc) { elegida = t; break; } }
   const factorMedico = 1 - (club.instalaciones.medico.nivel - 1) * 0.04;
   const dur = Math.max(2, Math.round(rndInt(elegida.min, elegida.max) * factorMedico));
   j.lesionDias = dur;
@@ -182,60 +206,33 @@ function generarCantera(club, cantidad) {
   }
 }
 
+// v4.3: extras de Transfermarkt en las filas de plantilla: {n: nacionalidad, ns: [todas], c: "AAAA-MM-DD", id: id Transfermarkt}
+const USAR_CONTRATOS_TM = false;  // true = usa el vencimiento real de TM para el contador de contrato (ver LEEME_DATOS.md); false = contratos aleatorios como antes
+function contratoDesdeFecha(fin) {
+  // el calendario del juego tiene 300 días por temporada (10 ago → fin de temporada = 30 jun):
+  // un contrato que vence el 30-jun-Y caduca justo al acabar la temporada Y.
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(fin || "");
+  if (!m) return null;
+  const t = Date.UTC(+m[1], +m[2] - 1, +m[3]);
+  const finT = y => Date.UTC(y, 5, 30);
+  let y = 2027;
+  while (t > finT(y) && y < 2045) y++;
+  const ini = y === 2027 ? Date.UTC(2026, 7, 10) : finT(y - 1);
+  const frac = Math.max(0.05, Math.min(1, (t - ini) / (finT(y) - ini)));
+  return Math.max(15, Math.round(DIAS_TEMPORADA * ((y - 2027) + frac)));
+}
+function aplicarExtrasFila(j, fila) {
+  const ex = fila.find(x => x && typeof x === "object" && !Array.isArray(x));
+  if (!ex) return;
+  if (ex.n) { j.nacionalidad = ex.n; j.nacionalidades = ex.ns || [ex.n]; }
+  if (ex.id) j.tmId = ex.id;
+  if (ex.c) j.finContratoTM = ex.c;   // el vencimiento real de TM se guarda siempre (dato de la BD)
+  if (USAR_CONTRATOS_TM && ex.c) { const d = contratoDesdeFecha(ex.c); if (d != null) j.contrato = d; }
+}
+
 // ---------- cargar plantillas reales 2026/27 ----------
 function cargarPlantillasReales() {
   let cedidosFuera = [];
   // mapa de cesiones internas: "Nombre→ClubDestino" con A: (el dueño lo declara).
   // Las entradas "D:" equivalentes se saltan para no duplicar jugadores.
   const cedidosInternos = new Set();
-  for (const nombreClub in PLANTILLAS_L1) {
-    for (const fila of PLANTILLAS_L1[nombreClub]) {
-      const ces = fila.find(x => typeof x === "string" && (x.startsWith("A:") || x.startsWith("D:")));
-      if (ces && ces.startsWith("A:")) cedidosInternos.add(fila[0] + "|" + nombreClub);
-    }
-  }
-  // v2.1: plantillas reales de 2ª División 2026/27 — COMPLETA (22/22 clubes, Wikipedia ES)
-  const L2_TODAS = (typeof PLANTILLAS_L2 !== "undefined") ? PLANTILLAS_L2 : {};
-  for (const nombreClub in PLANTILLAS_L1) {
-    const club = Object.values(JG.clubes).find(c => c.nombre === nombreClub && c.comp === "L1");
-    if (!club) continue;
-    club.plantilla = [];
-    club.plantillaGenerada = false;
-    let dorsal = 1;
-    for (const fila of PLANTILLAS_L1[nombreClub]) {
-      const [nombre, edad, pos, media, valorM] = fila;
-      // col 6: posiciones secundarias reales (array tipo ["LI","ED"]) — Transfermarkt
-      // col final: cesión "A:"/"D:"
-      const posAlt = Array.isArray(fila[5]) ? fila[5] : null;
-      const cesion = fila.find(x => typeof x === "string" && (x.startsWith("A:") || x.startsWith("D:")));
-      // saltar duplicados: "D:X" donde el jugador ya entró por el "A:" de X
-      if (cesion && cesion.startsWith("D:")) {
-        const dueño = cesion.slice(2);
-        if (cedidosInternos.has(nombre + "|" + dueño)) continue;
-      }
-      const j = nuevoJugador({
-        nombre, edad, pos, media,
-        posicionesAlt: posAlt,
-        valor: valorM,
-        sueldo: sueldoDesdeMedia(media, 1, media >= 85),
-        contrato: rndInt(1, 4) * DIAS_ANIO + rndInt(0, 200),
-        clausula: media >= 80 && Math.random() < 0.35 ? +(valorM * rnd(3, 8)).toFixed(1) : 0,
-        clubId: club.id,
-        dorsal: dorsal++,
-      });
-      aplicarExtrasFila(j, fila);
-      if (cesion) {
-        if (cesion.startsWith("A:")) {
-          // cedido a otro club: pertenece a este club pero juega fuera
-          j.cedidoA = cesion.slice(2);
-          cedidosFuera.push(j);
-        } else if (cesion.startsWith("D:")) {
-          // cedido por otro club: juega aquí, propiedad del origen
-          j.cedidoDe = cesion.slice(2);
-        }
-      }
-      club.plantilla.push(j.id);
-    }
-  }
-  // resolver cedidos "A:" (propios cedidos a otros clubes):
-  // el jugador SALE de la plantilla del dueño y ENTRA en la del destino.

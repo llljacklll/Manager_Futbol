@@ -1,141 +1,195 @@
-function enVentanaFichajes() {
-  const dia = JG.dia;
-  return dia <= 30 || (dia >= 180 && dia <= 225);   // ago y enero
-}
-
-// v1.4: agentes libres REALES de inicio de temporada 2026/27 (50 jugadores
-// verificados sin equipo en ago-sep 2026). Sin jugadores inventados.
-function generarLibresIniciales() {
-  const libres = [];
-  for (const [nombre, edad, pos, media, valorM, sueldoPide, posAlt] of LIBRES_2026) {
-    const j = nuevoJugador({
-      nombre, edad, pos, media, valor: valorM,
-      sueldo: 0, contrato: 0, clausula: 0, clubId: null,
-      posicionesAlt: posAlt || [],
-    });
-    j.sueldoPide = sueldoPide;
-    libres.push(j);
+    const js = club.plantilla.map(id => JG.jugadores[id]).filter(j => j && j.pos === pos && j.cedidoA == null);
+    let gapPos = ideal[pos] - js.length;
+    const mejor = js.sort((a, b) => b.mediaBase - a.mediaBase)[0];
+    if (mejor && mejor.mediaBase < club.fuerza - 7) gapPos += 0.6;
+    if (js.filter(x => x.edad >= 33).length >= 2) gapPos += 0.3;
+    if (js.filter(x => x.contrato <= 60).length >= 2) gapPos += 0.3;
+    if (gapPos > gap) { gap = gapPos; peor = pos; }
   }
-  return libres;
+  return peor ? { pos: peor } : null;
 }
-
-// ---- oferta del usuario (respeta sueldo/años pactados) ----
-function ofertaUsuarioAJugador(jugadorId, importe, sueldoOfrecido, anios, paraFilial) {
-  // v2.2 D7: la oferta al club y el contrato con el jugador van POR SEPARADO.
-  // 1) Aquí se negocia SOLO con el club. 2) Al aceptar, la negociación del
-  // contrato aparece en la pestaña Ofertas. Sin acuerdo: cooldown 7 días.
-  const comprador = paraFilial && JG.clubes[JG.clubUsuario].filialId
-    ? JG.clubes[JG.clubes[JG.clubUsuario].filialId]
-    : JG.clubes[JG.clubUsuario];
-  const j = JG.jugadores[jugadorId];
-  if (!j || !comprador) return { ok: false, msg: "Datos inválidos." };
-  if (j.clubId === comprador.id) return { ok: false, msg: "El jugador ya juega en ese equipo." };
-  if (!enVentanaFichajes()) return { ok: false, msg: "El mercado está cerrado (ventanas: agosto y enero)." };
-  const vendedor = j.clubId != null && j.clubId > 0 ? JG.clubes[j.clubId] : null;
-
-  // ---- AGENTE LIBRE: negociar el sueldo directamente (convergente) ----
-  if (!vendedor) {
-    const neg = negDe(j);
-    if (negEnCooldown(j)) return { ok: false, msg: negCooldownMsg(j) };
-    if (sueldoOfrecido > margenSalarial(comprador)) {
-      return { ok: false, msg: "No cabe en el presupuesto salarial: margen " + fmtM(margenSalarial(comprador)) + "/año." };
+function iaRefuerzo(club) {
+  const necesidad = analizarNecesidades(club);
+  if (!necesidad) return;
+  const pos = necesidad.pos;
+  const libres = jugadoresLibres().filter(j => j.pos === pos && j.mediaBase <= club.fuerza + 3);
+  if (libres.length && Math.random() < 0.6) {
+    const cand = libres.sort((a, b) => b.mediaBase - a.mediaBase)[0];
+    const sueldoPide = cand.sueldoPide || sueldoDesdeMedia(cand.mediaBase, club.nivel, false);
+    if (sueldoPide * 1.1 < margenSalarial(club) + cand.sueldo) {
+      traspasoLibre(cand, club, sueldoPide, rndInt(1, 3));
+      return;
     }
-    const resp = negociarLibre(j, comprador, sueldoOfrecido, anios);
-    if (resp.estado === "acepta") {
-      traspasoLibre(j, comprador, sueldoOfrecido, anios);
-      neg.rondas = 0;
-      return { ok: true, msg: j.nombre + " firma como agente libre por " + fmtM(sueldoOfrecido) + "/año durante " + anios + " año(s)." };
-    }
-    if (resp.estado === "rompe") return { ok: false, msg: resp.msg, roto: true };
-    return { ok: false, msg: resp.msg, pide: resp.pide, estabilidad: resp.estabilidad, libre: true };
   }
-
-  // ---- jugador con club: FASE 1, solo el club ----
-  if (j.cedidoA != null) return { ok: false, msg: j.nombre + " está cedido: no se puede fichar en vigor de cesión." };
-  const neg = negDe(j);
-  // cláusula: pago directo (el jugador decide al instante)
-  if (j.clausula > 0 && importe >= j.clausula) {
-    if (importe > presupuestoDisponible(comprador)) {
-      return { ok: false, msg: "La cláusula cuesta " + fmtM(j.clausula) + " y el presupuesto es " + fmtM(presupuestoDisponible(comprador)) + "." };
-    }
-    if (sueldoOfrecido < sueldoPide(j, comprador) * 0.95) {
-      return { ok: false, msg: j.nombre + " escuchará ofertas con " + fmtM(sueldoPide(j, comprador)) + "/año o más." };
-    }
-    ejecutarTraspaso(vendedor, comprador, j, j.clausula, { sueldo: sueldoOfrecido, anios });
-    return { ok: true, msg: "Cláusula de " + fmtM(j.clausula) + " abonada: " + j.nombre + " firma por " + fmtM(sueldoOfrecido) + "/año (" + anios + " años)." };
+  const objetivo = Object.values(JG.jugadores).filter(j =>
+    j.clubId != null && j.clubId > 0 && j.clubId !== club.id && j.pos === pos &&
+    j.cedidoA == null && !j.canterano &&
+    (j.transferible || j.contrato <= DIAS_ANIO * 0.5) &&
+    j.mediaBase <= club.fuerza + 4 && j.mediaBase >= club.fuerza - 8 &&
+    valorReal(j) <= presupuestoDisponible(club)
+  ).sort((a, b) => b.mediaBase - a.mediaBase)[0];
+  if (!objetivo) return;
+  const vendedor = JG.clubes[objetivo.clubId];
+  if (!vendedor) return;
+  const oferta = +(valorReal(objetivo) * rnd(0.85, 1.1)).toFixed(2);
+  if (oferta > presupuestoDisponible(club)) return;
+  if (vendedor.esUsuario) {
+    registrarOfertaRecibida(vendedor, club, objetivo, oferta);
+    return;
   }
-  if (importe > presupuestoDisponible(comprador)) {
-    return { ok: false, msg: "No tienes presupuesto: disponible " + fmtM(presupuestoDisponible(comprador)) + "." };
+  if (vendedor.plantilla.length <= 16 && !vendedor.esUsuario) return;  // no vaciar plantillas
+  if (decisionVendedor(vendedor, club, objetivo, oferta)) {
+    ejecutarTraspaso(vendedor, club, objetivo, oferta, { sueldo: null, anios: null });
   }
-  const resp = negociarConClub(j, vendedor, comprador, importe);
-  if (resp.estado === "cooldown") return { ok: false, msg: resp.msg, cooldown: true };
-  if (resp.estado === "ya-club-aceptado") {
-    return { ok: false, msg: resp.msg, faseJugador: true };
-  }
-  if (resp.estado === "rompe") return { ok: false, msg: resp.msg, roto: true };
-  if (resp.estado === "acepta") return { ok: true, msg: resp.msg, faseJugador: true };
-  // contraoferta del club
-  return { ok: false, msg: resp.msg, contra: resp.pide, estabilidad: Math.round(resp.estabilidad) };
 }
-function negCooldownMsg(j) {
-  return "No podrás volver a negociar por " + j.nombre + " hasta dentro de " + diasCooldown(j) + " día(s).";
+function decisionVendedor(vendedor, comprador, jugador, oferta) {
+  const valor = valorReal(jugador);
+  let umbral = valor * 1.05;
+  if (jugador.transferible) umbral *= 0.85;
+  if (vendedor.nivel > comprador.nivel) umbral = Infinity;
+  if (vendedor.nivel < comprador.nivel) umbral *= 1.25;
+  if (jugador.mediaBase >= vendedor.fuerza + 4) umbral *= 1.6;
+  if (jugador.contrato <= DIAS_ANIO * 0.5) umbral *= 0.6;
+  return oferta >= umbral;
 }
 
-function traspasoLibre(j, club, sueldo, anios) {
-  prensaFichaje(j, 0, club.esUsuario);   // v2.3: expectación de la afición
-  try { rumorFichajeReal(j.id); cerrarFiltracion(j.id, "fichaje"); } catch (e) {}   // v2.8
-  j.clubId = club.id;
-  j.sueldo = sueldo != null ? sueldo : Math.max(j.sueldo, (j.sueldoPide || 1) * 0.9);
-  j.contrato = (anios != null ? anios : rndInt(1, 3)) * DIAS_ANIO;
-  club.plantilla.push(j.id);
-  JG.transferencias.push({ temporada: JG.temporada, dia: JG.dia, jugador: j.id,
-    de: "Agente libre", a: club.id, coste: 0, tipo: "libre" });
-  if (club.esUsuario || (club.filialId != null && JG.clubes[club.filialId] && JG.clubes[club.filialId].esUsuario)) {
-    JG.noticias.push({ dia: JG.dia, temporada: JG.temporada, titulo: "Fichaje libre", texto: j.nombre + " (" + POS_NOMBRE[j.pos] + ", media " + j.mediaBase + ") firma por el " + club.nombre + "." });
-  }
+// ---- bandeja de ofertas recibidas ----
+function registrarOfertaRecibida(vendedorUsuario, compradorIA, jugador, importe) {
+  // evitar spam: máx 1 oferta por jugador mientras haya una pendiente
+  if (JG.ofertasRecibidas.some(o => o.jugador === jugador.id && o.estado === "pendiente")) return;
+  JG.ofertasRecibidas.push({
+    id: CONT._tid++, dia: JG.dia, temporada: JG.temporada,
+    clubComprador: compradorIA.id, jugador: jugador.id, importe,
+    estado: "pendiente", expira: JG.dia + 30,
+  });
+  JG.noticias.push({ dia: JG.dia, temporada: JG.temporada, titulo: "Oferta por " + jugador.nombre,
+    texto: compradorIA.nombre + " ofrece " + fmtM(importe) + " por " + jugador.nombre + ". Revisa la bandeja de ofertas." });
 }
-
-function ejecutarTraspaso(vendedor, comprador, jugador, coste, condiciones) {
-  if (vendedor.id === comprador.id) return;   // guard: mismo club
-  prensaFichaje(jugador, coste, comprador.esUsuario);   // v2.3: prensa
-  try { rumorFichajeReal(jugador.id); cerrarFiltracion(jugador.id, "fichaje"); } catch (e) {}   // v2.8
-  vendedor.plantilla = vendedor.plantilla.filter(id => id !== jugador.id);
-  comprador.plantilla.push(jugador.id);
-  jugador.clubId = comprador.id;
-  jugador.sueldo = condiciones && condiciones.sueldo != null ? condiciones.sueldo
-    : sueldoDesdeMedia(jugador.mediaBase, comprador.nivel, false) * 1.1;
-  jugador.contrato = condiciones && condiciones.anios != null ? condiciones.anios * DIAS_ANIO
-    : rndInt(3, 5) * DIAS_ANIO;
-  jugador.cedidoA = null; jugador.cedidoDe = null;
-  registrarMovimiento(comprador, "Fichaje de " + jugador.nombre, -coste, "fichajes");
-  registrarMovimiento(vendedor, "Venta de " + jugador.nombre, coste, "ventas");
-  comprador.presupuestoFichajes = Math.max(0, +(comprador.presupuestoFichajes - coste).toFixed(2));
-  JG.transferencias.push({ temporada: JG.temporada, dia: JG.dia, jugador: jugador.id,
-    de: vendedor.id, a: comprador.id, coste, tipo: "traspaso" });
-  // si el club del usuario compra para el filial, lo notifica
-  if (comprador.filialDe && JG.clubes[JG.clubUsuario] && JG.clubes[JG.clubUsuario].nombre === comprador.filialDe) {
-    JG.noticias.push({ dia: JG.dia, temporada: JG.temporada, titulo: "Refuerzo para el filial", texto: jugador.nombre + " ficha por el " + comprador.nombre + " por " + fmtM(coste) + "." });
-  }
-}
-
-// ---- cesiones ----
-function cederJugador(clubUsuarioId, jugadorId, clubDestinoId) {
-  // v2.1: el destino evalúa la cesión y paga un coste negociable
-  return cederJugadorNegociado(clubUsuarioId, jugadorId, clubDestinoId);
-}
-function listarClubesParaCesion(jugadorId) {
+function iaOfertasAUsuario() {
   const c = JG.clubes[JG.clubUsuario];
-  const j = JG.jugadores[jugadorId];
-  if (!c || !j) return [];
-  return Object.values(JG.clubes).filter(x =>
-    !x.esUsuario && x.id !== c.id && x.nivel >= c.nivel - 1 && x.nivel <= c.nivel &&
-    x.plantilla.length < 26 && x.filialDe !== c.nombre);
+  if (!c || !enVentanaFichajes()) return;
+  const candidatos = c.plantilla.map(id => JG.jugadores[id]).filter(j =>
+    j && j.cedidoA == null && (j.transferible || j.contrato <= DIAS_ANIO * 0.75));
+  if (!candidatos.length) return;
+  const interesados = Object.values(JG.clubes).filter(x =>
+    !x.esUsuario && x.id !== c.id && Math.abs(x.nivel - c.nivel) <= 1 && !x.filialDe);
+  if (!interesados.length) return;
+  const comprador = pick(interesados);
+  const objetivo = pick(candidatos);
+  const oferta = +(valorReal(objetivo) * rnd(0.9, 1.5)).toFixed(2);
+  if (oferta > presupuestoDisponible(comprador)) return;
+  registrarOfertaRecibida(c, comprador, objetivo, oferta);
+}
+function responderOferta(idOferta, aceptar) {
+  const of = JG.ofertasRecibidas.find(o => o.id === idOferta);
+  if (!of || of.estado !== "pendiente") return { ok: false, msg: "La oferta ya no está disponible." };
+  const jugador = JG.jugadores[of.jugador];
+  const vendedor = JG.clubes[JG.clubUsuario];
+  const comprador = JG.clubes[of.clubComprador];
+  if (!jugador || !comprador || jugador.clubId !== vendedor.id) {
+    of.estado = "caducada";
+    return { ok: false, msg: "La oferta ha caducado." };
+  }
+  if (aceptar) {
+    of.estado = "aceptada";
+    ejecutarTraspaso(vendedor, comprador, jugador, of.importe, { sueldo: null, anios: null });
+    return { ok: true, msg: jugador.nombre + " vendido a " + comprador.nombre + " por " + fmtM(of.importe) + "." };
+  }
+  of.estado = "rechazada";
+  // efecto moral leve
+  jugador.moral = clamp(jugador.moral - 0.3, 0, 10);
+  return { ok: true, msg: "Oferta rechazada. " + jugador.nombre + " sigue en el club." };
+}
+function iaCesiones() {
+  const clubes = Object.values(JG.clubes).filter(c => !c.esUsuario);
+  for (const c of clubes) {
+    if (Math.random() > 0.12 || c.plantilla.length <= 18) continue;
+    const cedibles = c.plantilla.map(id => JG.jugadores[id]).filter(j =>
+      j && j.edad <= 21 && j.pj < 3 && j.mediaBase < c.fuerza && j.cedidoA == null);
+    if (!cedibles.length) continue;
+    const j = pick(cedibles);
+    const destinos = Object.values(JG.clubes).filter(x =>
+      !x.esUsuario && x.id !== c.id && x.nivel >= c.nivel - 1 && x.nivel <= c.nivel && x.plantilla.length < 24);
+    if (!destinos.length) continue;
+    const d = pick(destinos);
+    c.plantilla = c.plantilla.filter(id => id !== j.id);
+    d.plantilla.push(j.id);
+    j.cedidoA = d.id; j.cedidoDe = c.id; j.clubId = d.id;
+    JG.transferencias.push({ temporada: JG.temporada, dia: JG.dia, jugador: j.id,
+      de: c.id, a: d.id, coste: 0, tipo: "cesion" });
+  }
 }
 
-// ---- IA de mercado ----
-function iaFichajes() {
-  if (!enVentanaFichajes()) return;
-  const clubes = Object.values(JG.clubes).filter(c => !c.esUsuario);
-  for (const club of clubes) {
-    if (Math.random() > 0.05) continue;
-    try { iaRefuerzo(club); } catch (e) { /* robustez */ }
+// ============================================================
+// OJEADORE (feedback usuario): buscar jugadores para la cantera
+// ============================================================
+// Cada club tiene un equipo de ojeo (nivel 1-5). El usuario puede
+// lanzar búsquedas por zona y posición; el ojeador encuentra
+// jóvenes "año cero" (14-16 años) con potencial estimado según su
+// nivel. Contratarlos cuesta una prima de formación.
+function nivelOjeadores(club) {
+  if (club._ojeadores == null) {
+    club._ojeadores = clamp(Math.round(club.instalaciones.cantera.nivel / 2), 1, 5);
+  }
+  return club._ojeadores;
+}
+function buscarCanterano(clubUsuarioId, zona, posicion) {
+  const c = JG.clubes[clubUsuarioId];
+  if (!c) return { ok: false, msg: "Club no encontrado." };
+  if (c.cantera.length >= 22) return { ok: false, msg: "La cantera está completa (máx. 22)." };
+  // v2.1 A14: solo UNA búsqueda en curso; el informe tarda días
+  if (c._busquedaEnCurso && c._busquedaEnCurso.hasta > JG.dia) {
+    return { ok: false, msg: "Los ojeadores ya están rastreando " + c._busquedaEnCurso.zona + ": informe el " + fechaTexto(c._busquedaEnCurso.hasta) + "." };
+  }
+  const nivelOjo = nivelOjeadores(c);
+  const coste = +(0.1 + nivelOjo * 0.08).toFixed(2);
+  if (c.dinero < coste) return { ok: false, msg: "La búsqueda cuesta " + fmtM(coste) + " y no hay caja." };
+  registrarMovimiento(c, "Ojeadores: búsqueda en " + zona, -coste, "ojeadores");
+  // v2.1: la búsqueda tarda 3-6 días; el resultado llega como noticia
+  c._busquedaEnCurso = { zona, posicion, hasta: JG.dia + rndInt(3, 6), nivelOjo };
+  return { ok: true, pendiente: true, msg: "Los ojeadores se dispersan por " + zona + ". Volverán con el informe dentro de unos días." };
+}
+// resolver la búsqueda pendiente cuando llega el día (llamado desde avanzarDia)
+function resolverBusquedaOjeadores() {
+  const c = JG.clubes[JG.clubUsuario];
+  if (!c || !c._busquedaEnCurso) return;
+  const b = c._busquedaEnCurso;
+  if (JG.dia < b.hasta) return;
+  c._busquedaEnCurso = null;
+  const nivelOjo = b.nivelOjo;
+  // probabilidad de éxito según nivel
+  if (Math.random() > 0.35 + nivelOjo * 0.11) {
+    JG.noticias.push({ dia: JG.dia, temporada: JG.temporada, titulo: "🔎 Informe de ojeadores", texto: "No han encontrado nada interesante en " + b.zona + " esta vez." });
+    JG.informeOjeador = { msg: "Los ojeadores no han encontrado nada interesante en " + b.zona + " esta vez.", datos: null };
+    if (typeof UI !== "undefined") UI.informeOjeador = JG.informeOjeador;
+    return;
+  }
+  const zona = b.zona, posicion = b.posicion;
+  const edad = rndInt(14, 16);
+  const zonasBonus = {
+    "Cataluña": 1, "Madrid": 1, "Andalucía": 1, "País Vasco": 1.2, "Galicia": 0.9,
+    "C. Valenciana": 1, "Canarias": 1.1, "Extranjero": 1.3,
+  };
+  const bonusZona = zonasBonus[zona] || 1;
+  const pos = posicion === "CUALQUIERA" ? pick(POSICIONES) : posicion;
+  const media = clamp(c.fuerza - rndInt(12, 22) - (16 - edad) * 2, 34, 62);
+  // potencial real oculto; el informe lo ESTIMA con margen de error
+  const potencialReal = Math.round(clamp(media + rnd(6, 20) * bonusZona + nivelOjo * 0.8, media + 5, 92));
+  const error = Math.max(2, 14 - nivelOjo * 2);
+  const potencialEstimado = Math.round(clamp(potencialReal + rnd(-error, error), 55, 92));
+  // v2.1: el joven NO pertenece al club hasta pagar la prima de formación
+  const j = nuevoJugador({
+    nombre: nombreAleatorio(), pos, media: Math.round(media), edad,
+    valor: 0.05, sueldo: 0.01, contrato: -1, clubId: null, canterano: true,
+    potencial: potencialReal,
+  });
+  // informe del ojeador (no se añade aún: el usuario decide)
+  const encontrado = {
+    id: j.id, nombre: j.nombre, pos, edad, media: j.mediaBase,
+    potencialEstimado, zona, costeFichaje: +(0.15 + potencialEstimado * 0.012).toFixed(2),
+  };
+  const msg = "Los ojeadores han visto a un joven en " + zona + ": " + j.nombre + " (" + edad + " años, " + POS_NOMBRE[pos] + ").";
+  JG.noticias.push({ dia: JG.dia, temporada: JG.temporada, titulo: "🔎 ¡Hallazgo de los ojeadores!", texto: msg + " Puedes ficharlo desde la pestaña Cantera." });
+  JG.informeOjeador = { msg, datos: encontrado, dia: JG.dia };
+  if (typeof UI !== "undefined") UI.informeOjeador = JG.informeOjeador;
+}

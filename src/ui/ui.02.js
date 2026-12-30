@@ -1,181 +1,157 @@
-  nuevaPartida({
-    equipoUsuarioNombre: nombreClub,
-    nombreEquipoInventado: inventado ? nombreInv : null,
-    ciudadInventada: inventado ? ciudadInv : null,
-    sustituirNombreClub: inventado ? nombreClub : null,
-    dificultad: $("selDificultad").value,
-  });
-  $("pantallaInicio").style.display = "none";
-  $("pantallaJuego").style.display = "block";
-  UI.pestana = "resumen";
-  pintarMenu();
-  pintarTodo();
-  guardarPartida();
-}
-
-// ---------- menú y topbar ----------
-function pintarMenu() {
-  const nav = $("menu");
-  nav.innerHTML = "";
-  for (const p of PESTANAS) {
-    const b = el("button", null, p.nombre);
-    if (p.id === "ofertas") {
-      // v2.2 D13: ofertas de compra pendientes + cesiones + cierres de fichaje
-      const pend = (JG.ofertasRecibidas || []).filter(o =>
-        !o.resuelta && (o.estado === "pendiente" || o.tipo === "cesion" || o.tipo === "miFichaje")).length;
-      if (pend) b.innerHTML += ' <span class="badge">' + pend + "</span>";
+      const total = (pct ? 100 : (a + b)) || 1;
+      const pa = pct ? a : Math.round(a / total * 100);
+      const pb = pct ? b : Math.round(b / total * 100);
+      return "<tr><td class='num' style='width:15%'>" + a + "</td><td style='text-align:center;width:70%'><div style='background:rgba(255,255,255,.08);border-radius:4px;overflow:hidden'><div style='background:var(--gold);height:8px;width:" + pa + "%;float:right'></div><div style='background:#4a90d9;height:8px;width:" + pb + "%;float:left'></div></div><div style='font-size:.72rem;color:var(--tx2)'>" + nombre + "</div></div></td><td class='num' style='width:15%'>" + b + "</td></tr>";
+    };
+    html += "<h3>Estadísticas</h3><div class='tscroll'><table style='font-size:.85rem'>";
+    html += "<tr><td class='num' style='color:var(--gold);font-weight:700'>" + sC.posesion + "%</td><td style='text-align:center;color:var(--tx2);font-size:.78rem'>POSESIÓN</td><td class='num' style='color:#4a90d9;font-weight:700'>" + sF.posesion + "%</td></tr>";
+    html += fila("xG", sC.xg, sF.xg, true);
+    html += fila("Disparos", sC.disparos, sF.disparos);
+    html += fila("A puerta", sC.disparosPuerta, sF.disparosPuerta);
+    html += fila("Precisión de pase", sC.precision + "%", sF.precision + "%", true);
+    html += fila("Pases", sC.pases, sF.pases);
+    html += fila("Corners", sC.corners, sF.corners);
+    html += fila("Entradas", sC.entradas, sF.entradas);
+    html += fila("Intercepciones", sC.intercepciones, sF.intercepciones);
+    html += fila("Paradas", sC.paradas, sF.paradas);
+    html += fila("Faltas", sC.faltas, sF.faltas);
+    html += "</table></div>";
+    // botón replay 2D: solo si no se ha visto ya y el partido lo permite
+    if (!r._visto && r.snapshots && r.snapshots.length) {
+      html += '<div style="margin-top:10px;text-align:center"><button class="btn" onclick="abrirReplay(' + r.id + ')">▶ Ver el partido (2D)</button></div>';
     }
-    if (p.id === UI.pestana) b.classList.add("act");
-    b.onclick = () => { UI.pestana = p.id; pintarMenu(); pintarTodo(); };
-    nav.appendChild(b);
   }
+  // alineaciones con notas
+  html += "<h3>Once inicial</h3>";
+  for (const [clubId, alin, esCasa] of [[r.casa, r.alinC, true], [r.fuera, r.alinF, false]]) {
+    const club = JG.clubes[clubId];
+    html += "<p style='margin:6px 0 2px'><b>" + (esCasa ? "🏠" : "✈️") + " " + esc(club.nombre) + "</b></p><div class='tscroll'><table><tr><th>Jugador</th><th>Pos</th><th class='num'>Nota</th><th>Min</th><th>G</th><th>A</th></tr>";
+    for (const id of alin.once) {
+      const j = JG.jugadores[id];
+      if (!j) continue;
+      const notas = j.notas;
+      html += "<tr><td>" + esc(j.nombre.split(" ").slice(-1)[0]) + (alin.repos[id] ? ' <span style="color:var(--tx2);font-size:.72rem">(' + alin.repos[id] + ")</span>" : "") + "</td><td><span class='tag " + j.pos + "'>" + j.pos + "</span></td><td class='num'>" + (notas.length ? notas[0].toFixed(1) : "-") + "</td><td class='num'>90'</td><td class='num'>" + "</td><td></td></tr>";
+    }
+    html += "</table></div>";
+  }
+  box.innerHTML = html;
+  $("modal").classList.add("on");
 }
+window.abrirPartido = abrirPartido;
 
-function pintarTodo() {
-  if (!JG.clubUsuario || !JG.clubes[JG.clubUsuario]) return;
-  const c = clubUsuario();
-  const comp = COMPETICIONES.find(x => x.id === c.comp);
-  $("tbClub").textContent = c.nombre;
-  $("tbComp").textContent = comp.nombre + " · " + nombreTemporada(JG.temporada);
-  $("tbDia").textContent = fechaTexto(JG.dia);
-  const orden = clasificacion(c.comp);
-  const pos = orden.findIndex(e => e.id === c.id) + 1;
-  $("tbPos").textContent = pos ? pos + "º/" + orden.length : "-";
-  $("tbDinero").textContent = fmtM(c.dinero);
-  $("tbDinero").className = "v " + (c.dinero >= 0 ? "dinero-ok" : "dinero-mal");
-  $("tbPresu").textContent = fmtM(presupuestoDisponible(c));
-  $("tbEstrellas").innerHTML = estClub(c);
-  const esc1 = $("escudo");
-  esc1.style.background = "linear-gradient(135deg," + c.colores[0] + " 50%," + c.colores[1] + " 50%)";
-  esc1.textContent = c.nombre.split(" ").map(w => w[0]).join("").slice(0, 3).toUpperCase();
-  const conf = c.directiva.confianza;
-  $("tbConfianza").textContent = Math.round(conf) + "%";
-  $("tbConfianza").className = "v " + (conf >= 55 ? "dinero-ok" : conf >= 25 ? "" : "dinero-mal");
-  const finTemp = JG.dia > DIAS_TEMPORADA;
-  // v3.2: BOTÓN ÚNICO — «Avanzar el día» se convierte en «⚽ Jugar partido»
-  // cuando hoy juega mi equipo y el partido sigue pendiente
-  const btnAv = $("btnAvanzarUnico");
-  const partidoPendiente = !finTemp && miPartidoHoyPendiente();
-  const jugadoHoy = !finTemp && JG.resultados.some(r => r.dia === JG.dia && (r.casa === c.id || r.fuera === c.id));
-  btnAv.disabled = finTemp;
-  btnAv.style.display = finTemp ? "none" : "";
-  btnAv.innerHTML = partidoPendiente ? "⚽ Jugar partido" : "▶ Avanzar el día";
-  btnAv.title = partidoPendiente
-    ? "Hoy juega tu equipo: jugarlo (elige ver la simulación o el resultado directo)"
-    : "Avanzar un día" + (jugadoHoy ? " (tu partido de hoy ya se jugó)" : "");
-  btnAv.classList.toggle("btnPartido", !!partidoPendiente);
-  $("btnFinTemp").style.display = finTemp ? "" : "none";
-  const v = $("vista");
-  v.innerHTML = "";
-  const fn = {
-    resumen: vistaResumen, partidos: vistaPartidos, plantilla: vistaPlantilla,
-    tactica: vistaTactica, entrenamientos: vistaEntrenamientos, vestuario: vistaVestuario, cantera: vistaCantera, mercado: vistaMercado,
-    ofertas: vistaOfertas, finanzas: vistaFinanzas, instalaciones: vistaInstalaciones,
-    competiciones: vistaCompeticiones, copa: vistaCopa, historia: vistaHistoria,
-    prensa: vistaPrensa,
-    noticias: vistaNoticias, ajustes: vistaAjustes,
-  }[UI.pestana];
-  if (fn) v.appendChild(fn());
-  // v2.1 A18: tablas ordenables en la vista activa
-  habilitarOrden(v);
-  guardarPartida();
+// ---------- VISTA: partidos ----------
+// v3.2 — CALENDARIO por mes: todos los partidos de MI equipo (jornada,
+// copa, supercopa). Los jugados muestran resultado y al pulsarlos abren
+// el resumen; una fecha futura ofrece simular día a día hasta ella.
+const CAL_MS_DIA = 86400000;
+const CAL_BASE_UTC = Date.UTC(2026, 7, 10);
+const CAL_MESES = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+const fechaDeDia = (dia) => new Date(CAL_BASE_UTC + (dia - 1) * CAL_MS_DIA);
+const diaDeFecha = (y, m, d) => Math.round((Date.UTC(y, m, d) - CAL_BASE_UTC) / CAL_MS_DIA) + 1;
+
+function escudoHtml(clubId) {
+  const cl = JG.clubes && JG.clubes[clubId];
+  const cols = (cl && Array.isArray(cl.colores) && cl.colores.length >= 2) ? cl.colores : ["#334155", "#1e293b"];
+  const sig = esc(((cl && cl.nombre) || "?").split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase());
+  return `<span class="calmini" style="background:linear-gradient(135deg,${esc(cols[0])} 50%,${esc(cols[1])} 50%)">${sig}</span>`;
 }
-
-// ---------- VISTA: resumen (con MI partido clicable) ----------
-function vistaResumen() {
+function vistaPartidos() {
   const c = clubUsuario();
   const frag = document.createDocumentFragment();
   const p = el("div", "panel");
-  const orden = clasificacion(c.comp);
-  const pos = orden.findIndex(e => e.id === c.id) + 1;
-  const obj = c.directiva.objetivo;
-  const alin = alineacion(c);
-  const mediaOnce = alin.once.length ? (alin.once.reduce((s, id) => s + mediaEfectiva(JG.jugadores[id]), 0) / alin.once.length).toFixed(1) : "-";
-  // TODOS los partidos del equipo (feedback: el usuario quiere ver los suyos)
-  const mios = JG.resultados.filter(r => r.comp === c.comp && (r.casa === c.id || r.fuera === c.id)).slice(-8).reverse();
-  p.innerHTML = "<h2>Resumen del club</h2>" +
-    '<dl class="kv">' +
-    "<dt>Ciudad</dt><dd>" + esc(c.ciudad) + " (" + esc(c.ccaa) + ")</dd>" +
-    "<dt>Estadio</dt><dd>" + esc(c.estadio.nombre) + " · " + fmtNum(c.estadio.aforo) + " localidades</dd>" +
-    "<dt>Posición</dt><dd>" + (pos ? pos + "º de " + orden.length : "-") + " · jornada " + (JG.jornadas[c.comp] || 0) + "</dd>" +
-    '<dt>Estrellas</dt><dd class="estrellas">' + estClub(c) + "</dd>" +
-    "<dt>Media del once</dt><dd>" + mediaOnce + (alin.manual ? " (XI manual)" : "") + "</dd>" +
-    "<dt>Plantilla</dt><dd>" + c.plantilla.filter(id => JG.jugadores[id] && JG.jugadores[id].cedidoA == null).length + " disponibles · masa salarial " + fmtM(masaSalarialAnual(c)) + "/año</dd>" +
-    '<dt>Caja / Presupuesto</dt><dd class="' + (c.dinero >= 0 ? "dinero-ok" : "dinero-mal") + '">' + fmtM(c.dinero) + " · " + fmtM(presupuestoDisponible(c)) + "</dd>" +
-    (c.filialId ? "<dt>Filial</dt><dd>" + esc(JG.clubes[c.filialId].nombre) + "</dd>" : "") +
-    "</dl>" +
-    (obj ? '<div class="msg info">🎯 <b>Objetivo de la directiva:</b> ' + esc(obj.texto) + ". Confianza del presidente " + esc(c.directiva.presidente) + ": <b>" + Math.round(c.directiva.confianza) + "%</b></div>" : "");
-  frag.appendChild(p);
-  // últimos partidos del equipo (clicables → modal)
-  const p2 = el("div", "panel");
-  let html = "<h2>Mis últimos partidos</h2>";
-  if (!mios.length) html += "<p style='color:var(--tx2)'>Aún no se ha jugado ningún partido. Usa «Avanzar día» o «Hasta partido».</p>";
-  else {
-    html += '<div class="tscroll"><table><tr><th>J</th><th>Partido</th><th>Resultado</th></tr>';
-    for (const r of mios) {
-      const esCasa = r.casa === c.id;
-      const gMio = esCasa ? r.gC : r.gF, gRiv = esCasa ? r.gF : r.gC;
-      const res = gMio > gRiv ? "V" : gMio < gRiv ? "D" : "E";
-      html += '<tr class="usuario click" data-pid="' + r.id + '"><td>' + r.etiqueta + '</td><td>' + (esCasa ? "🏠" : "✈️") + " " + esc(JG.clubes[esCasa ? r.fuera : r.casa].nombre) + '</td><td><b>' + r.gC + " - " + r.gF + '</b> <span class="tag ' + (res === "V" ? "MD" : res === "D" ? "DEL" : "POR") + '">' + res + "</span></td></tr>";
-    }
-    html += "</table></div><p style='color:var(--tx2);font-size:.78rem'>Haz clic en un partido para ver su resumen.</p>";
-  }
-  p2.innerHTML = html;
-  frag.appendChild(p2);
-  p2.querySelectorAll("tr.click").forEach(tr => tr.onclick = () => abrirPartido(+tr.dataset.pid));
-  // v2.1 A12: próximos partidos de TODAS las competiciones, ordenados por fecha
-  const p3 = el("div", "panel");
-  const prox = [];
-  // liga
-  const cal = JG.calendarios[c.comp];
-  const jAct = JG.jornadas[c.comp] || 0;
-  if (cal) {
-    for (let j = jAct; j < cal.length && prox.length < 12; j++) {
-      for (const [a, b] of cal[j]) {
-        if (a === c.id || b === c.id) {
-          const dia = JG.plan[c.comp] ? JG.plan[c.comp][j] : null;
-          if (dia && dia >= JG.dia) {
-            prox.push({ dia, etiqueta: c.comp === "L1" ? "Liga J" + (j + 1) : c.comp === "L2" ? "Liga J" + (j + 1) : "Liga " + c.comp + " J" + (j + 1), rival: JG.clubes[a === c.id ? b : a].nombre, casa: a === c.id });
-          }
-          break;   // un partido por jornada
+  const porDia = {};
+  const addCal = (dia, casa, fuera, comp) => {
+    if (casa !== c.id && fuera !== c.id) return;
+    (porDia[dia] = porDia[dia] || []).push({ casa, fuera, comp });
+  };
+  for (const compId of [c.comp, "CDR", "SUP"]) {
+    const cal = JG.calendarios && JG.calendarios[compId];
+    if (!cal) continue;
+    cal.forEach((jornada, j) => {
+      for (const [a, b] of jornada) {
+        let diaJ = JG.plan && JG.plan[compId] ? JG.plan[compId][j] : null;
+        if (diaJ == null) {
+          const jug = JG.resultados.find(r => r.comp === compId && r.etiqueta === "J" + (j + 1));
+          if (jug) diaJ = jug.dia;
         }
+        if (diaJ) addCal(diaJ, a, b, compId);
       }
-    }
+    });
   }
-  // copa: cruces pendientes
-  if (JG.copa && JG.copa.proxRonda) {
-    const cr = JG.copa.proxRonda.cruces || [];
-    for (const par of cr) {
-      if (par && (par[0] === c.id || par[1] === c.id)) {
-        prox.push({ dia: JG.copa.proxRonda.dia, etiqueta: "🥇 Copa (" + JG.copa.proxRonda.fase + ")", rival: JG.clubes[par[0] === c.id ? par[1] : par[0]].nombre, casa: par[0] === c.id });
-        break;
-      }
-    }
+  for (const r of JG.resultados) {
+    if (r.casa !== c.id && r.fuera !== c.id) continue;
+    (porDia[r.dia] = porDia[r.dia] || []).forEach(x => {
+      if (x.casa === r.casa && x.fuera === r.fuera && x.comp === r.comp) Object.assign(x, { jugado: true, r });
+    });
   }
-  // supercopa (día 285: campeón liga vs campeón copa del año pasado)
-  if (JG.supercopaPendiente && JG.dia <= 285 && (c.palmares || []).some(x => x.comp === "L1" || x.comp === "COPA")) {
-    prox.push({ dia: 285, etiqueta: "🏆 Supercopa", rival: "por definir", casa: true });
-  }
-  prox.sort((a, b) => a.dia - b.dia);
-  let html3 = "<h2>Próximos partidos</h2><div class='tscroll'><table><tr><th>Competición</th><th>Fecha</th><th>Partido</th></tr>";
-  if (!prox.length) html3 += "<tr><td colspan='3' style='color:var(--tx2)'>Sin próximos partidos.</td></tr>";
-  for (const p of prox.slice(0, 6)) {
-    html3 += "<tr><td>" + esc(p.etiqueta) + "</td><td>" + fechaTexto(p.dia) + "</td><td>" + (p.casa ? "🏠" : "✈️") + " " + esc(p.rival) + "</td></tr>";
-  }
-  html3 += "</table></div>";
-  p3.innerHTML = html3;
-  frag.appendChild(p3);
-  return frag;
-}
+  const diasPart = Object.keys(porDia).map(Number).sort((a, b) => a - b);
+  const proxDia = diasPart.find(d => d >= JG.dia && (porDia[d] || []).some(x => !x.jugado));
+  const hoy = fechaDeDia(JG.dia);
+  if (!UI.calendarioMes) UI.calendarioMes = { y: hoy.getUTCFullYear(), m: hoy.getUTCMonth() };
+  const { y, m } = UI.calendarioMes;
+  const primero = new Date(Date.UTC(y, m, 1));
+  const desplaz = (primero.getUTCDay() + 6) % 7;
+  const diasMes = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+  let v = 0, e = 0, dRes = 0, nPartMes = 0;
 
-// ---------- modal de partido (resumen clicable) ----------
-function abrirPartido(pid) {
-  const r = JG.resultados.find(x => x.id === pid);
-  if (!r) return;
-  r._visto = true;   // v2.2: resultado visto (para el bloqueo del día de partido)
-  const c = clubUsuario();
-  const box = $("modalBox");
-  const esCasaUsuario = r.casa === c.id;
-  const gMio = esCasaUsuario ? r.gC : r.gF, gRiv = esCasaUsuario ? r.gF : r.gC;
-  const resTxt = gMio > gRiv ? "Victoria" : gMio < gRiv ? "Derrota" : "Empate";
-  let html = '<button class="close" onclick="cerrarModal()">✕</button>';
+  let rows = "<tr>";
+  for (let i = 0; i < desplaz; i++) rows += "<td class='calvacio'></td>";
+  for (let d = 1; d <= diasMes; d++) {
+    const dia = diaDeFecha(y, m, d);
+    const esHoy = dia === JG.dia;
+    const futuro = dia > JG.dia;
+    const esProx = dia === proxDia;
+    const partidos = (porDia[dia] || []).filter(x => x.jugado || dia >= 1);
+    const cls = "caldia" + (esHoy ? " calhoy" : "") + (futuro ? " calfut" : "") + (esProx ? " calprox" : "");
+    let cell = "<b>" + d + "</b>" + (esProx ? " <span class='tag POR' style='font-size:.58rem;padding:0 4px'>PRÓX</span>" : "");
+    for (const x of partidos) {
+      nPartMes++;
+      const nomC = JG.clubes[x.casa] ? JG.clubes[x.casa].nombre : "?";
+      const nomF = JG.clubes[x.fuera] ? JG.clubes[x.fuera].nombre : "?";
+      const et = x.comp === "CDR" ? "Copa" : x.comp === "SUP" ? "Superc" : "Liga";
+      if (x.jugado && x.r) {
+        const esCasa = x.r.casa === c.id;
+        const gM = esCasa ? x.r.gC : x.r.gF, gR = esCasa ? x.r.gF : x.r.gC;
+        const res = gM > gR ? (v++, "V") : gM < gR ? (dRes++, "D") : (e++, "E");
+        const tagCls = res === "V" ? "MD" : res === "D" ? "DEL" : "POR";
+        cell += `<div class="calcard caljugado" data-pid="${x.r.id}" title="Ver resumen"><div class="calhead"><span>${esc(et)}</span><span class="tag ${tagCls}">${res}</span></div><div class="calescudos">${escudoHtml(x.r.casa)}<span class="calvs">${x.r.gC}-${x.r.gF}</span>${escudoHtml(x.r.fuera)}</div><div class="calnames">${esc(nomC)} — ${esc(nomF)}</div></div>`;
+      } else {
+        cell += `<div class="calcard${futuro ? " calfut" : ""}"><div class="calhead"><span>${esc(et)}</span><span>${x.casa === c.id ? "🏠" : "✈️"}</span></div><div class="calescudos">${escudoHtml(x.casa)}<span class="calvs">vs</span>${escudoHtml(x.fuera)}</div><div class="calnames">${esc(nomC)} — ${esc(nomF)}</div></div>`;
+      }
+    }
+    rows += `<td class="${cls}"${futuro ? ` data-dia="${dia}" title="Pulsar para simular hasta ${esc(fechaTexto(dia))}"` : ""}>${cell}</td>`;
+    if ((desplaz + d) % 7 === 0) rows += "</tr><tr>";
+  }
+  rows += "</tr>";
+
+  p.innerHTML = `<h2>Calendario — ${CAL_MESES[m]} ${y}</h2>` +
+    `<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap">` +
+    `<button class="btn small sec" id="calPrev">◀ Mes anterior</button>` +
+    `<button class="btn small sec" id="calHoy">Hoy</button>` +
+    (proxDia ? `<button class="btn small sec" id="calProx">Próx. partido (${esc(fechaTexto(proxDia))})</button>` : "") +
+    `<button class="btn small sec" id="calNext">Mes siguiente ▶</button></div>` +
+    `<div class="calmeta"><span>Partidos mes: <b>${nPartMes}</b></span><span>Balance: <b class="dinero-ok">${v}V</b> · <b>${e}E</b> · <b class="dinero-mal">${dRes}D</b></span><span>Liga · Copa · Superc</span></div>` +
+    `<div class="tscroll"><table class="calendario"><tr><th>Lun</th><th>Mar</th><th>Mié</th><th>Jue</th><th>Vie</th><th>Sáb</th><th>Dom</th></tr>${rows}</table></div>` +
+    `<p style="color:var(--tx2);font-size:.8rem;margin-top:8px">Pulsa un partido jugado para ver su resumen. Pulsa cualquier día futuro para simular hasta esa fecha.</p>`;
+  frag.appendChild(p);
+
+  const irMes = (f) => { UI.calendarioMes = { y: f.getUTCFullYear(), m: f.getUTCMonth() }; pintarTodo(); };
+  p.querySelector("#calPrev").onclick = () => irMes(new Date(Date.UTC(y, m - 1, 1)));
+  p.querySelector("#calNext").onclick = () => irMes(new Date(Date.UTC(y, m + 1, 1)));
+  p.querySelector("#calHoy").onclick = () => irMes(fechaDeDia(JG.dia));
+  const btnProx = p.querySelector("#calProx");
+  if (btnProx && proxDia) btnProx.onclick = () => irMes(fechaDeDia(proxDia));
+  p.querySelectorAll(".caljugado").forEach(elJ => {
+    elJ.onclick = (ev) => { ev.stopPropagation(); abrirPartido(+elJ.dataset.pid); };
+  });
+  p.querySelectorAll("td.calfut[data-dia]").forEach(td => {
+    td.onclick = async () => {
+      const dia = +td.dataset.dia;
+      if (dia <= JG.dia) return;
+      if (!confirm("¿Simular todos los partidos día a día hasta el " + fechaTexto(dia) + "?")) return;
+      const diaIni = JG.dia;
+      const resAntes = JG.resultados.length;
+      const box = el("div", "panel");
+      box.style.cssText = "margin-bottom:10px;border-color:var(--gold);background:rgba(245,197,66,.08)";
+      const totalDias = Math.max(1, dia - diaIni);
+      let partSim = 0;

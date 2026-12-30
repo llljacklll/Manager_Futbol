@@ -1,95 +1,3 @@
-  if (Math.random() < pAm) {
-    culpable.amarillas++; eqDef.amarillas++;
-    sucesos.push({ t: "amarilla", min, x: portador.x, y: portador.y, jug: culpable.id, eq: eqDef.club.id });
-    if (culpable.amarillas >= 2) expulsar(eqDef, culpable, min, sucesos, true);
-  }
-}
-
-// ---------- falta, golpe franco y penalti ----------
-function resolverFalta(eqAtk, eqDef, portador, culpable, min, sucesos, marcador, esCasa, balon) {
-  const arb = ARBITRO.actual || { penal: 1 };
-  if (!culpable) return { cambio: true, motivo: "robo", seg: 3, muerto: 0 };
-  culpable.faltas++; eqDef.faltas++; portador.faltasRec++; eqAtk.faltasRec++;
-  const enArea = portador.y > 85 && Math.abs(portador.x - 50) < 22;
-  sucesos.push({ t: "falta", min, x: portador.x, y: portador.y, jug: culpable.id, jug2: portador.id, eq: eqDef.club.id });
-  tarjetaPorFalta(eqDef, culpable, portador, min, sucesos);
-  if (enArea && Math.random() < 0.80 * arb.penal) {
-    const lanz = lanzadorPenalti(eqAtk) || portador;
-    sucesos.push({ t: "penalti", min, x: 50, y: 92, jug: lanz.id, jug2: culpable.id, jug3: portador.id, eq: eqAtk.club.id });
-    ejecutarPenalti(eqAtk, eqDef, lanz, min, sucesos, marcador, esCasa);
-    return { cambio: true, motivo: "penalti", seg: 5, muerto: muertoTras("penalti") };
-  }
-  // golpe franco: conserva el balón el equipo que sufre la falta
-  balon.x = portador.x; balon.y = portador.y;
-  const d = dist(portador.x, portador.y, 50, 100);
-  if (d < 34 && Math.abs(portador.x - 50) < 30) {
-    const lanz = mejorLanzador(eqAtk);
-    if (lanz) {
-      if (d > 15 && d < 30 && Math.random() < 0.48) {
-        const qd = q(lanz.attrs, lanz.fe, "definicion") / 97;
-        const xgF = clamp((0.135 - d * 0.0028) * (0.62 + qd * 0.75), 0.025, 0.15);
-        lanz.x = portador.x; lanz.y = portador.y;
-        const r = disparar(eqAtk, eqDef, lanz, balon, min, sucesos, marcador, esCasa, { xgFijo: xgF, cabeceo: false, tipo: "falta" });
-        return { cambio: r.cambio, motivo: r.motivo, seg: 5, muerto: muertoTras("falta") };
-      }
-      if (Math.random() < 0.55) {
-        const r = balonParado(eqAtk, eqDef, lanz, balon, min, sucesos, marcador, esCasa, "falta", 0);
-        return { cambio: r.cambio, motivo: r.motivo, seg: 6, muerto: muertoTras("falta") };
-      }
-    }
-  }
-  return { cambio: false, motivo: "falta_a_favor", seg: 3, muerto: muertoTras("falta") };
-}
-
-// ---------- balón parado: córner / falta lateral al área ----------
-function ejecutarCorner(eqAtk, eqDef, balon, min, sucesos, marcador, esCasa, prof) {
-  eqAtk.corners++;
-  const lanz = mejorLanzador(eqAtk);
-  sucesos.push({ t: "corner", min, x: Math.random() < 0.5 ? 3 : 97, y: 97, jug: lanz ? lanz.id : null, eq: eqAtk.club.id });
-  if (!lanz) return { cambio: true, motivo: "corner" };
-  return balonParado(eqAtk, eqDef, lanz, balon, min, sucesos, marcador, esCasa, "corner", prof || 0);
-}
-function balonParado(eqAtk, eqDef, lanz, balon, min, sucesos, marcador, esCasa, tipo, prof) {
-  const qc = q(lanz.attrs, lanz.fe, "centro") / 97;
-  const pRemate = clamp(CALIB.pRemateCorner + (qc - 0.7) * 0.5, 0.08, 0.34);
-  if (Math.random() < pRemate) {
-    const rem = elegirRematador(eqAtk, lanz);
-    if (rem) {
-      rem.x = lerpV(rem.x, clamp(50 + rnd(-8, 8), 38, 62), 0.6);
-      rem.y = lerpV(rem.y, rnd(89, 96), 0.7);
-      _ultimoPasador.set(rem.id, lanz);
-      return disparar(eqAtk, eqDef, rem, balon, min, sucesos, marcador, esCasa, { cabeceo: Math.random() < 0.8, prof: (prof || 0) + 1 });
-    }
-  }
-  const desp = elegirPonderado(eqDef.jug.filter(pl => pl.rol !== "por"), pl => Math.pow(q(pl.attrs, pl.fe, "aerial") / 55, 2));
-  if (desp) {
-    desp.despejes++; desp.notaBase += 0.03;
-    sucesos.push({ t: "despeje", min, x: 50, y: 90, jug: desp.id, eq: eqDef.club.id });
-    balon.x = desp.x; balon.y = Math.max(8, desp.y - 20);
-    if (Math.random() < 0.22) eqDef._contraataque = true;
-  }
-  if ((prof || 0) < 2 && Math.random() < 0.10) return ejecutarCorner(eqAtk, eqDef, balon, min, sucesos, marcador, esCasa, (prof || 0) + 1);
-  return { cambio: true, motivo: "despeje" };
-}
-
-// ---------- regate ----------
-function regatear(eqAtk, eqDef, portador, defensor, min, sucesos) {
-  portador.regatesTotal++; eqAtk.regatesTotal++;
-  const p = probRegate(portador, defensor);
-  if (Math.random() < p) {
-    portador.regatesOk++; eqAtk.regatesOk++;
-    portador.notaBase += 0.05;
-    return "ok";
-  }
-  defensor.entradas++; eqDef.entradas++;
-  defensor.notaBase += 0.04;
-  portador.balonesPerdidos++;
-  if (Math.random() < 0.20 * (ARBITRO.actual ? ARBITRO.actual.falta : 1) * (eqDef.local ? 0.92 : 1.04)) return "falta";
-  sucesos.push({ t: "robo", min, x: portador.x, y: portador.y, jug: defensor.id, jug2: portador.id, eq: eqDef.club.id });
-  return "robo";
-}
-
-// ---------- disparo ----------
 // v4: devuelve SIEMPRE un resultado (antes podía devolver undefined si no
 // había portero y rompía el bucle); admite xG fijo (golpe franco), cabeceo
 // forzado y disparos bloqueados con córner posterior.
@@ -169,3 +77,97 @@ function centrar(eqAtk, eqDef, centrador, balon, min, sucesos, marcador, esCasa)
 
 // ---------- UNA JUGADA (cadena de acciones hasta que acaba la posesión) ----------
 // Devuelve { cambio, motivo, seg (tiempo con balón), muerto (balón parado) }
+function simularPosesion(eqAtk, eqDef, balon, min, sucesos, marcador, esCasa) {
+  _ultimoPasador.clear();
+  eqAtk._anterior = null;
+  const arb = ARBITRO.actual || { falta: 1, penal: 1, amarilla: 1 };
+  let portador = jugadorMasCercanoExcepto(eqAtk, balon.x, balon.y, "por");
+  if (!portador) return { cambio: false, motivo: "sin_portador", seg: 5, muerto: 0 };
+  balon.x = portador.x; balon.y = portador.y;
+  let seg = 0;
+  const vertical = eqAtk.estilo === "contraataque" || eqAtk.estilo === "directo";
+  const MAXACC = 22;
+  const fin = (r, motivo) => { r.seg = seg; r.muerto = r.muerto != null ? r.muerto : muertoTras(motivo || r.motivo); return r; };
+  for (let a = 0; a < MAXACC; a++) {
+    if (a > 0 && a % 3 === 0) moverJugadores(eqAtk, eqDef, balon, 0.6);
+    const presion = presionEn(eqDef, portador.x, portador.y);
+    const dPorteria = dist(portador.x, portador.y, 50, 100);
+
+    // ---- falta del rival sobre el portador (genérica) ----
+    const pFalta = CALIB.pFalta * arb.falta * (eqDef.local ? 0.92 : 1.04) * (0.85 + eqDef.presion * 0.08) * (1 + presion * 0.9)
+                   * (portador.y > 86 && Math.abs(portador.x - 50) < 22 ? CALIB.fAreaFalta : 1);
+    if (Math.random() < pFalta) {
+      const cul = elegirCulpable(eqDef, portador);
+      seg += 2;
+      const r = resolverFalta(eqAtk, eqDef, portador, cul, min, sucesos, marcador, esCasa, balon);
+      seg += r.seg || 0;
+      return { cambio: r.cambio, motivo: r.motivo, seg, muerto: r.muerto };
+    }
+    // falta del atacante (carga, mano...)
+    if (Math.random() < CALIB.pFaltaAtk * arb.falta) {
+      const cul = portador;
+      cul.faltas++; eqAtk.faltas++;
+      sucesos.push({ t: "falta", min, x: portador.x, y: portador.y, jug: cul.id, eq: eqAtk.club.id });
+      tarjetaPorFalta(eqAtk, cul, jugadorMasCercanoExcepto(eqDef, portador.x, portador.y, "por") || portador, min, sucesos);
+      cul.balonesPerdidos++;
+      return fin({ cambio: true, motivo: "falta" }, "falta");
+    }
+
+    // ---- decisión DISPARO por distancia ----
+    if (portador.rol !== "por" && dPorteria < 27) {
+      let pDisp = dPorteria < 12 ? CALIB.pDisparoCerca : dPorteria < 18 ? CALIB.pDisparoMedia : CALIB.pDisparoLejos;
+      if (portador.personalidad === "ambicioso" || portador.personalidad === "competitivo") pDisp *= 1.25;
+      if (portador.personalidad === "profesional" && dPorteria > 16) pDisp *= 0.8;
+      if (eqAtk.mentalidad >= 3) pDisp *= 1.15;
+      if (Math.random() < pDisp * (1 + presion * 0.3)) {
+        seg += segAccion(eqAtk, 4);
+        const tirador = elegirTirador(eqAtk, portador);
+        if (tirador !== portador) _ultimoPasador.set(tirador.id, portador);
+        const r = disparar(eqAtk, eqDef, tirador, balon, min, sucesos, marcador, esCasa, {});
+        return fin(r);
+      }
+    }
+    // ---- CENTRO desde banda ----
+    const enBanda = ["ei", "ed"].includes(portador.rol) || Math.abs(portador.x - 50) > 32;
+    if (enBanda && portador.y > 60 && Math.random() < (eqAtk.estilo === "directo" ? CALIB.pCentro * 1.3 : CALIB.pCentro)) {
+      seg += segAccion(eqAtk, 5);
+      const r = centrar(eqAtk, eqDef, portador, balon, min, sucesos, marcador, esCasa);
+      return fin(r);
+    }
+    // ---- REGATE si el defensa está encima ----
+    const defensorCercano = jugadorMasCercanoExcepto(eqDef, portador.x, portador.y, "por");
+    const dDef = defensorCercano ? dist(portador.x, portador.y, defensorCercano.x, defensorCercano.y) : 99;
+    if (dDef < 10) {
+      let pReg = CALIB.pRegate;
+      if (portador.personalidad === "ambicioso") pReg *= 1.3;
+      if (portador.rol === "mcd" || portador.rol === "org") pReg *= 0.65;
+      if (Math.random() < pReg) {
+        seg += segAccion(eqAtk, 4.5);
+        const res = regatear(eqAtk, eqDef, portador, defensorCercano, min, sucesos);
+        if (res === "falta") {
+          const r = resolverFalta(eqAtk, eqDef, portador, defensorCercano, min, sucesos, marcador, esCasa, balon);
+          seg += r.seg || 0;
+          return { cambio: r.cambio, motivo: r.motivo, seg, muerto: r.muerto };
+        }
+        if (res === "robo") return fin({ cambio: true, motivo: "robo" }, "robo");
+        portador.y += rnd(1, 4); portador.x += rnd(-2, 2);
+        continue;
+      }
+    }
+    // ---- PASE ----
+    const receptor = elegirReceptor(eqAtk, portador, eqDef);
+    if (!receptor) return fin({ cambio: false, motivo: "sin_receptor" }, "robo");
+    portador.pasesTotal++; eqAtk.pasesTotal++;
+    seg += segAccion(eqAtk, 3.9);
+    // fuera de juego (pase al hueco)
+    if (receptor.y > 80 && CAB_ATAQUE.includes(receptor.rol) && receptor.y - portador.y > 10) {
+      const pOff = CALIB.pFueraJuego * (1 + (eqDef.lineaDefensiva - 2) * 0.18);
+      if (Math.random() < pOff) {
+        receptor.fuerasJuego++; eqAtk.fuerasJuego++;
+        portador.balonesPerdidos++;
+        sucesos.push({ t: "fuera_juego", min, x: receptor.x, y: receptor.y, jug: receptor.id, jug2: portador.id, eq: eqAtk.club.id });
+        return fin({ cambio: true, motivo: "fuera_juego" }, "fuera_juego");
+      }
+    }
+    if (Math.random() < probPase(portador, receptor, presion, eqAtk)) {
+      portador.pasesOk++; eqAtk.pasesOk++;

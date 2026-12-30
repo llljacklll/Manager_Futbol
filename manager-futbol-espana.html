@@ -300,24 +300,21 @@ nav#menu button .badge{display:inline-block;background:var(--bad);color:#fff;bor
 
 // roles tácticos de cada hueco (determinan movimiento y decisiones)
 const ROLES_TACTICOS = {
-  por: "Portero", lib: "Portero-líbero", ld: "Lateral derecho", li: "Lateral izquierdo",
-  dfc: "Central", dfcLib: "Central-líbero", carr: "Carrilero", mcd: "Pivote",
-  mc: "Mediocentro", box: "Interior-box to box", org: "Organizador",
-  mp: "Mediapunta", ei: "Extremo izquierdo", ed: "Extremo derecho",
-  dc: "Delantero centro", seg: "Segundo delantero",
+  por: "Portero", ld: "Lateral derecho", li: "Lateral izquierdo",
+  dfc: "Central", mcd: "Pivote", mc: "Mediocentro", mp: "Mediapunta",
+  ei: "Extremo izquierdo", ed: "Extremo derecho", dc: "Delantero centro",
 };
 // posición natural que mejor cubre cada rol (para alineación automática)
 const ROL_POS = {
-  por: "POR", lib: "POR", ld: "LD", li: "LI", dfc: "DFC", dfcLib: "DFC",
-  carr: "LD", mcd: "MCD", mc: "MC", box: "MC", org: "MP", mp: "MP",
-  ei: "EI", ed: "ED", dc: "DC", seg: "DC",
+  por: "POR", ld: "LD", li: "LI", dfc: "DFC",
+  mcd: "MCD", mc: "MC", mp: "MP",
+  ei: "EI", ed: "ED", dc: "DC",
 };
 // afinidad de rol→posiciones aceptables (para el relleno del once)
 const ROL_AFIN = {
-  lib: ["POR", "DFC"], dfcLib: ["DFC", "MCD"], carr: ["LD", "MC", "LI"],
-  mcd: ["MC", "DFC"], mc: ["MCD", "MP", "EI", "ED"], box: ["MC", "MCD"],
-  org: ["MP", "MC"], mp: ["MC", "EI", "ED", "DC"], ei: ["ED", "MP", "DC"],
-  ed: ["EI", "MP", "DC"], dc: ["MP", "EI", "ED"], seg: ["MP", "EI", "ED"],
+  mcd: ["MC", "DFC"], mc: ["MCD", "MP", "EI", "ED"],
+  mp: ["MC", "EI", "ED", "DC"], ei: ["ED", "MP", "DC"],
+  ed: ["EI", "MP", "DC"], dc: ["MP", "EI", "ED"],
 };
 
 // ---------- LAS 15 FORMACIONES: 11 huecos con coordenadas ----------
@@ -365,22 +362,22 @@ const FORMACIONES_DATA = {
   ],
   "3-5-2": [
     ["por", 50, 5], ["dfc", 68, 19], ["dfc", 50, 17], ["dfc", 32, 19],
-    ["carr", 88, 43], ["mc", 68, 45], ["mcd", 50, 39], ["mc", 32, 45], ["carr", 12, 43],
+    ["mc", 88, 43], ["mc", 68, 45], ["mcd", 50, 39], ["mc", 32, 45], ["mc", 12, 43],
     ["dc", 61, 79], ["dc", 39, 79],
   ],
   "3-4-3": [
     ["por", 50, 5], ["dfc", 68, 19], ["dfc", 50, 17], ["dfc", 32, 19],
-    ["carr", 88, 43], ["mc", 62, 45], ["mc", 38, 45], ["carr", 12, 43],
+    ["mc", 88, 43], ["mc", 62, 45], ["mc", 38, 45], ["mc", 12, 43],
     ["ed", 84, 67], ["dc", 50, 80], ["ei", 16, 67],
   ],
   "3-4-2-1": [
     ["por", 50, 5], ["dfc", 68, 19], ["dfc", 50, 17], ["dfc", 32, 19],
-    ["carr", 88, 43], ["mc", 62, 45], ["mc", 38, 45], ["carr", 12, 43],
+    ["mc", 88, 43], ["mc", 62, 45], ["mc", 38, 45], ["mc", 12, 43],
     ["mp", 63, 60], ["mp", 37, 60], ["dc", 50, 80],
   ],
   "3-4-1-2": [
     ["por", 50, 5], ["dfc", 68, 19], ["dfc", 50, 17], ["dfc", 32, 19],
-    ["carr", 88, 43], ["mc", 62, 45], ["mc", 38, 45], ["carr", 12, 43],
+    ["mc", 88, 43], ["mc", 62, 45], ["mc", 38, 45], ["mc", 12, 43],
     ["mp", 50, 58], ["dc", 61, 79], ["dc", 39, 79],
   ],
   "5-3-2": [
@@ -460,6 +457,7 @@ function normalizarTacticaV3(t) {
     onceManual: t.onceManual != null ? t.onceManual : null,
     // v3: once con posición táctica por jugador [{id, hueco}]
     onceV3: t.onceV3 != null ? t.onceV3 : null,
+    huecosCustom: Array.isArray(t.huecosCustom) && t.huecosCustom.length === 11 ? t.huecosCustom : null,
   };
 }
 // exporta para Node (tests)
@@ -6218,8 +6216,9 @@ const FORMACIONES = Object.keys(FORMACIONES_DATA);
 // que usan el motor y la UI (mismo contrato que las formaciones base)
 function huecosDelClub(club) {
   if (club.tactica && club.tactica.huecosCustom && club.tactica.huecosCustom.length === 11) {
+    const ALIAS_ROL = { mi: "mc", md: "mc", mco: "mp", box: "mc", org: "mp", seg: "dc", carr: "mc", dfcLib: "dfc", lib: "por" }; // v18: roles históricos → motor
     return club.tactica.huecosCustom.map((h, i) => ({
-      indice: i, rol: h.rol, x: h.x, y: h.y,
+      indice: i, rol: ALIAS_ROL[h.rol] || h.rol, x: h.x, y: h.y,
       lado: h.x > 62 ? "d" : h.x < 38 ? "i" : "c",
     }));
   }
@@ -10823,7 +10822,7 @@ function vistaResumen() {
   }
   p2.innerHTML = html;
   frag.appendChild(p2);
-  p2.querySelectorAll("tr.click").forEach(tr => tr.onclick = () => abrirPartido(+tr.dataset.pid));
+  p2.querySelectorAll("tr.click").forEach(tr => tr.onclick = () => { const v = tr.dataset.pid; abrirPartido(/^\d+$/.test(v) ? +v : v); });
   // v2.1 A12: próximos partidos de TODAS las competiciones, ordenados por fecha
   const p3 = el("div", "panel");
   const prox = [];
@@ -10871,7 +10870,8 @@ function vistaResumen() {
 
 // ---------- modal de partido (resumen clicable) ----------
 function abrirPartido(pid) {
-  const r = JG.resultados.find(x => x.id === pid);
+  const r = JG.resultados.find(x => x && (x.id === pid || String(x.id) === String(pid)))
+    || (typeof pid === 'string' && pid.includes('|') ? JG.resultados.find(x => x && [x.comp, x.etiqueta, x.dia, x.casa, x.fuera].join('|') === pid) : null);
   if (!r) return;
   r._visto = true;   // v2.2: resultado visto (para el bloqueo del día de partido)
   const c = clubUsuario();
@@ -11036,7 +11036,7 @@ function vistaPartidos() {
         const gM = esCasa ? x.r.gC : x.r.gF, gR = esCasa ? x.r.gF : x.r.gC;
         const res = gM > gR ? (v++, "V") : gM < gR ? (dRes++, "D") : (e++, "E");
         const tagCls = res === "V" ? "MD" : res === "D" ? "DEL" : "POR";
-        cell += `<div class="calcard caljugado" data-pid="${x.r.id}" title="Ver resumen"><div class="calhead"><span>${esc(et)}</span><span class="tag ${tagCls}">${res}</span></div><div class="calescudos">${escudoHtml(x.r.casa)}<span class="calvs">${x.r.gC}-${x.r.gF}</span>${escudoHtml(x.r.fuera)}</div><div class="calnames">${esc(nomC)} — ${esc(nomF)}</div></div>`;
+        cell += `<div class="calcard caljugado" data-pid="${esc(x.r.id != null ? x.r.id : [x.r.comp, x.r.etiqueta, x.r.dia, x.r.casa, x.r.fuera].join("|"))}" title="Ver resumen"><div class="calhead"><span>${esc(et)}</span><span class="tag ${tagCls}">${res}</span></div><div class="calescudos">${escudoHtml(x.r.casa)}<span class="calvs">${x.r.gC}-${x.r.gF}</span>${escudoHtml(x.r.fuera)}</div><div class="calnames">${esc(nomC)} — ${esc(nomF)}</div></div>`;
       } else {
         cell += `<div class="calcard${futuro ? " calfut" : ""}"><div class="calhead"><span>${esc(et)}</span><span>${x.casa === c.id ? "🏠" : "✈️"}</span></div><div class="calescudos">${escudoHtml(x.casa)}<span class="calvs">vs</span>${escudoHtml(x.fuera)}</div><div class="calnames">${esc(nomC)} — ${esc(nomF)}</div></div>`;
       }
@@ -11064,7 +11064,7 @@ function vistaPartidos() {
   const btnProx = p.querySelector("#calProx");
   if (btnProx && proxDia) btnProx.onclick = () => irMes(fechaDeDia(proxDia));
   p.querySelectorAll(".caljugado").forEach(elJ => {
-    elJ.onclick = (ev) => { ev.stopPropagation(); abrirPartido(+elJ.dataset.pid); };
+    elJ.onclick = (ev) => { ev.stopPropagation(); const v = elJ.dataset.pid; abrirPartido(/^\d+$/.test(v) ? +v : v); };
   });
   p.querySelectorAll("td.calfut[data-dia]").forEach(td => {
     td.onclick = async () => {
@@ -11460,7 +11460,7 @@ function vistaTactica() {
   // ---- v3.2 SUBAPARTADO: EDITOR DE TÁCTICA (posiciones arrastrables) ----
   // Solo posiciones, sin nombres ni medias; zonas del campo diferenciadas
   // por franja; arrastrar una posición a otra zona cambia su rol al soltar.
-  const rolNombre = { por: "Portero", lib: "Libre", ld: "Lateral dcho", li: "Lateral izq", dfc: "Central", dfcLib: "Líbero", carr: "Carrilero", mcd: "Pivote", mc: "Mediocentro", box: "Interior", org: "Organizador", mp: "Mediapunta", ei: "Extremo izq", ed: "Extremo dcho", dc: "Delantero centro", seg: "Segundo delantero" };
+  const rolNombre = { por: "Portero", ld: "Lateral dcho", li: "Lateral izq", dfc: "Central", mcd: "Pivote", mc: "Mediocentro", mi: "Interior izq", md: "Interior dcho", mco: "Mediocentro organizador", mp: "Mediapunta", ei: "Extremo izq", ed: "Extremo dcho", dc: "Delantero centro" };
   if (UI.tacticaModo === "tacticajson") {
     p.innerHTML = "<h2>Táctica del equipo</h2>" +
       '<div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap">' +
@@ -11475,12 +11475,18 @@ function vistaTactica() {
       '<div class="c2linea c2medio"></div><div class="c2circulo"></div>' +
       '<div class="c2area c2arSup"></div><div class="c2area c2arInf"></div>' +
       '<div class="c2areaCh c2arChSup"></div><div class="c2areaCh c2arChInf"></div><div class="c2punto"></div>' +
-      '<div class="zonatac" style="top:0;height:18%">DEFENSA</div>' +
-      '<div class="zonatac" style="top:18%;height:26%">MEDIOCAMPO</div>' +
-      '<div class="zonatac" style="top:44%;height:30%">CREACIÓN</div>' +
-      '<div class="zonatac" style="top:74%;height:26%">ATAQUE</div>' +
+      [
+        [0,0,25,20,"EI"],[0,25,50,20,"DC"],[0,75,25,20,"ED"],
+        [20,0,20,20,"MI"],[20,20,30,20,"MCO"],[20,50,30,20,"MP"],[20,80,20,20,"MD"],
+        [40,0,20,20,"MI"],[40,20,30,20,"MCD"],[40,50,30,20,"MC"],[40,80,20,20,"MD"],
+        [60,0,25,22,"LI"],[60,25,50,22,"DFC"],[60,75,25,22,"LD"],[82,0,100,18,"POR"]
+      ].map(([tp,l,w,h,txt],i)=>{
+        const bTop = tp>0 ? ";border-top:1px dashed rgba(255,255,255,.16)" : "";
+        const bRight = (txt!=="POR" && l+w<100) ? ";border-right:1px dashed rgba(255,255,255,.16)" : "";
+        return '<div class="zonatac" style="top:'+tp+'%;left:'+l+'%;width:'+w+'%;height:'+h+'%'+bTop+bRight+'>'+txt+'</div>';
+      }).join("") +
       "</div></div>" +
-      '<p style="color:var(--tx2);font-size:.78rem;margin-top:8px">Franjas: defensa · mediocampo · creación · ataque. Al soltar una posición dentro de una franja se reasigna al rol típico de esa zona.</p>';
+      '<p style="color:var(--tx2);font-size:.78rem;margin-top:8px">Franjas (arriba→abajo): ataque · creación · mediocampo · defensa · portero. Al soltar una posición dentro de una franja se reasigna al rol típico de esa zona.</p>';
     // pintar los huecos (solo el rol, sin jugador) — efectivos: si hay
     // posiciones editadas se muestran esas (huecosCustom)
     const campoEd = p.querySelector("#campoEditorTact");
@@ -11488,10 +11494,10 @@ function vistaTactica() {
     huecosEd.forEach((h, i) => {
       const d = el("div", "huedit");
       d.style.left = h.x + "%";
-      d.style.top = h.y + "%";
+      d.style.top = (100 - h.y) + "%";
       d.dataset.ix = i;
       d.style.touchAction = "none";
-      d.innerHTML = '<span class="dot2">' + ({ por: "POR", lib: "POR-L", ld: "LD", li: "LI", dfc: "DFC", dfcLib: "L", carr: "CAR", mcd: "MCD", mc: "MC", box: "INT", org: "ORG", mp: "MP", ei: "EI", ed: "ED", dc: "DC", seg: "SD" }[h.rol] || h.rol.toUpperCase()) + "</span>";
+      d.innerHTML = '<span class="dot2">' + ({ por: "POR", ld: "LD", li: "LI", dfc: "DFC", mcd: "MCD", mc: "MC", mi: "MI", md: "MD", mco: "MCO", mp: "MP", ei: "EI", ed: "ED", dc: "DC" }[h.rol] || h.rol.toUpperCase()) + "</span>";
       d.title = (rolNombre[h.rol] || h.rol) + " — arrastra a otra zona";
       campoEd.appendChild(d);
     });
@@ -11500,13 +11506,15 @@ function vistaTactica() {
         const rect = campoEd.getBoundingClientRect();
         if (!rect.width || !rect.height) return;
         const x = clamp(((clientX - rect.left) / rect.width) * 100, 4, 96);
-        const y = clamp(((clientY - rect.top) / rect.height) * 100, 4, 96);
-        const rolDeZona = y < 18 ? (Math.abs(x - 50) > 30 ? (x < 50 ? "li" : "ld") : "dfc")
-          : y < 44 ? (Math.abs(x - 50) > 30 ? (x < 50 ? "ei" : "ed") : (y < 30 ? "mcd" : "mc"))
-          : y < 74 ? (Math.abs(x - 50) > 30 ? (x < 50 ? "ei" : "ed") : (y < 60 ? "org" : "mp"))
-          : (Math.abs(x - 50) > 30 ? (x < 50 ? "ei" : "ed") : (y < 84 ? "seg" : "dc"));
+        const yVis = clamp(((clientY - rect.top) / rect.height) * 100, 4, 96);
+        const yLog = 100 - yVis;   // visual (arriba=0) → lógica (y=5 portería … y=100 ataque)
+        const rolDeZona = yVis < 20 ? (x < 25 ? "ei" : x > 75 ? "ed" : "dc")
+          : yVis < 40 ? (x < 20 || x > 80 ? "mc" : "mp")
+          : yVis < 60 ? (x >= 20 && x < 50 ? "mcd" : "mc")
+          : yVis < 82 ? (x < 25 ? "li" : x > 75 ? "ld" : "dfc")
+          : "por";
         const huecos = huecosDelClub(c).slice();
-        huecos[ix] = { x: Math.round(x), y: Math.round(y), rol: rolDeZona };
+        huecos[ix] = { x: Math.round(x), y: Math.round(yLog), rol: rolDeZona };
         guardarTacticaPersonalizada(c, huecos);
         pintarTodo();
       };
@@ -11516,67 +11524,66 @@ function vistaTactica() {
       let ptrMoved = false;
       let ptrStartX = 0;
       let ptrStartY = 0;
+      let ptrEl = null;
 
       const limpiarPointer = () => {
         const moved = ptrMoved;
         ptrIx = null;
         ptrId = null;
         ptrMoved = false;
+        ptrEl = null;
         return moved;
+      };
+
+      const onDocMove = e => {
+        if (ptrIx === null || e.pointerId !== ptrId || !ptrEl) return;
+        const rect = campoEd.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const dx = e.clientX - ptrStartX;
+        const dy = e.clientY - ptrStartY;
+        if (!ptrMoved && Math.hypot(dx, dy) < 3) return;
+        ptrMoved = true;
+        const x = clamp(((e.clientX - rect.left) / rect.width) * 100, 4, 96);
+        const y = clamp(((e.clientY - rect.top) / rect.height) * 100, 4, 96);
+        ptrEl.style.left = x + "%";
+        ptrEl.style.top = y + "%";
+        e.preventDefault();
+      };
+
+      const onDocUp = e => {
+        if (ptrIx === null || e.pointerId !== ptrId) return;
+        document.removeEventListener("pointermove", onDocMove);
+        document.removeEventListener("pointerup", onDocUp);
+        document.removeEventListener("pointercancel", onDocCancel);
+        const ix = ptrIx;
+        const moved = limpiarPointer();
+        if (moved) aplicarHuecoEn(ix, e.clientX, e.clientY);
+      };
+
+      const onDocCancel = e => {
+        if (ptrIx === null || e.pointerId !== ptrId) return;
+        document.removeEventListener("pointermove", onDocMove);
+        document.removeEventListener("pointerup", onDocUp);
+        document.removeEventListener("pointercancel", onDocCancel);
+        const moved = limpiarPointer();
+        if (moved) pintarTodo();
       };
 
       campoEd.querySelectorAll(".huedit").forEach(hd => {
         hd.addEventListener("pointerdown", e => {
           if (!e.isPrimary || ptrIx !== null) return;
           if (e.pointerType === "mouse" && e.button !== 0) return;
-
           ptrIx = Number(hd.dataset.ix);
           ptrId = e.pointerId;
           ptrMoved = false;
           ptrStartX = e.clientX;
           ptrStartY = e.clientY;
+          ptrEl = hd;
           e.preventDefault();
-
-          try {
-            hd.setPointerCapture(e.pointerId);
-          } catch (_) {
-            limpiarPointer();
-          }
+          document.addEventListener("pointermove", onDocMove, { passive: false });
+          document.addEventListener("pointerup", onDocUp);
+          document.addEventListener("pointercancel", onDocCancel);
         });
-
-        hd.addEventListener("pointermove", e => {
-          if (ptrIx !== Number(hd.dataset.ix) || ptrId !== e.pointerId) return;
-
-          const rect = campoEd.getBoundingClientRect();
-          if (!rect.width || !rect.height) return;
-
-          const dx = e.clientX - ptrStartX;
-          const dy = e.clientY - ptrStartY;
-          if (!ptrMoved && Math.sqrt(dx * dx + dy * dy) < 3) return;
-
-          ptrMoved = true;
-          const x = clamp(((e.clientX - rect.left) / rect.width) * 100, 4, 96);
-          const y = clamp(((e.clientY - rect.top) / rect.height) * 100, 4, 96);
-          hd.style.left = x + "%";
-          hd.style.top = y + "%";
-          e.preventDefault();
-        });
-
-        hd.addEventListener("pointerup", e => {
-          if (ptrIx !== Number(hd.dataset.ix) || ptrId !== e.pointerId) return;
-          const ix = ptrIx;
-          const moved = limpiarPointer();
-          if (moved) aplicarHuecoEn(ix, e.clientX, e.clientY);
-        });
-
-        const cancelarPointer = e => {
-          if (ptrIx !== Number(hd.dataset.ix) || ptrId !== e.pointerId) return;
-          const moved = limpiarPointer();
-          if (moved) pintarTodo();
-        };
-
-        hd.addEventListener("pointercancel", cancelarPointer);
-        hd.addEventListener("lostpointercapture", cancelarPointer);
       });
 
     p.querySelector("#selFormacion").onchange = e => {
@@ -11632,12 +11639,12 @@ function vistaTactica() {
     const pos = base;
     const jug = el("div", "jug2");
     jug.style.left = pos.x + "%";
-    jug.style.top = pos.y + "%";
+    jug.style.top = (100 - pos.y) + "%";
     jug.dataset.jid = jid;
     jug.dataset.idx = i;
     const repos = alin.repos[jid];
     // v3: etiqueta = ROL del hueco (lo que el motor usará de verdad)
-    const rolTxt = { por: "POR", lib: "POR-L", ld: "LD", li: "LI", dfc: "DFC", dfcLib: "L", carr: "CAR", mcd: "MCD", mc: "MC", box: "INT", org: "ORG", mp: "MP", ei: "EI", ed: "ED", dc: "DC", seg: "SD" }[huecosV3[i].rol] || huecosV3[i].rol.toUpperCase();
+    const rolTxt = { por: "POR", ld: "LD", li: "LI", dfc: "DFC", mcd: "MCD", mc: "MC", mi: "MI", md: "MD", mco: "MCO", mp: "MP", ei: "EI", ed: "ED", dc: "DC" }[huecosV3[i].rol] || huecosV3[i].rol.toUpperCase();
     const puesto = rolTxt;
     const factor = factorPosicion(j, ROL_POS[huecosV3[i].rol]);
     jug.title = j.nombre + " · " + j.pos + (j.posicionesAlt && j.posicionesAlt.length ? " / " + j.posicionesAlt.join(" / ") : "") +
@@ -12299,6 +12306,33 @@ function vistaFinanzas() {
     ["🏗️ Obras e instalaciones", concepto.instalaciones],
   ].filter(fx => fx[1] != null && fx[1] !== 0);
   const detalle = c.finanzas.detalle.slice(-40).reverse();
+  const totalIngresos = filasConcepto.reduce((acc, [, v]) => acc + (v > 0 ? v : 0), 0);
+  const totalGastos = filasConcepto.reduce((acc, [, v]) => acc + (v < 0 ? Math.abs(v) : 0), 0);
+  const balanceTemp = totalIngresos - totalGastos;
+  const totalVol = totalIngresos + totalGastos;
+  const pctIng = totalVol > 0 ? Math.round((totalIngresos / totalVol) * 100) : 0;
+  const pctGas = totalVol > 0 ? 100 - pctIng : 0;
+  const rCirc = 36, circ = 2 * Math.PI * rCirc;
+  const dashIng = totalVol > 0 ? (totalIngresos / totalVol) * circ : 0;
+  const dashGas = totalVol > 0 ? (totalGastos / totalVol) * circ : 0;
+  const balanceHtml = '<div class="grid3" style="margin-top:10px">' +
+    '<div class="inst"><h4>Ingresos temporada</h4><div class="dinero-ok" style="font-size:1.2rem;font-weight:700">+' + fmtM(totalIngresos) + '</div><p>' + pctIng + '% del volumen</p></div>' +
+    '<div class="inst"><h4>Gastos temporada</h4><div class="dinero-mal" style="font-size:1.2rem;font-weight:700">-' + fmtM(totalGastos) + '</div><p>' + pctGas + '% del volumen</p></div>' +
+    '<div class="inst"><h4>Balance temporada</h4><div class="' + (balanceTemp >= 0 ? "dinero-ok" : "dinero-mal") + '" style="font-size:1.2rem;font-weight:700">' + (balanceTemp >= 0 ? "+" : "") + fmtM(balanceTemp) + '</div><p>Ingresos − gastos</p></div>' +
+    '</div>' +
+    '<div class="inst" style="margin-top:10px;display:flex;align-items:center;gap:18px;flex-wrap:wrap">' +
+    '<svg width="96" height="96" viewBox="0 0 96 96" aria-label="Balance ingresos y gastos">' +
+    '<circle cx="48" cy="48" r="' + rCirc + '" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="14"/>' +
+    '<circle cx="48" cy="48" r="' + rCirc + '" fill="none" stroke="#2ecc71" stroke-width="14" stroke-dasharray="' + dashIng.toFixed(1) + ' ' + circ.toFixed(1) + '" transform="rotate(-90 48 48)"/>' +
+    '<circle cx="48" cy="48" r="' + rCirc + '" fill="none" stroke="#e74c3c" stroke-width="14" stroke-dasharray="' + dashGas.toFixed(1) + ' ' + circ.toFixed(1) + '" stroke-dashoffset="' + (-dashIng).toFixed(1) + '" transform="rotate(-90 48 48)"/>' +
+    '<text x="48" y="45" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">' + (balanceTemp >= 0 ? "+" : "") + esc(fmtM(balanceTemp)) + '</text>' +
+    '<text x="48" y="59" text-anchor="middle" fill="rgba(255,255,255,.65)" font-size="9">BALANCE</text>' +
+    '</svg>' +
+    '<div style="font-size:.86rem;line-height:1.6">' +
+    '<div><span style="color:#2ecc71;font-weight:700">● Ingresos:</span> +' + fmtM(totalIngresos) + ' (' + pctIng + '%)</div>' +
+    '<div><span style="color:#e74c3c;font-weight:700">● Gastos:</span> -' + fmtM(totalGastos) + ' (' + pctGas + '%)</div>' +
+    '<div><b>Resultado neto:</b> <span class="' + (balanceTemp >= 0 ? "dinero-ok" : "dinero-mal") + '">' + (balanceTemp >= 0 ? "+" : "") + fmtM(balanceTemp) + '</span></div>' +
+    '</div></div>';
   const claseCaja = c.dinero >= 0 ? "dinero-ok" : "dinero-mal";
   p.innerHTML = "<h2>Finanzas · " + nombreTemporada(JG.temporada) + "</h2>" +
     '<div class="grid3">' +
@@ -12306,6 +12340,7 @@ function vistaFinanzas() {
     '<div class="inst"><h4>Masa salarial</h4><div style="font-size:1.2rem;font-weight:700">' + fmtM(masa) + "/año</div>" +
     "<p>Presupuesto: " + fmtM(c.presupuestoSalarial) + " · Margen: <b class='" + (margenSalarial(c) >= 0 ? "dinero-ok" : "dinero-mal") + "'>" + fmtM(margenSalarial(c)) + "</b></p></div>" +
     '<div class="inst"><h4>Presupuesto fichajes</h4><div style="font-size:1.2rem;font-weight:700">' + fmtM(presupuestoDisponible(c)) + "</div></div></div>" +
+      balanceHtml +
     "<h3>Por concepto (temporada actual)</h3>" +
     '<div class="tscroll"><table><tr><th>Concepto</th><th class="num">Importe</th></tr>' +
     filasConcepto.map(([n, v]) => "<tr><td>" + n + "</td><td class='num " + (v >= 0 ? "dinero-ok" : "dinero-mal") + "'>" + (v >= 0 ? "+" : "") + fmtM(v) + "</td></tr>").join("") +

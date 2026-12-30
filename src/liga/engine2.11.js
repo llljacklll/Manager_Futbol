@@ -1,205 +1,177 @@
-    const fil = nuevoClub(def, c.nivel === 1 ? "R1G1" : c.nivel === 2 ? "R2G1" : "R2G1");
-    fil.inventado = true;
-    fil.plantillaGenerada = true;
-    fil.soloGestion = true;          // compite en nada: existe para la gestión
-    fil.nivel = c.nivel + 2;         // nivel deportivo aproximado del filial
-    generarPlantilla(fil, 18);
-    generarCantera(fil, 8);
-    fil.tactica.formacion = c.tactica.formacion;
-    c.filialId = fil.id;
-  }
-  // plantillas: reales en L1 + Barça Atlètic; procedurales en el resto.
-  // Las cesiones reales pueden dejar clubes de 2ª División con pocos jugadores:
-  // rellenar hasta un mínimo con procedurales marcados (plantillaGenerada=true).
-  cargarPlantillasReales();
-  for (const c of Object.values(JG.clubes)) {
-    if (c.plantilla.length === 0) {
-      generarPlantilla(c, c.nivel === 1 ? 22 : 20);
-    } else if (c.plantilla.length < 18 && c.nivel <= 2) {
-      // completar por posiciones que falten
-      rellenarPlantilla(c, 20);
-    }
-    if (c.cantera.length === 0) generarCantera(c, 11);   // ~11 iniciales (feedback)
-  }
-  // ~100 agentes libres al empezar (feedback: mercado de libres con contenido)
-  generarLibresIniciales();
-  // v2.4: entrenadores para todo el mundo + capitanes
-  asignarEntrenadoresMundo();
-  for (const c of Object.values(JG.clubes)) elegirCapitanes(c);
-  if (config.sustituirNombreClub && config.nombreEquipoInventado) {
-    const objetivo = Object.values(JG.clubes).find(c => c.nombre === config.sustituirNombreClub);
-    if (objetivo) {
-      const inventado = sustituirPorInventado(objetivo.id, config.nombreEquipoInventado, config.ciudadInventada || "Villa Nueva", config.ccaaInventada);
-      config.equipoUsuario = inventado.id;
+  // v3.2: foco POSICIÓN — acumula días de adaptación hasta dominarla
+  if (foco.id === "posicion" && j.entrenoPos && j.entrenoPos !== j.pos) {
+    const total = diasAdaptacionPosicion(j, j.entrenoPos);
+    j._diasPos = (j._diasPos || 0) + 1;
+    if (j._diasPos >= total) {
+      j.posicionesAlt = j.posicionesAlt || [];
+      if (!j.posicionesAlt.includes(j.entrenoPos)) j.posicionesAlt.push(j.entrenoPos);
+      j._diasPos = 0; j.entrenoPos = null; j.entreno = "ninguno";
+      JG.noticias.push({ dia: JG.dia, temporada: JG.temporada, titulo: "🎯 " + j.nombre + " domina una nueva posición",
+        texto: j.nombre + " ya está adaptado como " + (POS_NOMBRE[j.posicionesAlt[j.posicionesAlt.length - 1]] || j.posicionesAlt[j.posicionesAlt.length - 1]) + " tras el entrenamiento específico." });
     }
   }
-  if (config.equipoUsuario == null && config.equipoUsuarioNombre) {
-    const club = Object.values(JG.clubes).find(c => c.nombre === config.equipoUsuarioNombre);
-    if (club) config.equipoUsuario = club.id;
+  // atributos: probabilidad diaria de +1, mayor con CD alta y margen de potencial
+  const margen = j.potencial - j.mediaBase;
+  if (foco.attrs.length && margen > 0 && j.edad <= 29) {
+    const p = 0.011 * (1 + (club.instalaciones.ciudadDeportiva.nivel - 1) * 0.04)
+      * (j.edad <= 21 ? 1.35 : j.edad <= 25 ? 1.1 : 0.8);
+    if (Math.random() < p) {
+      const attr = pick(foco.attrs);
+      j.attrs[attr] = clamp(j.attrs[attr] + 1, 30, 97);
+      // recalcular media base para que el atributo cuente
+      recalcularMediaBase(j);
+    }
   }
-  if (config.equipoUsuario != null) {
-    JG.clubes[config.equipoUsuario].esUsuario = true;
-    JG.clubUsuario = config.equipoUsuario;
-    if (JG.dificultad === "dificil") JG.clubes[config.equipoUsuario].directiva.confianza = 50;
-    else if (JG.dificultad === "facil") JG.clubes[config.equipoUsuario].directiva.confianza = 80;
+}
+function recalcularMediaBase(j) {
+  const nueva = Math.round(mediaDesdeAtributos(j.pos, j.attrs));
+  if (nueva > j.mediaBase && nueva <= Math.max(j.mediaBase, j.potencial)) {
+    j.mediaBase = nueva;
   }
-  iniciarTemporada();
+}
+function asignarEntreno(jugadorId, focoId) {
+  const j = JG.jugadores[jugadorId];
+  if (!j) return { ok: false, msg: "Jugador no encontrado." };
+  if (!FOCOS_ENTRENO.some(f => f.id === focoId)) return { ok: false, msg: "Foco no válido." };
+  j.entreno = focoId;
+  if (focoId !== "posicion") j.entrenoPos = null;
+  const f = FOCOS_ENTRENO.find(x => x.id === focoId);
+  return { ok: true, msg: j.nombre + " entrena con foco " + f.nombre + (focoId === "posicion" && j.entrenoPos ? " (" + (POS_NOMBRE[j.entrenoPos] || j.entrenoPos) + ", " + Math.max(0, diasAdaptacionPosicion(j, j.entrenoPos) - (j._diasPos || 0)) + " días)" : "") + "." };
+}
+// v3.2: elegir la posición objetivo del reentrenamiento
+function asignarEntrenoPosicion(jugadorId, posObjetivo) {
+  const j = JG.jugadores[jugadorId];
+  if (!j) return { ok: false, msg: "Jugador no encontrado." };
+  const TODAS = Object.keys(POS_LINEA);
+  if (!TODAS.includes(posObjetivo)) return { ok: false, msg: "Posición no válida." };
+  if (posObjetivo === j.pos) return { ok: false, msg: j.nombre + " ya juega de " + (POS_NOMBRE[j.pos] || j.pos) + "." };
+  if ((j.posicionesAlt || []).includes(posObjetivo)) return { ok: false, msg: j.nombre + " ya domina esa posición." };
+  if (posObjetivo === "POR" || j.pos === "POR") return { ok: false, msg: "Un portero no se reentrena (y nadie llega a portero)." };
+  j.entreno = "posicion"; j.entrenoPos = posObjetivo; j._diasPos = 0;
+  const dias = diasAdaptacionPosicion(j, posObjetivo);
+  return { ok: true, msg: j.nombre + " empezará a adaptarse a " + (POS_NOMBRE[posObjetivo] || posObjetivo) + ": unos " + dias + " días de entrenamiento específico." };
 }
 
-function sustituirPorInventado(clubId, nombre, ciudad, ccaaInv) {
-  const c = JG.clubes[clubId];
-  for (const id of c.plantilla) JG.jugadores[id].clubId = null;
-  c.plantilla = [];
-  for (const id of c.cantera) JG.jugadores[id].clubId = null;
-  c.cantera = [];
-  c.nombre = nombre;
-  c.ciudad = ciudad;
-  c.ccaa = ccaaInv || "Madrid";
-  c.estadio = { nombre: "Estadio " + ciudad, aforo: Math.max(5000, Math.round(c.estadio.aforo * 0.8)), nivel: 1 };
-  c.inventado = true;
-  c.esUsuario = true;
-  c.plantillaGenerada = true;
-  c.colores = ["#" + Math.floor(Math.random() * 0xffffff).toString(16).padStart(6, "0").toUpperCase(),
-               "#" + Math.floor(Math.random() * 0xffffff).toString(16).padStart(6, "0").toUpperCase()];
-  generarPlantilla(c, 20);
-  generarCantera(c, 11);
-  return c;
+// ============================================================
+// v1.4 — RECUPERAR UN CEDIDO pagando penalización
+// Coste = parte proporcional del salario que falta pagar al club receptor
+//         + indemnización según calidad (media y edad)
+// ============================================================
+function costeRecuperarCedido(j, miClub) {
+  // días que quedan de temporada
+  const diasRestantes = Math.max(0, DIAS_TEMPORADA - JG.dia);
+  // parte proporcional del salario que el receptor aún paga (la mitad del
+  // sueldo diario restante, como penalización administrativa)
+  const salarioRestante = j.sueldo / DIAS_ANIO * diasRestantes * 0.5;
+  // indemnización por calidad: proporcional a media y valor, inversa a edad
+  const factorEdad = j.edad <= 23 ? 1.3 : j.edad <= 27 ? 1.0 : j.edad <= 30 ? 0.7 : 0.45;
+  const indemnizacion = j.valor * 0.06 * factorEdad * (j.mediaBase / 80);
+  return +(salarioRestante + indemnizacion).toFixed(2);
+}
+function recuperarCedido(clubUsuarioId, jugadorId) {
+  const c = JG.clubes[clubUsuarioId];
+  const j = JG.jugadores[jugadorId];
+  if (!c || !j) return { ok: false, msg: "Datos inválidos." };
+  if (j.cedidoDe !== c.id) return { ok: false, msg: "Ese jugador no es tuyo ni está cedido." };
+  if (j.cedidoA == null || j.cedidoA <= 0) return { ok: false, msg: "No está cedido a un club del juego." };
+  const destino = JG.clubes[j.cedidoA];
+  if (!destino) return { ok: false, msg: "Club de cesión no encontrado." };
+  const coste = costeRecuperarCedido(j, c);
+  if (c.dinero < coste) return { ok: false, msg: "La recuperación cuesta " + fmtM(coste) + " y la caja no llega." };
+  // ejecutar: vuelve al club propietario
+  destino.plantilla = destino.plantilla.filter(id => id !== j.id);
+  c.plantilla.push(j.id);
+  j.clubId = c.id;
+  j.cedidoA = null; j.cedidoDe = null;
+  registrarMovimiento(c, "Penalización por recuperar a " + j.nombre + " (cesión)", -coste, "cesiones");
+  j.moral = clamp(j.moral + 0.4, 0, 10);   // vuelve contento
+  return { ok: true, msg: j.nombre + " vuelve del " + destino.nombre + " tras pagar " + fmtM(coste) + " de penalización." };
 }
 
-// ---------- acciones del usuario ----------
-function ponerTransferible(clubId, jugadorId, estado) {
-  const j = JG.jugadores[jugadorId];
-  if (!j || j.clubId !== clubId) return { ok: false, msg: "No encontrado." };
-  j.transferible = estado;
-  return { ok: true, msg: j.nombre + (estado ? " marcado como transferible." : " retirado del mercado.") };
-}
-function renovarJugador(clubId, jugadorId, anios, sueldo) {
-  const c = JG.clubes[clubId];
-  const j = JG.jugadores[jugadorId];
-  if (!c || !j) return { ok: false, msg: "No encontrado." };
-  // v2.1: también se renueva a jugadores del FILIAL propio (no es fichaje)
-  const esMio = j.clubId === clubId || (c.filialId && j.clubId === c.filialId);
-  if (!esMio) return { ok: false, msg: "No es jugador de tu club." };
-  // el mínimo de sueldo lo marca el club donde juega (el filial paga menos)
-  const clubReal = JG.clubes[j.clubId];
-  const min = sueldoDesdeMedia(j.mediaBase, clubReal ? clubReal.nivel : c.nivel, j.mediaBase >= 85);
-  const pide = min * (j.contrato <= DIAS_ANIO * 0.5 ? 1.15 : 1.0) * (j.edad > 32 ? 0.8 : 1);
-  const nuevaMasa = masaSalarialAnual(c) - j.sueldo + sueldo;
-  if (nuevaMasa > c.presupuestoSalarial) {
-    return { ok: false, msg: "La renovación supera tu presupuesto salarial (" + fmtM(c.presupuestoSalarial) + "/año)." };
-  }
-  if (sueldo >= pide) {
-    j.sueldo = sueldo;
-    j.contrato = anios * DIAS_ANIO;
-    j.moral = clamp(j.moral + 0.5, 0, 10);
-    return { ok: true, msg: j.nombre + " renueva " + anios + " año(s) por " + fmtM(sueldo) + "/año." };
-  }
-  return { ok: false, msg: j.nombre + " pide al menos " + fmtM(pide) + "/año.", pide: +pide.toFixed(2) };
-}
-function promoverCanteranoUsuario(clubId, jugadorId, destino) {
-  const c = JG.clubes[clubId];
-  const j = JG.jugadores[jugadorId];
-  if (!c || !j) return { ok: false, msg: "No encontrado." };
-  if (!c.cantera.includes(jugadorId)) return { ok: false, msg: "No está en tu cantera." };
-  if (j.edad < 16) return { ok: false, msg: "Debe tener al menos 16 años." };
-  if (destino === "filial") {
-    if (!c.filialId || !JG.clubes[c.filialId]) return { ok: false, msg: "Tu club no tiene filial en el juego." };
-    c.cantera = c.cantera.filter(id => id !== jugadorId);
-    const fil = JG.clubes[c.filialId];
-    j.canterano = false;
-    j.contrato = rndInt(2, 4) * DIAS_ANIO;
-    fil.plantilla.push(jugadorId);
-    j.clubId = fil.id;
-    j.sueldo = sueldoDesdeMedia(j.mediaBase, fil.nivel, false);
-    return { ok: true, msg: j.nombre + " promocionado al filial (" + fil.nombre + ")." };
-  }
-  c.cantera = c.cantera.filter(id => id !== jugadorId);
-  j.canterano = false;
-  j.contrato = rndInt(2, 4) * DIAS_ANIO;
-  c.plantilla.push(jugadorId);
-  j.sueldo = sueldoDesdeMedia(j.mediaBase, c.nivel, false);
-  return { ok: true, msg: j.nombre + " promocionado al primer equipo." };
-}
-function promoverCanterano(club, j, destino) {
-  club.cantera = club.cantera.filter(id => id !== j.id);
-  j.canterano = false;
-  j.contrato = rndInt(2, 4) * DIAS_ANIO;
-  if (destino === "filial" && club.filialId && JG.clubes[club.filialId]) {
-    const fil = JG.clubes[club.filialId];
-    fil.plantilla.push(j.id);
-    j.clubId = fil.id;
-    j.sueldo = sueldoDesdeMedia(j.mediaBase, fil.nivel, false);
-  } else {
-    club.plantilla.push(j.id);
-    j.clubId = club.id;
-    j.sueldo = sueldoDesdeMedia(j.mediaBase, club.nivel, false);
-  }
-}
-function liberarCanterano(club, j) {
-  club.cantera = club.cantera.filter(id => id !== j.id);
-  j.clubId = null;
-  j.contrato = 0;
-  j.sueldo = 0;
-  j.canterano = false;
-}
-
-// ---------- validador ----------
-function validarEstado() {
-  const errores = [];
-  validarEstado._avisos = [];
-  const enPlantillas = {};
-  for (const c of Object.values(JG.clubes)) {
-    for (const id of c.plantilla) {
-      if (enPlantillas[id] != null && enPlantillas[id] !== c.id) errores.push("Jugador " + id + " en dos plantillas (" + JG.clubes[enPlantillas[id]].nombre + " y " + c.nombre + ")");
-      enPlantillas[id] = c.id;
-    }
-    for (const id of c.cantera) {
-      if (enPlantillas[id] != null) errores.push("Canterano " + id + " duplicado en " + JG.clubes[enPlantillas[id]].nombre + " y " + c.nombre);
-      enPlantillas[id] = c.id;
-    }
-  }
+// ============================================================
+// v1.4 — MERCADO DE CEDIBLES: jugadores que otros clubes
+// prestarían a nuestro club (cesión entrante)
+// ============================================================
+function listarCedibles(miClub) {
+  const c = miClub || JG.clubes[JG.clubUsuario];
+  const candidatos = [];
   for (const j of Object.values(JG.jugadores)) {
-    if (j.clubId != null && j.clubId > 0 && enPlantillas[j.id] !== j.clubId) {
-      errores.push("Jugador " + j.nombre + ": clubId " + j.clubId + " ≠ plantilla " + enPlantillas[j.id]);
-    }
+    if (j.clubId == null || j.clubId === c.id || j.canterano) continue;
+    if (j.cedidoA != null) continue;                     // ya cedido
+    const dueño = JG.clubes[j.clubId];
+    if (!dueño || dueño.filialDe) continue;              // no del filial
+    // el dueño presta si: sobra en su posición, es joven sin sitio, o es transferible
+    const mismaPos = dueño.plantilla.filter(id => {
+      const x = JG.jugadores[id];
+      return x && x.cedidoA == null && posicionesDe(x).includes(j.pos);
+    }).length;
+    const cedible = (j.transferible && j.mediaBase <= c.fuerza + 6)
+      || (j.edad <= 22 && mismaPos >= 3 && j.mediaBase <= dueño.fuerza)
+      || (j.mediaBase <= dueño.fuerza - 6 && dueño.plantilla.length >= 22);
+    if (cedible && j.mediaBase <= c.fuerza + 8) candidatos.push(j);
   }
-  for (const c of Object.values(JG.clubes)) {
-    if (c.soloGestion) continue;   // clubes de fondo (canteras externas, filiales inventados): no se simulan
-    if (c.plantilla.length < 13) errores.push(c.nombre + ": plantilla con solo " + c.plantilla.length + " jugadores");
-    const alin = alineacion(c);
-    if (alin.once.length !== 11) errores.push(c.nombre + ": alineación con " + alin.once.length + " jugadores");
-  }
-  const muestra = JG.resultados.slice(-30);
-  for (const r of muestra) {
-    const gc = r.eventos.filter(e => e.tipo === "gol" && e.esCasa).length;
-    const gf = r.eventos.filter(e => e.tipo === "gol" && !e.esCasa).length;
-    if (gc !== r.gC || gf !== r.gF) errores.push("Partido " + r.id + ": " + r.gC + "-" + r.gF + " ≠ goles " + gc + "-" + gf);
-  }
-  const meta = { L1: 20, L2: 22, R1G1: 20, R1G2: 20, R2G1: 18, R2G2: 18, R2G3: 18, R2G4: 18, R2G5: 18 };
-  for (const k in meta) {
-    const n = Object.values(JG.clubes).filter(c => c.comp === k && !c.soloGestion).length;
-    if (n !== meta[k]) errores.push(k + ": " + n + " equipos (esperados " + meta[k] + ")");
-  }
-  for (const fil of Object.values(JG.clubes)) {
-    if (!fil.filialDe) continue;
-    const padre = Object.values(JG.clubes).find(p => p.nombre === fil.filialDe);
-    if (!padre) continue;
-    if (padre.nivel === 4 && fil.nivel === 4) {
-      if (fil.comp === padre.comp) errores.push("Filial " + fil.nombre + " en el MISMO grupo que " + padre.nombre);
-    } else if (fil.nivel <= padre.nivel) {
-      errores.push("Filial " + fil.nombre + " (nivel " + fil.nivel + ") no está por debajo de " + padre.nombre + " (nivel " + padre.nivel + ")");
-    }
-  }
-  for (const c of Object.values(JG.clubes)) {
-    if (c.dinero < -50) errores.push(c.nombre + ": deuda extrema " + fmtM(c.dinero));
-  }
-  // ---- v2.8 AUD-005: verificación por subsistemas ----
-  // (los problemas críticos van a errores[]; los cosméticos a avisos)
-  validarEstadoSubsistemas(errores, validarEstado._avisos, enPlantillas);
-  return errores;
+  return candidatos;
 }
-// v2.8 AUD-005: checks por subsistema. errores = bloqueantes, avisos = revisar.
-function validarEstadoSubsistemas(errores, avisos, enPlantillas) {
-  // 1) contratos: sin números absurdos
-  let sinContrato = 0;
-  for (const j of Object.values(JG.jugadores)) {
+// v2.2 D8: pedir una cesión NEGOCIANDO con el club dueño.
+//  · El dueño evalúa: puede considerarlo imprescindible y rechazar.
+//  · Se negocia el % de sueldo que paga cada club, la duración
+//    (media temporada / 1 / 2 temporadas) y una opción de compra
+//    opcional a precio cerrado.
+function pedirCesion(clubUsuarioId, jugadorId, condiciones) {
+  const c = JG.clubes[clubUsuarioId];
+  const j = JG.jugadores[jugadorId];
+  if (!c || !j || j.clubId == null) return { ok: false, msg: "Datos inválidos." };
+  if (j.cedidoA != null) return { ok: false, msg: "Ya está cedido." };
+  const dueño = JG.clubes[j.clubId];
+  if (!dueño) return { ok: false, msg: "Club propietario no encontrado." };
+  if (dueño.nivel < c.nivel - 1) return { ok: false, msg: "Un club de categoría superior no cede hacia abajo." };
+  if (!enVentanaFichajes()) return { ok: false, msg: "Fuera de ventana de fichajes." };
+  const cond = condiciones || { pctSueldoMio: 100, duracion: "media", opcionCompra: 0 };
+  const pct = clamp(cond.pctSueldoMio == null ? 100 : cond.pctSueldoMio, 10, 100);
+  const duracion = cond.duracion || "media";
+  const opcion = +cond.opcionCompra || 0;
+
+  // 1) ¿el dueño lo considera imprescindible?
+  let imprescindible = 0;
+  if (j.mediaBase >= dueño.fuerza + 3) imprescindible += 0.45;      // estrella
+  if (j.edad <= 23 && j.potencial - j.mediaBase >= 8) imprescindible += 0.25;  // joya
+  const mismaPos = dueño.plantilla.filter(id => {
+    const x = JG.jugadores[id];
+    return x && x.cedidoA == null && x.clubId === dueño.id && posicionesDe(x).includes(j.pos);
+  }).length;
+  if (mismaPos <= 2) imprescindible += 0.25;
+  if (j.transferible) imprescindible -= 0.4;
+  if (j.edad >= 29) imprescindible -= 0.15;
+  if (Math.random() < clamp(imprescindible, 0, 0.85)) {
+    return { ok: false, msg: dueño.nombre + " considera a " + j.nombre + " imprescindible: no lo cederá.", rechazado: true };
+  }
+  // 2) el dueño evalúa las condiciones
+  let puntos = 0;
+  puntos += (pct - 50) / 50 * 0.35;                     // % de sueldo que pagas
+  if (duracion === "media") puntos += 0.15;              // prefiere cesiones cortas
+  else if (duracion === "2") puntos -= 0.1;
+  const joya = j.edad <= 22 && j.potencial - j.mediaBase >= 6;
+  if (joya) {
+    if (opcion > 0 && opcion >= valorReal(j) * 1.4) puntos += 0.3;
+    else if (opcion > 0) puntos += 0.1;
+    else puntos -= 0.15;                                 // joven sin opción: recela
+  } else if (opcion > 0) {
+    puntos += 0.1;
+  }
+  if (dueño.nivel > c.nivel) puntos += 0.1;
+  if (j.mediaBase >= c.fuerza) puntos += 0.15;           // le viene bien que juegue aquí
+  if (Math.random() > clamp(0.35 + puntos, 0.05, 0.95)) {
+    // contraoferta del dueño: pide más % de sueldo (y opción si es joya)
+    const pctPide = Math.min(100, Math.round(pct + 25 + rnd(0, 15)));
+    const opPide = joya ? Math.max(opcion, +(valorReal(j) * rnd(1.3, 1.8)).toFixed(1)) : opcion;
+    return { ok: false, contra: { pctSueldoMio: pctPide, duracion, opcionCompra: opPide },
+      msg: dueño.nombre + " aceptaría la cesión si pagas el " + pctPide + "% del sueldo" + (opPide > 0 ? " con opción de compra por " + fmtM(opPide) : "") + "." };
+  }
+  // 3) cesión ejecutada con las condiciones
+  dueño.plantilla = dueño.plantilla.filter(id => id !== j.id);
+  c.plantilla.push(j.id);
+  j.cedidoA = c.id;
+  j.cedidoDe = dueño.id;
+  j.clubId = c.id;
+  j.cesionPct = pct;                                   // % que pago yo
+  j.cesionOpcion = opcion > 0 ? opcion : null;          // opción de compra (M€)

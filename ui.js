@@ -260,7 +260,7 @@ function vistaResumen() {
   }
   p2.innerHTML = html;
   frag.appendChild(p2);
-  p2.querySelectorAll("tr.click").forEach(tr => tr.onclick = () => abrirPartido(+tr.dataset.pid));
+  p2.querySelectorAll("tr.click").forEach(tr => tr.onclick = () => { const v = tr.dataset.pid; abrirPartido(/^\d+$/.test(v) ? +v : v); });
   // v2.1 A12: próximos partidos de TODAS las competiciones, ordenados por fecha
   const p3 = el("div", "panel");
   const prox = [];
@@ -308,7 +308,8 @@ function vistaResumen() {
 
 // ---------- modal de partido (resumen clicable) ----------
 function abrirPartido(pid) {
-  const r = JG.resultados.find(x => x.id === pid);
+  const r = JG.resultados.find(x => x && (x.id === pid || String(x.id) === String(pid)))
+    || (typeof pid === 'string' && pid.includes('|') ? JG.resultados.find(x => x && [x.comp, x.etiqueta, x.dia, x.casa, x.fuera].join('|') === pid) : null);
   if (!r) return;
   r._visto = true;   // v2.2: resultado visto (para el bloqueo del día de partido)
   const c = clubUsuario();
@@ -378,12 +379,43 @@ function abrirPartido(pid) {
   html += "<h3>Once inicial</h3>";
   for (const [clubId, alin, esCasa] of [[r.casa, r.alinC, true], [r.fuera, r.alinF, false]]) {
     const club = JG.clubes[clubId];
+    const lineasClub = (r.jugadores && Array.isArray(r.jugadores[clubId])) ? r.jugadores[clubId] : [];
+    const porId = Object.fromEntries(lineasClub.map(x => [x.id, x]));
+    const golesEv = {}, asistEv = {};
+    for (const ev of (r.eventos || [])) {
+      if (ev.tipo === "gol" || (ev.tipo === "penalti" && !ev.fallado)) {
+        if (ev.jug != null) golesEv[ev.jug] = (golesEv[ev.jug] || 0) + 1;
+        if (ev.asist != null) asistEv[ev.asist] = (asistEv[ev.asist] || 0) + 1;
+      }
+    }
+    const idsEntrantes = (r.eventos || []).filter(ev => ev.tipo === "cambio" && ev.club === clubId && ev.jug != null).map(ev => ev.jug);
+    const idsLineas = lineasClub.filter(x => (x.min || 0) > 0 || x.entra > 0).map(x => x.id);
+    const idsMostrar = [...new Set([...(alin.once || []), ...idsEntrantes, ...idsLineas])];
+    const entraInfo = {}, saleInfo = {};
+    for (const ev of (r.eventos || [])) {
+      if (ev.tipo === "cambio" && ev.club === clubId) {
+        const saleJug = ev.sale != null ? JG.jugadores[ev.sale] : null;
+        const entraJug = ev.jug != null ? JG.jugadores[ev.jug] : null;
+        if (ev.jug != null) entraInfo[ev.jug] = { min: ev.min, por: saleJug ? saleJug.nombre.split(" ").slice(-1)[0] : null };
+        if (ev.sale != null) saleInfo[ev.sale] = { min: ev.min, entra: entraJug ? entraJug.nombre.split(" ").slice(-1)[0] : null };
+      }
+    }
     html += "<p style='margin:6px 0 2px'><b>" + (esCasa ? "🏠" : "✈️") + " " + esc(club.nombre) + "</b></p><div class='tscroll'><table><tr><th>Jugador</th><th>Pos</th><th class='num'>Nota</th><th>Min</th><th>G</th><th>A</th></tr>";
-    for (const id of alin.once) {
+    for (const id of idsMostrar) {
       const j = JG.jugadores[id];
       if (!j) continue;
-      const notas = j.notas;
-      html += "<tr><td>" + esc(j.nombre.split(" ").slice(-1)[0]) + (alin.repos[id] ? ' <span style="color:var(--tx2);font-size:.72rem">(' + alin.repos[id] + ")</span>" : "") + "</td><td><span class='tag " + j.pos + "'>" + j.pos + "</span></td><td class='num'>" + (notas.length ? notas[0].toFixed(1) : "-") + "</td><td class='num'>90'</td><td class='num'>" + "</td><td></td></tr>";
+      const ln = porId[id] || {};
+      const minVal = ln.min != null ? ln.min : (ln.sale != null ? Math.max(0, ln.sale - (ln.entra || 0)) : (ln.entra ? Math.max(0, 90 - ln.entra) : ((alin.once || []).includes(id) ? 90 : 0)));
+      const notaTxt = ln.nota != null ? Number(ln.nota).toFixed(1) : (j.notas && j.notas.length ? j.notas[j.notas.length - 1].toFixed(1) : "-");
+      const g = ln.g != null ? ln.g : (golesEv[id] || 0);
+      const a = ln.a != null ? ln.a : (asistEv[id] || 0);
+      const repo = (alin.repos && alin.repos[id]) ? ' <span style="color:var(--tx2);font-size:.72rem">(' + alin.repos[id] + ")</span>" : "";
+      const eInfo = entraInfo[id];
+      const sInfo = saleInfo[id];
+      let subTxt = "";
+      if (eInfo) subTxt += ' <span style="color:var(--tx2);font-size:.72rem">↑ ' + eInfo.min + "'" + (eInfo.por ? " por " + esc(eInfo.por) : "") + "</span>";
+      if (sInfo) subTxt += ' <span style="color:var(--tx2);font-size:.72rem">↓ ' + sInfo.min + "'</span>";
+      html += "<tr><td>" + esc(j.nombre.split(" ").slice(-1)[0]) + repo + subTxt + "</td><td><span class='tag " + j.pos + "'>" + j.pos + "</span></td><td class='num'>" + notaTxt + "</td><td class='num'>" + (minVal > 0 ? minVal + "'" : "—") + "</td><td class='num'>" + (g || "") + "</td><td class='num'>" + (a || "") + "</td></tr>";
     }
     html += "</table></div>";
   }
@@ -467,7 +499,7 @@ function vistaPartidos() {
         const gM = esCasa ? x.r.gC : x.r.gF, gR = esCasa ? x.r.gF : x.r.gC;
         const res = gM > gR ? (v++, "V") : gM < gR ? (dRes++, "D") : (e++, "E");
         const tagCls = res === "V" ? "MD" : res === "D" ? "DEL" : "POR";
-        cell += `<div class="calcard caljugado" data-pid="${x.r.id}" title="Ver resumen"><div class="calhead"><span>${esc(et)}</span><span class="tag ${tagCls}">${res}</span></div><div class="calescudos">${escudoHtml(x.r.casa)}<span class="calvs">${x.r.gC}-${x.r.gF}</span>${escudoHtml(x.r.fuera)}</div><div class="calnames">${esc(nomC)} — ${esc(nomF)}</div></div>`;
+        cell += `<div class="calcard caljugado" data-pid="${esc(x.r.id != null ? x.r.id : [x.r.comp, x.r.etiqueta, x.r.dia, x.r.casa, x.r.fuera].join("|"))}" title="Ver resumen"><div class="calhead"><span>${esc(et)}</span><span class="tag ${tagCls}">${res}</span></div><div class="calescudos">${escudoHtml(x.r.casa)}<span class="calvs">${x.r.gC}-${x.r.gF}</span>${escudoHtml(x.r.fuera)}</div><div class="calnames">${esc(nomC)} — ${esc(nomF)}</div></div>`;
       } else {
         cell += `<div class="calcard${futuro ? " calfut" : ""}"><div class="calhead"><span>${esc(et)}</span><span>${x.casa === c.id ? "🏠" : "✈️"}</span></div><div class="calescudos">${escudoHtml(x.casa)}<span class="calvs">vs</span>${escudoHtml(x.fuera)}</div><div class="calnames">${esc(nomC)} — ${esc(nomF)}</div></div>`;
       }
@@ -495,7 +527,7 @@ function vistaPartidos() {
   const btnProx = p.querySelector("#calProx");
   if (btnProx && proxDia) btnProx.onclick = () => irMes(fechaDeDia(proxDia));
   p.querySelectorAll(".caljugado").forEach(elJ => {
-    elJ.onclick = (ev) => { ev.stopPropagation(); abrirPartido(+elJ.dataset.pid); };
+    elJ.onclick = (ev) => { ev.stopPropagation(); const v = elJ.dataset.pid; abrirPartido(/^\d+$/.test(v) ? +v : v); };
   });
   p.querySelectorAll("td.calfut[data-dia]").forEach(td => {
     td.onclick = async () => {
@@ -887,7 +919,7 @@ function vistaTactica() {
   // ---- v3.2 SUBAPARTADO: EDITOR DE TÁCTICA (posiciones arrastrables) ----
   // Solo posiciones, sin nombres ni medias; zonas del campo diferenciadas
   // por franja; arrastrar una posición a otra zona cambia su rol al soltar.
-  const rolNombre = { por: "Portero", ld: "Lateral dcho", li: "Lateral izq", dfc: "Central", mcd: "Pivote", mc: "Mediocentro", mi: "Interior izq", md: "Interior dcho", mco: "Mediapunta izq", mp: "Mediapunta dcho", ei: "Extremo izq", ed: "Extremo dcho", dc: "Delantero centro" };
+  const rolNombre = { por: "Portero", ld: "Lateral dcho", li: "Lateral izq", dfc: "Central", mcd: "Pivote", mc: "Mediocentro", mi: "Interior izq", md: "Interior dcho", mco: "Mediocentro organizador", mp: "Mediapunta", ei: "Extremo izq", ed: "Extremo dcho", dc: "Delantero centro" };
   if (UI.tacticaModo === "tacticajson") {
     p.innerHTML = "<h2>Táctica del equipo</h2>" +
       '<div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap">' +
@@ -911,7 +943,7 @@ function vistaTactica() {
         return '<div class="zonatac" style="top:'+tp+'%;left:'+l+'%;width:'+w+'%;height:'+h+'%'+bTop+bRight+'>'+txt+'</div>';
       }).join("") +
       "</div></div>" +
-      '<p style="color:var(--tx2);font-size:.78rem;margin-top:8px">Franjas: defensa · mediocampo · creación · ataque. Al soltar una posición dentro de una franja se reasigna al rol típico de esa zona.</p>';
+      '<p style="color:var(--tx2);font-size:.78rem;margin-top:8px">Franjas (arriba→abajo): ataque · creación · mediocampo · defensa · portero. Al soltar una posición dentro de una franja se reasigna al rol típico de esa zona.</p>';
     // pintar los huecos (solo el rol, sin jugador) — efectivos: si hay
     // posiciones editadas se muestran esas (huecosCustom)
     const campoEd = p.querySelector("#campoEditorTact");
@@ -934,8 +966,8 @@ function vistaTactica() {
           const yVis = clamp(((clientY - rect.top) / rect.height) * 100, 4, 96);
           const yLog = 100 - yVis;
           const rolDeZona = yVis < 20 ? (x < 25 ? "ei" : x > 75 ? "ed" : "dc")
-            : yVis < 40 ? (x < 20 ? "mi" : x > 80 ? "md" : (x < 50 ? "mco" : "mp"))
-            : yVis < 60 ? (x < 20 ? "mi" : x > 80 ? "md" : (x < 50 ? "mcd" : "mc"))
+            : yVis < 40 ? (x < 20 || x > 80 ? "mc" : "mp")
+            : yVis < 60 ? (x >= 20 && x < 50 ? "mcd" : "mc")
             : yVis < 82 ? (x < 25 ? "li" : x > 75 ? "ld" : "dfc")
             : "por";
           const huecos = huecosDelClub(c).slice();
@@ -1724,6 +1756,33 @@ function vistaFinanzas() {
     ["🏗️ Obras e instalaciones", concepto.instalaciones],
   ].filter(fx => fx[1] != null && fx[1] !== 0);
   const detalle = c.finanzas.detalle.slice(-40).reverse();
+  const totalIngresos = filasConcepto.reduce((acc, [, v]) => acc + (v > 0 ? v : 0), 0);
+  const totalGastos = filasConcepto.reduce((acc, [, v]) => acc + (v < 0 ? Math.abs(v) : 0), 0);
+  const balanceTemp = totalIngresos - totalGastos;
+  const totalVol = totalIngresos + totalGastos;
+  const pctIng = totalVol > 0 ? Math.round((totalIngresos / totalVol) * 100) : 0;
+  const pctGas = totalVol > 0 ? 100 - pctIng : 0;
+  const rCirc = 36, circ = 2 * Math.PI * rCirc;
+  const dashIng = totalVol > 0 ? (totalIngresos / totalVol) * circ : 0;
+  const dashGas = totalVol > 0 ? (totalGastos / totalVol) * circ : 0;
+  const balanceHtml = '<div class="grid3" style="margin-top:10px">' +
+    '<div class="inst"><h4>Ingresos temporada</h4><div class="dinero-ok" style="font-size:1.2rem;font-weight:700">+' + fmtM(totalIngresos) + '</div><p>' + pctIng + '% del volumen</p></div>' +
+    '<div class="inst"><h4>Gastos temporada</h4><div class="dinero-mal" style="font-size:1.2rem;font-weight:700">-' + fmtM(totalGastos) + '</div><p>' + pctGas + '% del volumen</p></div>' +
+    '<div class="inst"><h4>Balance temporada</h4><div class="' + (balanceTemp >= 0 ? "dinero-ok" : "dinero-mal") + '" style="font-size:1.2rem;font-weight:700">' + (balanceTemp >= 0 ? "+" : "") + fmtM(balanceTemp) + '</div><p>Ingresos − gastos</p></div>' +
+    '</div>' +
+    '<div class="inst" style="margin-top:10px;display:flex;align-items:center;gap:18px;flex-wrap:wrap">' +
+    '<svg width="96" height="96" viewBox="0 0 96 96" aria-label="Balance ingresos y gastos">' +
+    '<circle cx="48" cy="48" r="' + rCirc + '" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="14"/>' +
+    '<circle cx="48" cy="48" r="' + rCirc + '" fill="none" stroke="#2ecc71" stroke-width="14" stroke-dasharray="' + dashIng.toFixed(1) + ' ' + circ.toFixed(1) + '" transform="rotate(-90 48 48)"/>' +
+    '<circle cx="48" cy="48" r="' + rCirc + '" fill="none" stroke="#e74c3c" stroke-width="14" stroke-dasharray="' + dashGas.toFixed(1) + ' ' + circ.toFixed(1) + '" stroke-dashoffset="' + (-dashIng).toFixed(1) + '" transform="rotate(-90 48 48)"/>' +
+    '<text x="48" y="45" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">' + (balanceTemp >= 0 ? "+" : "") + esc(fmtM(balanceTemp)) + '</text>' +
+    '<text x="48" y="59" text-anchor="middle" fill="rgba(255,255,255,.65)" font-size="9">BALANCE</text>' +
+    '</svg>' +
+    '<div style="font-size:.86rem;line-height:1.6">' +
+    '<div><span style="color:#2ecc71;font-weight:700">● Ingresos:</span> +' + fmtM(totalIngresos) + ' (' + pctIng + '%)</div>' +
+    '<div><span style="color:#e74c3c;font-weight:700">● Gastos:</span> -' + fmtM(totalGastos) + ' (' + pctGas + '%)</div>' +
+    '<div><b>Resultado neto:</b> <span class="' + (balanceTemp >= 0 ? "dinero-ok" : "dinero-mal") + '">' + (balanceTemp >= 0 ? "+" : "") + fmtM(balanceTemp) + '</span></div>' +
+    '</div></div>';
   const claseCaja = c.dinero >= 0 ? "dinero-ok" : "dinero-mal";
   p.innerHTML = "<h2>Finanzas · " + nombreTemporada(JG.temporada) + "</h2>" +
     '<div class="grid3">' +
@@ -1731,6 +1790,7 @@ function vistaFinanzas() {
     '<div class="inst"><h4>Masa salarial</h4><div style="font-size:1.2rem;font-weight:700">' + fmtM(masa) + "/año</div>" +
     "<p>Presupuesto: " + fmtM(c.presupuestoSalarial) + " · Margen: <b class='" + (margenSalarial(c) >= 0 ? "dinero-ok" : "dinero-mal") + "'>" + fmtM(margenSalarial(c)) + "</b></p></div>" +
     '<div class="inst"><h4>Presupuesto fichajes</h4><div style="font-size:1.2rem;font-weight:700">' + fmtM(presupuestoDisponible(c)) + "</div></div></div>" +
+      balanceHtml +
     "<h3>Por concepto (temporada actual)</h3>" +
     '<div class="tscroll"><table><tr><th>Concepto</th><th class="num">Importe</th></tr>' +
     filasConcepto.map(([n, v]) => "<tr><td>" + n + "</td><td class='num " + (v >= 0 ? "dinero-ok" : "dinero-mal") + "'>" + (v >= 0 ? "+" : "") + fmtM(v) + "</td></tr>").join("") +

@@ -14,6 +14,25 @@
 //  · Personalidad: profesional, ambicioso, inconstante, líder...
 //    modula la recuperación de forma/confianza.
 // ============================================================
+// v15: cabecera de documentación
+// Desarrollo del jugador v2.1: personalidades, perfiles precoz/normal/tardío, potencial oculto vs estimado, GRLs y los 5 indicadores diarios (forma, energía, moral, ritmo, confianza) con rachas y lesiones.
+// Contenido clave:
+//   - personalidadDe: asigna (una vez) y devuelve el id de personalidad del jugador.
+//   - perfilDesarrollo: fija el perfil de evolución (25% precoz, 53% normal, resto tardío).
+//   - edadPico: edad pico según posición y perfil (porteros duran más).
+//   - velDesarrollo: velocidad individual de desarrollo (talento × bonus profesional).
+//   - potencialReal: calcula y cachea el potencial real oculto (respeta el declarado ±3).
+//   - potencialEstimado: estima el potencial con error según nivel de ojeadores.
+//   - grlBase: GRL estructural (media al fichar, cacheada).
+//   - grlActual: GRL actual desde los atributos ponderados por posición.
+//   - grlEfectivo: GRL de hoy: actual + forma/energía/ritmo/confianza/moral (35-99).
+//   - probMejoraAtributo: probabilidad diaria de +1 atributo según edad, potencial e instalaciones.
+//   - evolucionAtributosDiaria: mejora diaria del atributo en foco y declive físico por edad.
+//   - moralPct: moral 0-100% con compatibilidad para partidas viejas (moral 0-10).
+//   - indicadoresTrasPartido: actualiza forma, moral, confianza, ritmo y rachas tras cada partido.
+//   - indicadoresLesionDiaria: degradación diaria de forma/ritmo/confianza estando lesionado.
+//   - indicadoresSinJugar: pérdida lenta de ritmo y forma sano pero sin minutos.
+//   - recuperarEnergia: recuperación diaria de energía según edad, físico, médico y entreno.
 "use strict";
 
 // ---------- personalidad ----------
@@ -187,36 +206,3 @@ function indicadoresTrasPartido(j, nota, gf, gc, minJugados, clubGanador) {
   j.confianza = clamp((j.confianza != null ? j.confianza : 50) + dConf, 0, 100);
   // --- ritmo competitivo
   if (minJugados > 0) {
-    j.ritmoComp = clamp((j.ritmoComp != null ? j.ritmoComp : 50) + minJugados * 0.35, 0, 100);
-  }
-  // --- rachas (se calculan sobre las últimas 5 notas)
-  const ult = j.notas.slice(-5);
-  if (ult.length >= 5) {
-    const media = ult.reduce((a, b) => a + b, 0) / ult.length;
-    if (media >= 7.2) j._racha = Math.min((j._racha || 0) + 1, 3);       // racha positiva
-    else if (media <= 5.6) j._racha = Math.max((j._racha || 0) - 1, -3); // racha negativa
-    else j._racha = 0;
-  }
-  // sequía de gol del delantero / portería a cero del portero
-  if (["DC", "EI", "ED", "MP"].includes(j.pos)) {
-    if (j._sinMarcar == null) j._sinMarcar = 0;
-    if ((j._golEstePartido || 0) > 0) j._sinMarcar = 0;
-    else {
-      j._sinMarcar++;
-      if (j._sinMarcar >= 5) j.confianza = clamp(j.confianza - 4, 0, 100);
-    }
-  }
-  if (j.pos === "POR" && gc === 0 && minJugados > 60) {
-    j.confianza = clamp(j.confianza + 3, 0, 100);
-  }
-  j._golEstePartido = 0;
-}
-
-// ---------- lesión y recuperación ----------
-function indicadoresLesionDiaria(j) {
-  // lesionado: pierde ritmo y forma; el fragil pierde además confianza
-  j.forma = clamp(j.forma - 1.0, 0, 100);
-  j.ritmoComp = clamp((j.ritmoComp != null ? j.ritmoComp : 50) - 1.4, 0, 100);
-  j.confianza = clamp((j.confianza != null ? j.confianza : 50) - 0.3, 0, 100);
-}
-function indicadoresSinJugar(j) {

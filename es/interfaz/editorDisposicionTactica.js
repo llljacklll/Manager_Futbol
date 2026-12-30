@@ -26,7 +26,7 @@ function renderEditorDisposicionTactica(ctx) {
       '<div class="c2areaCh c2arChSup"></div><div class="c2areaCh c2arChInf"></div><div class="c2punto"></div>' +
       [[0,0,25,20,"EI"],[0,25,50,20,"DC"],[0,75,25,20,"ED"],[20,0,20,20,"MI"],[20,20,30,20,"MCO"],[20,50,30,20,"MP"],[20,80,20,20,"MD"],[40,0,20,20,"MI"],[40,20,30,20,"MCD"],[40,50,30,20,"MC"],[40,80,20,20,"MD"],[60,0,25,22,"LI"],[60,25,50,22,"DFC"],[60,75,25,22,"LD"],[82,0,100,18,"POR"]].map(([tp,l,w,h,txt],i)=>(`<div class="zonatac" style="top:${tp}%;left:${l}%;width:${w}%;height:${h}%${tp>0?";border-top:1px dashed rgba(255,255,255,.16)":""}${txt!=="POR"&&l+w<100?";border-right:1px dashed rgba(255,255,255,.16)":""}">${txt}</div>`)).join("") +
       "</div></div>" +
-      '<p style="color:var(--tx2);font-size:.78rem;margin-top:8px">Franjas: defensa · mediocampo · creación · ataque. Al soltar una posición dentro de una franja se reasigna al rol típico de esa zona.</p>';
+      '<p style="color:var(--tx2);font-size:.78rem;margin-top:8px">Franjas (arriba→abajo): ataque · creación · mediocampo · defensa · portero. Al soltar una posición dentro de una franja se reasigna al rol típico de esa zona.</p>';
     // pintar los huecos (solo el rol, sin jugador) — efectivos: si hay
     // posiciones editadas se muestran esas (huecosCustom)
     const campoEd = p.querySelector("#campoEditorTact");
@@ -50,8 +50,8 @@ function renderEditorDisposicionTactica(ctx) {
           const yVis = clamp(((clientY - rect.top) / rect.height) * 100, 4, 96);
           const yLog = 100 - yVis;
           const rolDeZona = yVis < 20 ? (x < 25 ? "ei" : x > 75 ? "ed" : "dc")
-            : yVis < 40 ? (x < 20 ? "mi" : x > 80 ? "md" : (x < 50 ? "mco" : "mp"))
-            : yVis < 60 ? (x < 20 ? "mi" : x > 80 ? "md" : (x < 50 ? "mcd" : "mc"))
+            : yVis < 40 ? (x < 20 || x > 80 ? "mc" : "mp")
+            : yVis < 60 ? (x >= 20 && x < 50 ? "mcd" : "mc")
             : yVis < 82 ? (x < 25 ? "li" : x > 75 ? "ld" : "dfc")
             : "por";
           const huecos = huecosDelClub(c).slice();

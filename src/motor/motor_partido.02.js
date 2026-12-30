@@ -1,35 +1,3 @@
-    else if (d < d3) { a3 = pl; d3 = d; }
-  }
-  let p = 0;
-  for (let k = 0; k < 3; k++) {
-    const pl = k === 0 ? a1 : k === 1 ? a2 : a3, d = k === 0 ? d1 : k === 1 ? d2 : d3;
-    if (!pl) continue;
-    const calidad = q(pl.attrs, pl.fe, pl.rol === "por" ? "reflejos" : "entrada") / 97;
-    const trab = pl.personalidad === "trabajador" || pl.personalidad === "competitivo" ? 1.15 : 1;
-    if (d < 9) p += 0.55 * calidad * trab;
-    else if (d < 16) p += 0.30 * calidad * trab;
-    else if (d < 26) p += 0.12 * calidad * trab;
-  }
-  // presión táctica: 0.8 (muy baja) → 1.35 (muy alta)
-  const mult = 0.8 + (eqDef.presion || 2) * 0.14;
-  return clamp(p * mult, 0, 0.95);
-}
-
-function probPase(pasador, receptor, presion, eq) {
-  const qp = q(pasador.attrs, pasador.fe, "pase") / 97;
-  const d = dist(pasador.x, pasador.y, receptor.x, receptor.y);
-  const penalDist = d > 45 ? 0.10 : d > 30 ? 0.05 : 0;
-  const est = eq && eq.estilo === "posesion" ? 0.02 : eq && eq.estilo === "directo" ? -0.03 : 0;
-  // v4: la calidad del pasador separa mucho más (Barça ~89% vs Getafe ~75% de precisión)
-  return clamp(CALIB.paseBase + qp * CALIB.paseK - presion * CALIB.pasePres - penalDist + est, 0.10, 0.985);
-}
-function probRegate(atacante, defensor) {
-  const qa = q(atacante.attrs, atacante.fe, "regate") / 97;
-  const qd = q(defensor.attrs, defensor.fe, "entrada") / 97;
-  const rit = (atacante.attrs.ritmo - defensor.attrs.ritmo) / 400;
-  return clamp(0.44 + (qa - qd) * 0.55 + rit, 0.12, 0.92);
-}
-// xG condicionado: distancia, ángulo, presión, calidad, tipo
 function xgDisparo(x, y, presion, disparador, cabeceo, eqDef) {
   const d = dist(x, y, 50, 100);
   let xg;
@@ -208,3 +176,53 @@ function jugadorMasCercanoExcepto(eq, x, y, excl) {
     if (pl.rol === excl) continue;
     const d = dist(pl.x, pl.y, x, y);
     if (d < md) { md = d; mejor = pl; }
+  }
+  return mejor;
+}
+// receptor preferente — SUBBUTEO 3.2: puntúa LÍNEA DE PASE (¿está
+// interceptada?), avance, presión sobre el receptor, distancia y
+// desmarque. Pases hacia atrás permitidos para conservar.
+function lineaPaseBloqueada(de, a, eqDef) {
+  // muestrear el segmento: ¿hay un defensa a <7 del corredor del pase?
+  const n = 5;
+  for (let s = 1; s < n; s++) {
+    const px = lerpV(de.x, a.x, s / n), py = lerpV(de.y, a.y, s / n);
+    for (const d of eqDef.jug) {
+      if (d.rol === "por") continue;
+      if (dist(d.x, d.y, px, py) < 7) return true;
+    }
+  }
+  return false;
+}
+function elegirReceptor(eqAtk, portador, eqDef) {
+  const cands = eqAtk.jug.filter(pl => pl !== portador && pl.rol !== "por");
+  if (!cands.length) return null;
+  let mejor = null, ms = -1e9;
+  const men = eqAtk.mentalidad;
+  for (const pl of cands) {
+    const d = dist(portador.x, portador.y, pl.x, pl.y);
+    if (d > 46) continue;
+    const vert = (eqAtk.estilo === "directo" ? 1.5 : eqAtk.estilo === "contraataque" ? 1.2 : eqAtk.estilo === "posesion" ? 0.75 : 1) * (eqAtk._contraataque ? 1.4 : 1);
+    let s = (pl.y - portador.y) * CALIB.avance * vert;               // avanzar manda (según estilo)
+    s += (ROL_BIAS_PASE[pl.rol] || 0) - (pl.recibidos || 0) * 0.2 - (pl === eqAtk._anterior ? 14 : 0);   // v4: el delantero no recibe 150 pases
+    if (men <= 1) s -= (pl.y > 78 ? 8 : 0);                  // defensiva: menos pases al área
+    if (men >= 3) s += (pl.y > 70 ? 5 : 0);                  // ofensiva: atacar el área
+    if (d > 34) s -= 10;                                     // pase largo arriesgado
+    s -= presionEn(eqAtk._rival, pl.x, pl.y) * 9;            // receptor presionado
+    if (lineaPaseBloqueada(portador, pl, eqAtk._rival)) s -= 26;   // LÍNEA CORTADA
+    s += q(pl.attrs, pl.fe, "vision") * 0.10;
+    // personalidad del PASADOR: creativo ve el pase arriesgado
+    if (portador.personalidad === "ambicioso" && (pl.y - portador.y) > 18) s += 4;
+    s += rnd(-5, 5);
+    if (s > ms) { ms = s; mejor = pl; }
+  }
+  return mejor;
+}
+
+// ---------- acciones ----------
+// ============================================================
+// MOTOR v4 — realismo: una jugada es una cadena de acciones de ~3-5 s
+// (pases, regates, centros, disparos), la posesión termina por pérdida,
+// falta, fuera de juego, disparo... Hay faltas, tarjetas, penaltis,
+// córners con remate, fueras de juego, golpes francos, 5 cambios,
+// lesiones y expulsiones DENTRO del partido.

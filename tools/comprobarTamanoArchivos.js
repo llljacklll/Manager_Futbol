@@ -17,7 +17,7 @@ let mal = 0, total = 0;
     if (!/\.(js|html)$/.test(e.name)) continue;
     total++;
     const s = fs.statSync(p).size;
-    if (s > LIMITE) { mal++; console.log("✗ %6.1f KB  %s", s / 1024, path.relative(raiz, p)); }
+    if (s > LIMITE) { mal++; console.log(`✗ ${(s / 1024).toFixed(1)} KB  ${path.relative(raiz, p)}`); }
   }
 })(raiz);
 if (mal) console.log("✗ %d de %d ficheros superan 10 KB", mal, total);

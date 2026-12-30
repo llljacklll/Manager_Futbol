@@ -13,6 +13,24 @@
 //   sim (simpatía), con (confianza), res (respeto), ren (rencor),
 //   inf (influencia) — evolucionan. Fijos: agresividad,
 //   profesionalidad. personalidad: cómo ponderan cada respuesta.
+// v15: cabecera de documentación
+// Prensa v2.7: 7 periodistas con personalidad, memoria de declaraciones y atributos evolutivos (simpatía/confianza/respeto/rencor/influencia), noticias contextuales y ruedas de prensa interactivas.
+// Contenido clave:
+//   - prensaInit: inicializa el estado persistente JG.prensa (periodistas, rachas, séquito).
+//   - medioDe: medio actual del periodista (respeta traspasos entre temporadas).
+//   - periRegistrar: guarda en la memoria del periodista (últimas 25 interacciones).
+//   - periEfecto: aplica a los atributos del periodista el efecto de una respuesta.
+//   - tensionConPrensa: tensión global con la prensa ponderada por influencia.
+//   - prensaTrasPartido: gancho tras el partido: rachas, expectativa, verificación de declaraciones, noticias.
+//   - verificarDeclaraciones: contrasta declaraciones pasadas con los hechos (rescates, defensas, exigencias).
+//   - prensaFichaje: noticia y expectativa al fichar (bombazo o apuesta de futuro).
+//   - noticia: constructor de noticia (id, tipo, título, texto, día, temporada).
+//   - generarRuedaPrensa: genera hasta 4 preguntas contextuales con 3 respuestas cada una.
+//   - responderRueda: aplica la respuesta elegida: efectos, memoria, moral y noticia con tono.
+//   - prometerMinutos: registra promesa de minutos (moral +0.8, memoria de 2 periodistas).
+//   - prensaLigaDia: noticias IA diarias del estado de la liga (líder/colista).
+//   - evolucionPeriodistas: verano: deriva de influencia, rencor -6 y cambios de medio.
+//   - animoAficion: ánimo de la afición según expectativa (eufórica→indignada).
 const PERIODISTAS = [
   { id: 1, nombre: "Tomás Roncero", medio: "Diario Deportivo", personalidad: "provocador",
     descripcion: "Busca contradicciones y titulares llamativos. Recuerda sobre todo las respuestas hostiles.",
@@ -153,3 +171,20 @@ function prensaTrasPartido(r) {
   const gMio = esCasa ? r.gC : r.gF, gRiv = esCasa ? r.gF : r.gC;
   if (gMio > gRiv) { d.rachaV++; d.rachaE = 0; d.rachaD = 0; }
   else if (gMio === gRiv) { d.rachaE++; }
+  else { d.rachaD++; d.rachaE = 0; d.rachaV = 0; }
+  const deltaExp = gMio > gRiv ? 6 : gMio === gRiv ? 0 : -7;
+  d.expectativa = clamp(d.expectativa + deltaExp, 0, 100);
+  d.tension = clamp(d.tension + (gMio < gRiv ? 12 : gMio === gRiv ? 3 : -8), 0, 100);
+
+  // ===== verificación de DECLARACIONES COMPROMETIDAS contra la realidad =====
+  verificarDeclaraciones(gMio, gRiv, r);
+
+  // ===== noticias CONTEXTUALES =====
+  const nuevas = [];
+  if (d.rachaV >= 3) {
+    nuevas.push(noticia("elogio", "¡" + d.rachaV + " victorias seguidas!",
+      "El " + c.nombre + " encadena " + d.rachaV + " triunfos consecutivos. La prensa empieza a comparar al equipo con los mejores de la categoría y el nombre del entrenador suena para premios individuales.",
+      { tono: "positivo" }));
+  }
+  if (d.rachaD >= 3) {
+    nuevas.push(noticia("critica", "Tercera derrota seguida: empiezan las críticas",

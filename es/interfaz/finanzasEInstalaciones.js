@@ -37,6 +37,33 @@ function vistaFinanzas() {
     ["🏗️ Obras e instalaciones", concepto.instalaciones],
   ].filter(fx => fx[1] != null && fx[1] !== 0);
   const detalle = c.finanzas.detalle.slice(-40).reverse();
+  const totalIngresos = filasConcepto.reduce((acc, [, v]) => acc + (v > 0 ? v : 0), 0);
+  const totalGastos = filasConcepto.reduce((acc, [, v]) => acc + (v < 0 ? Math.abs(v) : 0), 0);
+  const balanceTemp = totalIngresos - totalGastos;
+  const totalVol = totalIngresos + totalGastos;
+  const pctIng = totalVol > 0 ? Math.round((totalIngresos / totalVol) * 100) : 0;
+  const pctGas = totalVol > 0 ? 100 - pctIng : 0;
+  const rCirc = 36, circ = 2 * Math.PI * rCirc;
+  const dashIng = totalVol > 0 ? (totalIngresos / totalVol) * circ : 0;
+  const dashGas = totalVol > 0 ? (totalGastos / totalVol) * circ : 0;
+  const balanceHtml = '<div class="grid3" style="margin-top:10px">' +
+    '<div class="inst"><h4>Ingresos temporada</h4><div class="dinero-ok" style="font-size:1.2rem;font-weight:700">+' + fmtM(totalIngresos) + '</div><p>' + pctIng + '% del volumen</p></div>' +
+    '<div class="inst"><h4>Gastos temporada</h4><div class="dinero-mal" style="font-size:1.2rem;font-weight:700">-' + fmtM(totalGastos) + '</div><p>' + pctGas + '% del volumen</p></div>' +
+    '<div class="inst"><h4>Balance temporada</h4><div class="' + (balanceTemp >= 0 ? "dinero-ok" : "dinero-mal") + '" style="font-size:1.2rem;font-weight:700">' + (balanceTemp >= 0 ? "+" : "") + fmtM(balanceTemp) + '</div><p>Ingresos − gastos</p></div>' +
+    '</div>' +
+    '<div class="inst" style="margin-top:10px;display:flex;align-items:center;gap:18px;flex-wrap:wrap">' +
+    '<svg width="96" height="96" viewBox="0 0 96 96" aria-label="Balance ingresos y gastos">' +
+    '<circle cx="48" cy="48" r="' + rCirc + '" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="14"/>' +
+    '<circle cx="48" cy="48" r="' + rCirc + '" fill="none" stroke="#2ecc71" stroke-width="14" stroke-dasharray="' + dashIng.toFixed(1) + ' ' + circ.toFixed(1) + '" transform="rotate(-90 48 48)"/>' +
+    '<circle cx="48" cy="48" r="' + rCirc + '" fill="none" stroke="#e74c3c" stroke-width="14" stroke-dasharray="' + dashGas.toFixed(1) + ' ' + circ.toFixed(1) + '" stroke-dashoffset="' + (-dashIng).toFixed(1) + '" transform="rotate(-90 48 48)"/>' +
+    '<text x="48" y="45" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">' + (balanceTemp >= 0 ? "+" : "") + esc(fmtM(balanceTemp)) + '</text>' +
+    '<text x="48" y="59" text-anchor="middle" fill="rgba(255,255,255,.65)" font-size="9">BALANCE</text>' +
+    '</svg>' +
+    '<div style="font-size:.86rem;line-height:1.6">' +
+    '<div><span style="color:#2ecc71;font-weight:700">● Ingresos:</span> +' + fmtM(totalIngresos) + ' (' + pctIng + '%)</div>' +
+    '<div><span style="color:#e74c3c;font-weight:700">● Gastos:</span> -' + fmtM(totalGastos) + ' (' + pctGas + '%)</div>' +
+    '<div><b>Resultado neto:</b> <span class="' + (balanceTemp >= 0 ? "dinero-ok" : "dinero-mal") + '">' + (balanceTemp >= 0 ? "+" : "") + fmtM(balanceTemp) + '</span></div>' +
+    '</div></div>';
   const claseCaja = c.dinero >= 0 ? "dinero-ok" : "dinero-mal";
   p.innerHTML = "<h2>Finanzas · " + nombreTemporada(JG.temporada) + "</h2>" +
     '<div class="grid3">' +
@@ -44,6 +71,7 @@ function vistaFinanzas() {
     '<div class="inst"><h4>Masa salarial</h4><div style="font-size:1.2rem;font-weight:700">' + fmtM(masa) + "/año</div>" +
     "<p>Presupuesto: " + fmtM(c.presupuestoSalarial) + " · Margen: <b class='" + (margenSalarial(c) >= 0 ? "dinero-ok" : "dinero-mal") + "'>" + fmtM(margenSalarial(c)) + "</b></p></div>" +
     '<div class="inst"><h4>Presupuesto fichajes</h4><div style="font-size:1.2rem;font-weight:700">' + fmtM(presupuestoDisponible(c)) + "</div></div></div>" +
+      balanceHtml +
     "<h3>Por concepto (temporada actual)</h3>" +
     '<div class="tscroll"><table><tr><th>Concepto</th><th class="num">Importe</th></tr>' +
     filasConcepto.map(([n, v]) => "<tr><td>" + n + "</td><td class='num " + (v >= 0 ? "dinero-ok" : "dinero-mal") + "'>" + (v >= 0 ? "+" : "") + fmtM(v) + "</td></tr>").join("") +

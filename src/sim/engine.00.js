@@ -9,6 +9,33 @@
 //  · Obras de instalaciones con días de construcción
 //  · XI manual del usuario (drag & drop) + banquillo de 9
 // ============================================================
+// v15: cabecera de documentación
+// Motor 1/2: estado global (JG/CONT), utilidades, posiciones, valores/sueldos, lesiones, creación de jugadores y clubes, generación procedural y carga de plantillas reales 2026/27.
+// Contenido clave:
+//   - rnd: real aleatorio en [a, b).
+//   - pick: elemento aleatorio de un array.
+//   - clamp: limita un valor entre a y b.
+//   - fmtM: formatea millones de euros (B€/M€/k€) a la española.
+//   - fechaTexto: convierte día de juego en texto de fecha (base 10-ago-2026).
+//   - nombreAleatorio: nombre español procedural (nombre + 1-2 apellidos).
+//   - mediaDesdeAtributos: media ponderada de un jugador según PESOS_MEDIA de su posición.
+//   - attrsDesdeMedia: genera atributos coherentes para una media/posición (corrección iterativa).
+//   - valorDesdeMedia: valor de mercado (M€) desde media y edad con factores juvenil/veterano.
+//   - sueldoDesdeMedia: sueldo anual interpolado por tabla según media, categoría y estrella.
+//   - sortearLesion: sortea tipo y duración de lesión (días), ajustada por nivel médico.
+//   - nuevoJugador: crea y registra en JG un jugador completo (atributos, estado, contrato, historial).
+//   - posicionesDe: posiciones naturales + secundarias.
+//   - mediaEfectiva: media de hoy (base + forma/moral − fatiga).
+//   - disponible: true si no está lesionado ni sancionado.
+//   - cumplirSanciones: decae 1 partido de sanción a toda la plantilla tras alinear.
+//   - nuevoClub: crea un club completo (estadio, instalaciones, táctica, directiva, colores).
+//   - coloresClub: par de colores determinista por hash del nombre.
+//   - generarPlantilla: plantilla procedural por estructura de posiciones y fuerza del club.
+//   - clausulaPorDefecto: cláusula por defecto según media y nivel.
+//   - generarCantera: crea 8-12 canteranos de 14-17 años según nivel de cantera.
+//   - cargarPlantillasReales: vuelca plantillas reales 2026/27, resuelve cesiones A:/D:, deduplica y rellena.
+//   - estrellasRelativas: 0,5-5★ relativas entre el peor y el mejor once del juego (cacheado).
+//   - rellenarPlantilla: completa una plantilla corta cubriendo la posición más necesitada.
 "use strict";
 
 const JG = {}; // estado global
@@ -132,27 +159,3 @@ function sueldoDesdeMedia(media, nivelComp, esEstrella) {
   let base = TABLA[TABLA.length - 1][1];
   for (let i = 0; i < TABLA.length - 1; i++) {
     const [m0, s0] = TABLA[i], [m1, s1] = TABLA[i + 1];
-    if (media >= m0 && media <= m1) { base = s0 * Math.pow(s1 / s0, (media - m0) / (m1 - m0)); break; }
-  }
-  if (media < 48) base = 0.02;
-  const factorNivel = [1, 0.17, 0.06, 0.024, 0.011][nivelComp - 1] || 0.011;
-  const minimo = [0, 0.2, 0.12, 0.06, 0.03][nivelComp] || 0.03;
-  let s = base * factorNivel;
-  if (esEstrella) s *= 1.2;
-  return +Math.max(minimo, s).toFixed(3);
-}
-
-// ---------- lesiones (en DÍAS) ----------
-const TIPOS_LESION = [
-  { tipo: "Sobrecarga", min: 3, max: 8, p: 0.30 },
-  { tipo: "Distensión muscular", min: 8, max: 18, p: 0.25 },
-  { tipo: "Distensión de isquios", min: 14, max: 35, p: 0.14 },
-  { tipo: "Esguince de tobillo", min: 10, max: 25, p: 0.14 },
-  { tipo: "Lesión de ligamentos", min: 120, max: 240, p: 0.06 },
-  { tipo: "Fractura", min: 45, max: 90, p: 0.06 },
-  { tipo: "Conmoción cerebral", min: 4, max: 12, p: 0.05 },
-];
-function sortearLesion(j, club) {
-  const r = Math.random();
-  let acc = 0, elegida = TIPOS_LESION[0];
-  for (const t of TIPOS_LESION) { acc += t.p; if (r <= acc) { elegida = t; break; } }

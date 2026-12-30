@@ -78,7 +78,7 @@ function vistaPartidos() {
         const gM = esCasa ? x.r.gC : x.r.gF, gR = esCasa ? x.r.gF : x.r.gC;
         const res = gM > gR ? (v++, "V") : gM < gR ? (dRes++, "D") : (e++, "E");
         const tagCls = res === "V" ? "MD" : res === "D" ? "DEL" : "POR";
-        cell += `<div class="calcard caljugado" data-pid="${x.r.id}" title="Ver resumen"><div class="calhead"><span>${esc(et)}</span><span class="tag ${tagCls}">${res}</span></div><div class="calescudos">${escudoHtml(x.r.casa)}<span class="calvs">${x.r.gC}-${x.r.gF}</span>${escudoHtml(x.r.fuera)}</div><div class="calnames">${esc(nomC)} — ${esc(nomF)}</div></div>`;
+        cell += `<div class="calcard caljugado" data-pid="${esc(x.r.id != null ? x.r.id : [x.r.comp, x.r.etiqueta, x.r.dia, x.r.casa, x.r.fuera].join("|"))}" title="Ver resumen"><div class="calhead"><span>${esc(et)}</span><span class="tag ${tagCls}">${res}</span></div><div class="calescudos">${escudoHtml(x.r.casa)}<span class="calvs">${x.r.gC}-${x.r.gF}</span>${escudoHtml(x.r.fuera)}</div><div class="calnames">${esc(nomC)} — ${esc(nomF)}</div></div>`;
       } else {
         cell += `<div class="calcard${futuro ? " calfut" : ""}"><div class="calhead"><span>${esc(et)}</span><span>${x.casa === c.id ? "🏠" : "✈️"}</span></div><div class="calescudos">${escudoHtml(x.casa)}<span class="calvs">vs</span>${escudoHtml(x.fuera)}</div><div class="calnames">${esc(nomC)} — ${esc(nomF)}</div></div>`;
       }
@@ -106,7 +106,7 @@ function vistaPartidos() {
   const btnProx = p.querySelector("#calProx");
   if (btnProx && proxDia) btnProx.onclick = () => irMes(fechaDeDia(proxDia));
   p.querySelectorAll(".caljugado").forEach(elJ => {
-    elJ.onclick = (ev) => { ev.stopPropagation(); abrirPartido(+elJ.dataset.pid); };
+    elJ.onclick = (ev) => { ev.stopPropagation(); const v = elJ.dataset.pid; abrirPartido(/^\d+$/.test(v) ? +v : v); };
   });
   p.querySelectorAll("td.calfut[data-dia]").forEach(td => {
     td.onclick = async () => {

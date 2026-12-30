@@ -4,6 +4,20 @@
 // mejora diaria con prob. que cae al acercarse al techo (potencial)
 // y al llevar muchos días en el mismo foco (monotonía).
 // ============================================================
+// v15: cabecera de documentación
+// Vestuario y mundo IA v2.2-2.4: entrenamiento por atributo con rendimientos decrecientes, liderazgo/capitanes, ánimo, conversaciones, entrenadores IA con destituciones.
+// Contenido clave:
+//   - asignarEntrenoAtributo: fija el foco de entrenamiento de atributo (reinicia monotonía al cambiar).
+//   - entrenoAtributoDiario: mejora diaria del atributo con decrecientes por monotonía y techo.
+//   - liderazgo: liderazgo 5-99: madurez, partidos, titularidad, calidad y personalidad.
+//   - elegirCapitanes: capitán y segundo por liderazgo entre los no cedidos.
+//   - animoVestuario: ánimo del grupo 0-100 ponderado por minutos con bonus del capitán.
+//   - descontentos: jugadores con motivo de queja (minutos, moral baja, impaciencia).
+//   - conversar: charla del entrenador (apoyo/exigencia/promesa) con cooldown de 7 días.
+//   - nuevoEntrenador: genera entrenador IA (táctica, jóvenes, vestuario, física, reputación).
+//   - asignarEntrenadoresMundo: asigna entrenador a todo club sin uno.
+//   - efectoEntrenador: efecto diario: desarrollo de jóvenes y recuperación de moral.
+//   - destitucionesIA: revisión mensual: destituye entrenadores IA con ≤3 puntos en 6 partidos.
 "use strict";
 
 // atributos entrenables por posición
@@ -220,20 +234,3 @@ function conversar(jugadorId, tipo) {
   }
   j.moralPct = clamp(moralPct(j) + dMoral, 0, 100);
   j.moral = j.moralPct / 10;
-  return { ok: true, msg };
-}
-// comprobar promesas incumplidas (fin de mes)
-
-// ============================================================
-// v2.4 — ENTRENADORES DEL MUNDO (IA)
-// Cada club tiene un entrenador con calidad, desarrollo de jóvenes,
-// gestión de vestuario, preparación física y reputación. Los clubes
-// de la IA pueden destituir y contratar.
-// ============================================================
-const NOMBRES_ENTRENADORES = ["Mikel Aguirre","Borja Vidal","Sergio Alarcón","Rafael Cuesta","Toni Ferrer",
-  "Iban Otxoa","Julián Sáez","Alberto Roldán","Chapi Ferrer","Diego Cifuentes",
-  "Manu Barbosa","Aitor Lasa","Kike Mendoza","Óscar Bruzón","Dani Vázquez"];
-function nuevoEntrenador(nivel) {
-  return {
-    nombre: pick(NOMBRES_ENTRENADORES),
-    calidadTactica: clamp(Math.round(rnd(45, 60) + nivel * 4 + rnd(-6, 6)), 30, 95),

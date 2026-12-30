@@ -13,6 +13,46 @@
 //   coordenadas; la animación 2D solo REPRODUCE esa secuencia.
 //   Ver el partido o simularlo rápido da el MISMO resultado.
 // ============================================================
+// v15: cabecera de documentación
+// Motor de partido SUBBUTEO v4: simulación acción a acción (posesiones, pases, regates, centros, disparos, faltas, tarjetas, penaltis, córners, VAR, lesiones y 5 cambios en 3 ventanas) que produce marcador, sucesos, stats y snapshots para el replay.
+// Contenido clave:
+//   - sortearArbitro: sortea árbitro con criterio permisivo/equilibrado/estricto (multiplicadores).
+//   - ejecutarPenalti: resuelve un penalti (xG por definición y portero) y registra suceso.
+//   - attrsMotor: atributos extendidos por posición (visión, centro, definición, colocación...).
+//   - factorEstado: multiplicador 0.78-1.06 por energía, forma, ritmo, confianza y moral.
+//   - crearJugadorMotorBase: estado del jugador en el partido (energía, fe, stats, coordenadas).
+//   - rollLesion: sortea el minuto de lesión según cansancio y nivel médico (máx 3 por equipo).
+//   - equipoMotor: monta el equipo del partido desde alineación y táctica v3 (huecos, banquillo, ventanas).
+//   - aplicarCambio: ejecuta sustitución: el entrante hereda rol/posición del salido.
+//   - elegirEntrante: elige suplente del mismo puesto (porteros solo por porteros).
+//   - ventanaCambios: IA de cambios en ventanas: cansancio, amonestados, lesionados y marcador.
+//   - presionEn: presión de los 3 defensores más cercanos escalada por intensidad táctica.
+//   - probPase: probabilidad de acierto de pase según calidad, distancia, presión y estilo.
+//   - probRegate: probabilidad de superar al defensor (regate vs entrada + ritmo).
+//   - xgDisparo: xG condicionado por distancia, ángulo, presión, definición y organización rival.
+//   - probParada: probabilidad de parada del portero desde xG y habilidad.
+//   - avanceRol: avance de línea por rol según mentalidad.
+//   - destinoAtacante: destino del jugador con balón: basculación, anchura, desmarque, apoyo.
+//   - destinoDefensor: forma defensiva espejo: línea, compactidad, presión y cobertura.
+//   - moverJugadores: interpola posiciones de los 22 hacia sus destinos y baja cooldowns.
+//   - voltearMarco: espeja todas las posiciones y el balón al cambiar la posesión.
+//   - lineaPaseBloqueada: muestrea el segmento de pase buscando interceptadores a <7.
+//   - elegirReceptor: puntúa receptores: avance, sesgo por rol, presión, línea cortada y visión.
+//   - elegirTirador: quién dispara: ponderación por rol y definición; el portador pasa a asistente.
+//   - elegirRematador: rematador aéreo para córner (aerial^3, bonus DFC/atacantes).
+//   - expulsar: roja directa/doble: saca al jugador y resuelve portería.
+//   - resolverFalta: falta: tarjeta, penalti en área, golpe franco directo o centrado.
+//   - ejecutarCorner: córner con lanzador y remate/despeje/segunda jugada.
+//   - balonParado: remate de balón parado (cabeceo 80%), despeje y posible contraataque.
+//   - regatear: resuelve regate: ok, robo o falta sobre el portador.
+//   - disparar: dispara: bloqueo→córner, fuera, parada→córner, VAR (7%) o gol con asistente.
+//   - centrar: centro desde banda: remate del destinatario, córner o despeje.
+//   - simularPosesion: una jugada: cadena de ≤22 acciones con faltas, disparo, centro, regate y pases.
+//   - desgaste: coste de energía por minuto y rol ajustado a táctica.
+//   - gestionLesiones: activa lesiones al llegar su minuto: sortea tipo, aplica mermas y cambio.
+//   - simularPartidoAcciones: bucle principal del partido (90'+descuento): posesiones, snapshots, stats.
+//   - resumenStats: stats de equipo (posesión, disparos, xG, pases, tarjetas) desde el motor.
+//   - notasDelPartido: nota por jugador desde su participación real.
 "use strict";
 
 // ---------- ÁRBITROS v2.1 B1 ----------
@@ -125,30 +165,3 @@ function crearJugadorMotorBase(j, rol, hueco) {
   const bx = hueco ? hueco.x : 50, by = hueco ? hueco.y : 45;
   return {
   id: j.id, j,
-  rol: rol || "mc", posBase: { x: bx, y: by },
-  x: bx, y: by,
-  attrs: attrsMotor(j), en: j.energia, fe: factorEstado(j, j.energia),
-  personalidad: j.personalidad || null,
-  pasesOk: 0, pasesTotal: 0, regatesOk: 0, regatesTotal: 0,
-  entradas: 0, intercepciones: 0, disparos: 0, disparosPuerta: 0,
-  paradas: 0, goles: 0, asist: 0, xg: 0, centros: 0, faltas: 0, faltasRec: 0,
-  balonesPerdidos: 0, notaBase: 6.0,
-  rolIni: rol || null, amarillas: 0, roja: false, rojaDoble: false, lesionado: false, lesionEn: null,
-  minEntra: 0, minSale: null, fuerasJuego: 0, bloqueos: 0, despejes: 0,
-  };
-}
-// ¿está el jugador naturalmente capacitado para el rol? (para la IA de
-// cambios: el suplente entra al hueco del que sale)
-// factor de estado EN el partido (energía local + ventaja de campo)
-function feActual(eq, pl) {
-  let f = factorEstado(pl.j, pl.en) * (eq.local ? 1.018 : 0.99);
-  if (pl.lesionado) f *= 0.75;
-  return clamp(f, 0.62, 1.1);
-}
-function refrescarFe(eq) { for (const pl of eq.jug) pl.fe = feActual(eq, pl); }
-
-// lesión EN el partido: se sortea el minuto al empezar (o al entrar el
-// suplente) con el mismo riesgo que antes, pero ahora el jugador se lesiona
-// de verdad en ese minuto: puede ser sustituido, juega mermado, etc.
-function rollLesion(eq, pl, desdeMin) {
-  if (eq._yaLesionados >= 3) { pl.lesionEn = null; return; }

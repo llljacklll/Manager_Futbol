@@ -1,161 +1,184 @@
-          html += "<td style='padding:3px 8px'>✅ " + esc(JG.clubes[r.casa].nombre) + " <span style='color:var(--tx2)'>(libre)</span></td>";
-        } else {
-          const ganaCasa = r.ganador === r.casa;
-          html += "<td style='padding:3px 8px' class='" + (r.casa === JG.clubUsuario || r.fuera === JG.clubUsuario ? "usuario" : "") + "'>" +
-            (ganaCasa ? "<b>" + esc(JG.clubes[r.casa].nombre) + "</b> - " + esc(JG.clubes[r.fuera].nombre)
-                      : esc(JG.clubes[r.casa].nombre) + " - <b>" + esc(JG.clubes[r.fuera].nombre) + "</b>") +
-            " <span style='color:var(--gold)'>" + r.gC + "-" + r.gF + "</span></td>";
-        }
-      }
-      html += "</tr>";
-    }
-    html += "</table></div>";
-    // resultados detallados en desplegables (de la final hacia atrás)
-    html += "<h3 style='margin-top:14px'>Resultados por ronda</h3>";
-    for (const f of fases.slice().reverse()) {
-      html += "<details style='margin:6px 0'><summary style='cursor:pointer;font-weight:600;color:var(--gold)'>" + esc(f.fase) + " (" + f.resultados.filter(r => r.fuera != null).length + " partidos)</summary>" +
-        "<div class='tscroll' style='margin-top:6px'><table><tr><th>Partido</th><th>Resultado</th><th>Ganador</th></tr>";
-      for (const r of f.resultados) {
-        if (r.fuera == null) { html += "<tr><td>" + esc(JG.clubes[r.casa].nombre) + "</td><td>—</td><td>Pasa directamente</td></tr>"; continue; }
-        html += '<tr class="' + (r.casa === JG.clubUsuario || r.fuera === JG.clubUsuario ? "usuario" : "") + '"><td>' + esc(JG.clubes[r.casa].nombre) + " - " + esc(JG.clubes[r.fuera].nombre) + "</td><td><b>" + r.gC + " - " + r.gF + "</b></td><td>" + esc(JG.clubes[r.ganador].nombre) + (r.det || "") + "</td></tr>";
-      }
-      html += "</table></div></details>";
-    }
-    if (JG.copa.campeon) html += '<div class="msg ok">🏆 Campeón de Copa: <b>' + esc(JG.clubes[JG.copa.campeon].nombre) + "</b></div>";
-    // Supercopa en sección propia
-    html += "<h3 style='margin-top:16px'>Supercopa de España</h3>";
-    if (JG.supercopa && JG.supercopa.ganador) {
-      html += '<div class="msg info">🇪🇸 ' + esc(JG.clubes[JG.supercopa.a].nombre) + " vs " + esc(JG.clubes[JG.supercopa.b].nombre) + " → campeón <b>" + esc(JG.clubes[JG.supercopa.ganador].nombre) + "</b></div>";
-    } else if (JG.supercopaPendiente) {
-      html += "<p style='color:var(--tx2)'>Se jugará el " + fechaTexto(285) + " entre el campeón de Liga y el de Copa.</p>";
-    } else {
-      html += "<p style='color:var(--tx2)'>Sin datos todavía.</p>";
-    }
+    alerta("info", "¡Hoy juega tu equipo! Pulsa «⚽ Jugar mi partido».");
+    return;
   }
-  const conCopa = Object.values(JG.clubes).filter(cl => cl.palmares.some(t => t.titulo === "Copa del Rey"));
-  if (conCopa.length) {
-    html += "<h3>Palmarés de Copa</h3><div class='tscroll'><table><tr><th>Club</th><th>Copas</th></tr>";
-    for (const cl of conCopa.sort((a, b) => b.palmares.filter(t => t.titulo === "Copa del Rey").length - a.palmares.filter(t => t.titulo === "Copa del Rey").length).slice(0, 6)) {
-      html += "<tr><td>" + esc(cl.nombre) + "</td><td class='num'><b>" + cl.palmares.filter(t => t.titulo === "Copa del Rey").length + "</b></td></tr>";
-    }
-    html += "</table></div>";
+  if (pendienteHoy && jugadoHoy.length && !jugadoHoy.every(r => r._visto)) {
+    // hay resultado de hoy todavía sin ver
+    const r = jugadoHoy.find(x => !x._visto);
+    if (r) { abrirPartido(r.id); return; }
   }
-  p.innerHTML = html;
-  frag.appendChild(p);
-  return frag;
+  avanzarDia();
+  // noticia del resultado de MI partido si jugué hoy
+  const miosHoy = JG.resultados.filter(r => r.dia === JG.dia && (r.casa === c.id || r.fuera === c.id));
+  for (const r of miosHoy.slice(-1)) {
+    const esCasa = r.casa === c.id;
+    const gMio = esCasa ? r.gC : r.gF, gRiv = esCasa ? r.gF : r.gC;
+    JG.noticias.push({ titulo: r.etiqueta + ": " + JG.clubes[r.casa].nombre + " " + r.gC + "-" + r.gF + " " + JG.clubes[r.fuera].nombre,
+      texto: gMio > gRiv ? "¡Victoria!" : gMio < gRiv ? "Derrota..." : "Empate." });
+  }
+  if (JG.noticias.length > 300) JG.noticias.splice(0, 150);
+  pintarTodo();
 }
 
-// ---------- VISTA: historia ----------
-function vistaHistoria() {
-  const c = clubUsuario();
-  const frag = document.createDocumentFragment();
-  const p = el("div", "panel");
-  let html = "<h2>Historia del club</h2>";
-  if (c.palmares.length) {
-    html += "<h3>Palmarés</h3><div class='tscroll'><table><tr><th>Temporada</th><th>Título</th></tr>";
-    for (const t of c.palmares.slice().reverse()) html += "<tr><td>" + nombreTemporada(t.temporada) + "</td><td><b>" + esc(t.titulo) + "</b></td></tr>";
-    html += "</table></div>";
-  } else html += "<p style='color:var(--tx2)'>Aún no has ganado títulos con este club. ¡A por ello!</p>";
-  const enClub = Object.values(JG.jugadores).filter(j => j.clubId === c.id || (j.historial || []).some(h => h.club === c.id));
-  const destacados = enClub.sort((a, b) => (b.historial.reduce((s, h) => s + h.goles, 0) + b.goles) - (a.historial.reduce((s, h) => s + h.goles, 0) + a.goles)).slice(0, 8);
-  if (destacados.length) {
-    html += "<h3>Leyendas del club (máximos goleadores)</h3><div class='tscroll'><table><tr><th>Jugador</th><th>Pos</th><th class='num'>Media</th><th class='num'>Goles totales</th><th>Estado</th></tr>";
-    for (const j of destacados) {
-      const total = j.historial.reduce((s, h) => s + h.goles, 0) + j.goles;
-      html += "<tr><td>" + esc(j.nombre) + "</td><td><span class='tag " + j.pos + "'>" + j.pos + "</span></td><td class='num'>" + j.mediaBase + "</td><td class='num'><b>" + total + "</b></td><td>" + (j.clubId === c.id ? "En plantilla" : j.clubId != null ? "Se marchó" : "Libre") + "</td></tr>";
-    }
-    html += "</table></div>";
+
+function finTemporadaUI() {
+  if (JG.dia <= DIAS_TEMPORADA) {
+    if (!confirm("¿Simular el resto de la temporada de golpe?")) return;
+    let guard = 0;
+    while (JG.dia <= DIAS_TEMPORADA && guard++ < 400) avanzarDia();
   }
-  const campL1 = JG.campeonLiga ? JG.clubes[JG.campeonLiga] : null;
-  if (campL1) html += '<div class="msg info">🏆 Títulos ' + nombreTemporada(JG.temporada - 1) + ": Liga <b>" + esc(campL1.nombre) + "</b>" + (JG.copa && JG.copa.campeon ? " · Copa <b>" + esc(JG.clubes[JG.copa.campeon].nombre) + "</b>" : "") + "</div>";
-  p.innerHTML = html;
-  frag.appendChild(p);
-  return frag;
+  const resumen = finDeTemporada();
+  const box = $("modalBox");
+  let html = '<button class="close" onclick="cerrarModal()">✕</button><h3>Resumen de la temporada ' + nombreTemporada(resumen.temporada) + "</h3>";
+  html += "<h3 style='color:var(--gold)'>Campeones</h3><div class='tscroll'><table><tr><th>Competición</th><th>Campeón</th></tr>";
+  for (const t of resumen.titulos) html += "<tr><td>" + esc(COMPETICIONES.find(x => x.id === t.comp).nombre) + "</td><td><b>" + esc(t.nombre) + "</b></td></tr>";
+  if (JG.copa && JG.copa.campeon) html += "<tr><td>Copa del Rey</td><td><b>" + esc(JG.clubes[JG.copa.campeon].nombre) + "</b></td></tr>";
+  html += "</table></div>";
+  if (resumen.premios && resumen.premios.pichichi) {
+    html += "<h3 style='color:var(--gold)'>Premios individuales</h3><div class='msg info'>⚽ Pichichi: <b>" + esc(resumen.premios.pichichi.nombre) + "</b> (" + resumen.premios.pichichi.goles + " goles)" +
+      (resumen.premios.mejorJoven ? " · 🌟 Mejor joven: <b>" + esc(resumen.premios.mejorJoven.nombre) + "</b> (nota " + resumen.premios.mejorJoven.nota + ")" : "") + "</div>";
+  }
+  html += "<h3 style='color:var(--gold)'>Ascensos y descensos</h3><div class='tscroll'><table><tr><th>Equipo</th><th>Movimiento</th></tr>";
+  for (const m of resumen.movimientos) {
+    html += "<tr><td>" + esc(m.nombre) + "</td><td>" + (m.tipo === "ascenso" ? "⬆ " : "⬇ ") + esc(COMPETICIONES.find(x => x.id === m.de).nombre) + " → " + esc(COMPETICIONES.find(x => x.id === m.a).nombre) + "</td></tr>";
+  }
+  html += "</table></div>";
+  const variacion = resumen.variaciones.find(v => v.id === JG.clubUsuario);
+  if (variacion) html += '<div class="msg ' + (variacion.cumplido ? "ok" : "bad") + '">Tu equipo acabó ' + variacion.pos + "º. Objetivo: " + esc(variacion.objetivo) + " → " + (variacion.cumplido ? "✔ cumplido" : "✖ no cumplido") + ". Confianza: " + Math.round(variacion.confianza) + "%.</div>";
+  html += "<p style='color:var(--tx2);font-size:.85rem;margin-top:10px'>Empieza la temporada " + nombreTemporada(JG.temporada) + ": nuevos calendarios con jornadas aleatorias, ingresos de TV, mercado de agosto y Copa del Rey.</p>";
+  box.innerHTML = html;
+  $("modal").classList.add("on");
+  pintarTodo();
 }
 
-// ---------- VISTA: noticias ----------
-function vistaNoticias() {
-  const frag = document.createDocumentFragment();
-  const p = el("div", "panel");
-  let html = "<h2>Noticias</h2>";
-  // v3.2 (feedback Gemini): guard contra noticias rotas (undefined) y
-  // deduplicación por título en los últimos 60 días (plantillas repetidas)
-  const vistas = new Set();
-  const limpias = (JG.noticias || []).filter(n => n && typeof n.titulo === "string" && n.titulo.trim() && typeof n.texto === "string" && n.texto.trim());
-  const unicas = [];
-  for (let i = limpias.length - 1; i >= 0 && unicas.length < 40; i--) {
-    const n = limpias[i];
-    const clave = n.titulo + "|" + (n.texto || "").slice(0, 60);
-    if (vistas.has(clave)) continue;
-    vistas.add(clave);
-    unicas.push(n);
-  }
-  if (!unicas.length) html += "<p style='color:var(--tx2)'>Todavía no hay noticias.</p>";
-  for (const n of unicas) html += '<div class="noticia"><b>' + esc(n.titulo) + "</b><div style='font-size:.85rem'>" + esc(n.texto) + "</div></div>";
-  const trans = (JG.transferencias || []).slice(-15).reverse();
-  if (trans.length) {
-    html += "<h3>Últimos movimientos del mercado</h3><div class='tscroll'><table><tr><th>Fecha</th><th>Jugador</th><th>De</th><th>A</th><th class='num'>Coste</th><th>Tipo</th></tr>";
-    for (const t of trans) {
-      const j = JG.jugadores[t.jugador];
-      if (!j) continue;
-      const de = typeof t.de === "string" ? t.de : (JG.clubes[t.de] ? JG.clubes[t.de].nombre : "?");
-      const a = JG.clubes[t.a] ? JG.clubes[t.a].nombre : "?";
-      const tipoTxt = { traspaso: "Traspaso", libre: "Agente libre", cesion: "Cesión" }[t.tipo] || t.tipo;
-      html += "<tr><td>" + fechaTexto(t.dia || 1) + "</td><td>" + esc(j.nombre) + "</td><td>" + esc(de) + "</td><td>" + esc(a) + "</td><td class='num'>" + (t.coste ? fmtM(t.coste) : "—") + "</td><td>" + tipoTxt + "</td></tr>";
-    }
-    html += "</table></div>";
-  }
-  p.innerHTML = html;
-  frag.appendChild(p);
-  return frag;
+// ---------- guardar / cargar ----------
+let _idb = null;
+function idbDB() {
+  if (_idb) return _idb;
+  _idb = new Promise((res) => {
+    try {
+      const rq = indexedDB.open("managerFE", 1);
+      rq.onupgradeneeded = () => { if (!rq.result.objectStoreNames.contains("saves")) rq.result.createObjectStore("saves"); };
+      rq.onsuccess = () => res(rq.result);
+      rq.onerror = () => res(null);
+    } catch (e) { res(null); }
+  });
+  return _idb;
 }
-
-// ---------- VISTA: ajustes ----------
-function vistaAjustes() {
-  const c = clubUsuario();
-  const frag = document.createDocumentFragment();
-  const p = el("div", "panel");
-  p.innerHTML = "<h2>Ajustes del juego</h2>" +
-    "<h3>Partida</h3><dl class='kv'>" +
-    "<dt>Club</dt><dd>" + esc(c.nombre) + "</dd>" +
-    "<dt>Temporada</dt><dd>" + nombreTemporada(JG.temporada) + " (T" + JG.temporada + ") · día " + JG.dia + " (" + fechaTexto(JG.dia) + ")</dd>" +
-    "<dt>Dificultad</dt><dd>" + (JG.dificultad || "normal") + "</dd>" +
-    "<dt>Presidente</dt><dd>" + esc(c.directiva.presidente) + "</dd>" +
-    "<dt>Confianza</dt><dd>" + Math.round(c.directiva.confianza) + "%</dd></dl>" +
-    "<h3>Guardar y compartir</h3>" +
-    "<p style='color:var(--tx2);font-size:.85rem'>La partida se guarda automáticamente. Exportala para hacer copia o continuarla en otro dispositivo.</p>" +
-    '<button class="btn small" onclick="exportarPartida()">⬇ Exportar partida</button> ' +
-    '<label class="btn small sec" style="display:inline-block;cursor:pointer">⬆ Importar partida<input type="file" id="fileImport" accept=".json" style="display:none"></label>' +
-    "<h3>Zona peligrosa</h3>" +
-    '<button class="btn small danger" onclick="reiniciarPartida()">🗑️ Borrar partida y empezar de cero</button>';
-  frag.appendChild(p);
-  const fi = p.querySelector("#fileImport");
-  fi.onchange = (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
+// v2.8 AUD-002/009: guardado asíncrono — la promesa solo se resuelve cuando la
+// transacción de IndexedDB confirma la escritura (oncomplete), gestionando
+// onerror/onabort. Devuelve { ok, almacen }.
+function guardarPartida() {
+  const data = { JG: compactarJGParaGuardado(JG), _pid: CONT._pid, _cid: CONT._cid, _tid: CONT._tid, version: "2.0", esquema: SCHEMA_V };
+  // v2.7: IndexedDB (cuota grande) como almacén principal; localStorage
+  // como fallback para navegadores sin IndexedDB
+  return idbDB().then((db) => {
+    let usoIDB = false;
+    if (db) {
       try {
-        const data = JSON.parse(reader.result);
-        if (!data || !data.JG || !data.JG.clubes) throw new Error("formato");
-        localStorage.setItem("managerFE", reader.result);
-        location.reload();
-      } catch (err) { alert("El archivo no es una partida válida."); }
-    };
-    reader.readAsText(file);
-  };
-  return frag;
+        return new Promise((res) => {
+          let resuelto = false;
+          const fin = (ok) => { if (!resuelto) { resuelto = true; res({ ok, almacen: ok ? "indexeddb" : null }); } };
+          try {
+            const tx = db.transaction("saves", "readwrite");
+            tx.objectStore("saves").put(JSON.stringify(data), "principal");
+            tx.oncomplete = () => {
+              usoIDB = true;
+              // espejo en localStorage si cabe (compatibilidad hacia atrás)
+              try { localStorage.setItem("managerFE", JSON.stringify(data)); } catch (e) { /* solo IDB */ }
+              fin(true);
+            };
+            tx.onerror = () => fin(false);
+            tx.onabort = () => fin(false);
+            // seguridad: si el navegador nunca dispara callbacks (raro), no colgar
+            setTimeout(() => fin(false), 8000);
+          } catch (e) { fin(false); }
+        }).then((r) => {
+          if (r.ok) return r;
+          // IDB falló → localStorage
+          return _guardarLS(data) ? { ok: true, almacen: "localstorage" } : { ok: false, almacen: null };
+        });
+      } catch (e) { /* caer a localStorage */ }
+    }
+    return _guardarLS(data) ? { ok: true, almacen: "localstorage" } : { ok: false, almacen: null };
+  });
 }
-window.exportarPartida = () => {
-  const data = JSON.stringify({ JG, _pid: CONT._pid, _cid: CONT._cid, _tid: CONT._tid, version: "1.3" });   // v3.3: contadores compartidos (CONT)
-  const blob = new Blob([data], { type: "application/json" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = "manager-fe-" + clubUsuario().nombre.replace(/\s+/g, "-").toLowerCase() + "-T" + JG.temporada + ".json";
-  a.click();
-  alerta("ok", "Partida exportada.");
-};
-window.reiniciarPartida = () => {
-  if (!confirm("¿Borrar la partida guardada y empezar de cero?")) return;
-  // v3.2: borrar TAMBIÉN IndexedDB (almacén principal desde v2.7);
-  // antes solo se limpiaba localStorage y la partida reaparecía
+function _guardarLS(data) {
+  try { localStorage.setItem("managerFE", JSON.stringify(data)); return true; }
+  catch (e) {
+    try { localStorage.setItem("managerFE", JSON.stringify({ JG: compactarJGParaGuardado(JG, true), _pid: CONT._pid, _cid: CONT._cid, _tid: CONT._tid, version: "2.0", esquema: SCHEMA_V })); return true; }
+    catch (e2) { return false; }   // sin espacio
+  }
+}
+// v2.7: compactar JG antes de guardarlo (la cuota de localStorage es finita)
+function compactarJGParaGuardado(jg, minimo) {
+  const copia = {};
+  for (const k of Object.keys(jg)) copia[k] = jg[k];
+  // 1) replays: conservar snapshots/sucesos/alineaciones SOLO del ÚLTIMO
+  //    partido (el resto se guarda como resumen: marcador + goles + tarjetas)
+  const compactarResultado = (r) => {
+    if (!r || r._compacto) return r;
+    const c2 = Object.assign({}, r);
+    delete c2.snapshots;
+    if (c2.sucesos) c2.sucesos = c2.sucesos.filter(s => s.t === "gol" || s.t === "roja" || s.t === "cambio");
+    delete c2.alinC; delete c2.alinF;
+    if (c2.eventos) c2.eventos = c2.eventos.filter(e => e.tipo === "gol" || e.tipo === "roja" || e.tipo === "amarilla" || e.tipo === "lesion" || e.tipo === "cambio");
+    delete c2.stats;
+    c2._compacto = true;
+    return c2;
+  };
+  if (copia.resultados && copia.resultados.length) {
+    const ultimo = copia.resultados.length - 1;
+    copia.resultados = copia.resultados.map((r, i) => i === ultimo ? r : compactarResultado(r));
+    if (minimo) copia.resultados = copia.resultados.slice(-40);
+  }
+  // 2) jugadores: recortar historiales, stats voluminosos y esqueletizar
+  //    a los de clubes no simulados (cantera latente / solo gestión)
+  if (copia.jugadores) {
+    const js = {};
+    const miClub = jg.clubUsuario;
+    for (const [id, j] of Object.entries(copia.jugadores)) {
+      const jc = Object.assign({}, j);
+      if (jc.notas && jc.notas.length > 30) jc.notas = jc.notas.slice(-30);
+      if (jc.historialGoles && jc.historialGoles.length > 60) jc.historialGoles = jc.historialGoles.slice(-60);
+      if (jc.statsPartido && jc.statsPartido.length) jc.statsPartido = jc.statsPartido.slice(-5);
+      if (jc._golEstePartido != null) delete jc._golEstePartido;
+      const c2 = jg.clubes && jg.clubes[jc.clubId];
+      if (minimo && c2 && c2.soloGestion && jc.clubId !== miClub) {
+        // AUD-008: el esqueleto conserva los atributos ESENCIALES para que
+        // rehidratarJugador() no degenere la calidad real del jugador a 55
+        js[id] = { id: jc.id, nombre: jc.nombre, clubId: jc.clubId, pos: jc.pos, edad: jc.edad,
+                   mediaBase: jc.mediaBase, potencial: jc.potencial, canterano: jc.canterano || false,
+                   attrs: jc.attrs || null, personalidad: jc.personalidad != null ? jc.personalidad : null,
+                   contrato: jc.contrato != null ? jc.contrato : null, sueldo: jc.sueldo != null ? jc.sueldo : null,
+                   valor: jc.valor != null ? jc.valor : null, _grlBase: jc._grlBase != null ? jc._grlBase : jc.mediaBase };
+        continue;
+      }
+      js[id] = jc;
+    }
+    copia.jugadores = js;
+  }
+  // 3) prensa y colecciones largas en modo minimo
+  if (minimo) {
+    if (Array.isArray(copia.noticias) && copia.noticias.length > 80) copia.noticias = copia.noticias.slice(-80);
+    if (Array.isArray(copia.transferencias) && copia.transferencias.length > 150) copia.transferencias = copia.transferencias.slice(-150);
+  }
+  return copia;
+}
+function aplicarDatosPartida(data) {
+  Object.assign(JG, data.JG);
+  CONT._pid = data._pid || 5000; CONT._cid = data._cid || 200; CONT._tid = data._tid || 10000;   // v3.3 P8-001: contadores compartidos
+  // v2.8 AUD-003: esquema de guardado versionado con migraciones SECUENCIALES.
+  // `esquema` es la versión del formato de datos (independiente de la versión
+  // comercial del juego); las partidas sin esquema son pre-v2.8 (esquema 0).
+  const esquemaAntiguo = data.esquema != null ? data.esquema : 0;
+  if (esquemaAntiguo < 1 && data.version !== "2.0") migrarPartidaV2();   // v1.x → v2.0
+  if (esquemaAntiguo < 2) migrarEsquema2();    // v2.7 → v2.8: prensa/rumores inicializados
+  // v2.7: los esqueletos del guardado mínimo recuperan sus campos vitales
+  for (const j of Object.values(JG.jugadores)) {
+    if (j.ritmo == null || j.attrs == null) rehidratarJugador(j);
+  }
+}
+// v2.8 AUD-003: migración secuencial 1→2 (v2.7 → v2.8): asegura que la
+// prensa y los rumores existen en partidas guardadas antes de la v2.8
+function migrarEsquema2() {
+  if (!JG.prensa) JG.prensa = {};

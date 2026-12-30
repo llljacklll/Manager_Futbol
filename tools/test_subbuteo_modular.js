@@ -307,8 +307,9 @@ console.log("=== S9. Presión alta: más desgaste y más recuperación ===");
       }
       return { ene: ene / N, recup: recup / N };
     };
-    const alta = medir('muy_alta', 'baja');
-    const baja = medir('muy_baja', 'alta');
+    // Aislamos la presión del equipo local; el rival permanece en media.
+    const alta = medir('muy_alta', 'media');
+    const baja = medir('muy_baja', 'media');
     return JSON.stringify({ alta, baja });
   })()`));
   check(res.alta.ene < res.baja.ene, `presión muy alta cansa más (${res.alta.ene.toFixed(1)} vs ${res.baja.ene.toFixed(1)} energía media)`);
@@ -561,7 +562,7 @@ console.log("=== S17. Determinismo con semilla ===");
   check(res.igual, `misma semilla → mismo partido (${res.a} === ${res.b})`);
 }
 
-console.log(fallos === 0 ? "\\n✅ SUBBUTEO 3.0 — TODOS LOS TESTS TÁCTICOS EN VERDE" : "\\n❌ FALLOS: " + fallos);
+console.log(fallos === 0 ? "\n✅ SUBBUTEO 3.0 — TODOS LOS TESTS TÁCTICOS EN VERDE" : "\n❌ FALLOS: " + fallos);
 process.exit(fallos === 0 ? 0 : 1);
 
 }

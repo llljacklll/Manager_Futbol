@@ -1,22 +1,3 @@
-  }
-  prensaLigaDia();
-  // v2.8: rumores y filtraciones (generación + evolución diaria)
-  generarRumoresDia();
-  evolucionarRumores();
-  jugarSupercopaSiToca();
-  // 3) evolución diaria de jugadores
-  eventosDiariosJugadores();
-  // 3b) urgencia del usuario: nunca por debajo de 14 disponibles
-  const cu = JG.clubUsuario != null ? JG.clubes[JG.clubUsuario] : null;
-  if (cu && cu.plantilla.length < 14) {
-    const antes = cu.plantilla.length;
-    rellenarPlantilla(cu, 15);
-    if (cu.plantilla.length > antes) {
-      JG.noticias.push({ dia: JG.dia, temporada: JG.temporada, titulo: "Fichajes de urgencia",
-        texto: "Con la plantilla mermada (" + antes + " jugadores), el club ha incorporado " + (cu.plantilla.length - antes) + " refuerzos de emergencia." });
-    }
-  }
-  // 4) finanzas diarias (1/365 del anual)
   for (const c of Object.values(JG.clubes)) finanzasDiarias(c);
   // 5) mercado IA y ofertas (con ventana)
   iaFichajes();
@@ -204,3 +185,22 @@ const INSTALACIONES_DEF = {
   ciudadDeportiva: { nombre: "Ciudad deportiva", icono: "🏢", desc: "Mejor progresión de jóvenes y recuperación de energía", costeBase: 9, crecimiento: 1.7, max: 10, diasBase: 75 },
   tienda: { nombre: "Tienda oficial", icono: "🛒", desc: "Más ingresos por merchandising", costeBase: 3, crecimiento: 1.6, max: 10, diasBase: 30 },
   marketing: { nombre: "Marketing", icono: "📣", desc: "Más ingresos comerciales y patrocinios", costeBase: 6, crecimiento: 1.65, max: 10, diasBase: 45 },
+  medico: { nombre: "Servicio médico", icono: "🏥", desc: "Menos lesiones y recuperación más rápida", costeBase: 5, crecimiento: 1.65, max: 10, diasBase: 45 },
+};
+function costeMejora(club, tipo) {
+  const def = INSTALACIONES_DEF[tipo];
+  const nivelAct = tipo === "estadio" ? club.estadio.nivel : club.instalaciones[tipo].nivel;
+  return +(def.costeBase * Math.pow(def.crecimiento, nivelAct - 1) * factorNivelDinero(club)).toFixed(1);
+}
+function diasObra(club, tipo) {
+  const def = INSTALACIONES_DEF[tipo];
+  const nivelAct = tipo === "estadio" ? club.estadio.nivel : club.instalaciones[tipo].nivel;
+  return Math.round(def.diasBase * (1 + (nivelAct - 1) * 0.15));
+}
+function factorNivelDinero(club) { return [0, 1, 0.45, 0.18, 0.07, 0.03][club.nivel]; }
+
+function mejorarInstalacion(clubId, tipo) {
+  const c = JG.clubes[clubId];
+  if (!c) return { ok: false, msg: "Club no encontrado" };
+  // ¿obra en curso del mismo tipo?
+  if (c.obras.some(o => o.tipo === tipo)) return { ok: false, msg: "Ya hay una obra en curso de este tipo." };

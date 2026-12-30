@@ -1,3 +1,14 @@
+<!--
+DOCUMENTO HISTÓRICO.
+Describe el estado del repositorio en una fase de migración ya completada.
+No utilizar como instrucciones actuales de desarrollo.
+Consultar README.md (raíz) y docs/README.md (índice de docs).
+-->
+
+> **ARCHIVO HISTÓRICO:** este documento describe un estado del repositorio
+> anterior al actual. Se conserva por trazabilidad. Para trabajar con la
+> versión vigente, consulta `README.md` y `docs/README.md`.
+
 # INFORME FASE 1A — Ejecución autorizada (commit de partida 9540d7b)
 
 Fecha: 2026-12-20 · Estado: **1A completada** · 1B y 1C: **no autorizadas, no ejecutadas**.

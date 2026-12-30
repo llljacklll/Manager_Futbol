@@ -1,3 +1,14 @@
+<!--
+DOCUMENTO HISTÓRICO.
+Describe el estado del repositorio en una fase de migración ya completada.
+No utilizar como instrucciones actuales de desarrollo.
+Consultar README.md (raíz) y docs/README.md (índice de docs).
+-->
+
+> **ARCHIVO HISTÓRICO:** este documento describe un estado del repositorio
+> anterior al actual. Se conserva por trazabilidad. Para trabajar con la
+> versión vigente, consulta `README.md` y `docs/README.md`.
+
 # FASE 0 — Plan de migración por fases (v3.2.1, revisado tras validación del auditor)
 
 > **Revisión de cifras (validación A)**: funciones top-level **323** (el 322 inicial era

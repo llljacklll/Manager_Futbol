@@ -1,3 +1,14 @@
+<!--
+DOCUMENTO HISTÓRICO.
+Describe el estado del repositorio en una fase de migración ya completada.
+No utilizar como instrucciones actuales de desarrollo.
+Consultar README.md (raíz) y docs/README.md (índice de docs).
+-->
+
+> **ARCHIVO HISTÓRICO:** este documento describe un estado del repositorio
+> anterior al actual. Se conserva por trazabilidad. Para trabajar con la
+> versión vigente, consulta `README.md` y `docs/README.md`.
+
 # FASE 0 — Mapa de dependencias (de facto, sin imports)
 
 El proyecto actual NO usa `import`/`export`: 14 ficheros comparten un **scope global único** cargado en orden fijo. Este mapa se ha derivado analizando, para cada símbolo top-level, en qué otros ficheros se usa. Es el mapa que la migración a ES Modules debe respetar.

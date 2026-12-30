@@ -1,3 +1,14 @@
+<!--
+DOCUMENTO HISTÓRICO.
+Describe el estado del repositorio en una fase de migración ya completada.
+No utilizar como instrucciones actuales de desarrollo.
+Consultar README.md (raíz) y docs/README.md (índice de docs).
+-->
+
+> **ARCHIVO HISTÓRICO:** este documento describe un estado del repositorio
+> anterior al actual. Se conserva por trazabilidad. Para trabajar con la
+> versión vigente, consulta `README.md` y `docs/README.md`.
+
 # FASE 0 — Inventario del proyecto (solo lectura)
 
 Análisis estático de `scripts/game/` sin modificar ni un byte del juego. Fuente de verdad: los **14 ficheros monolíticos** (los que cargan los tests y el ensamblador). `src/` son las 82 partes ≤9.8 KB generadas automáticamente (ver §6).

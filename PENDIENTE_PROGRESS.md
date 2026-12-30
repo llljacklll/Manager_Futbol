@@ -1,47 +1,50 @@
-# Revisión de plantillas reales — seguimiento por pasadas
+# Datos de plantillas reales — seguimiento por pasadas
 
 Estado de la revisión de plantillas reales 2026/27. Los datos viven en
-`plantillas27.js` (L1 + Barça Atlètic + Real Oviedo) y
-`data_real.js` (172 clubes con fuerza/estadio/aforo verificados).
+`plantillas27.js` (L1 + Barça Atlético + L2) y `plantillas_r1r2.js`
+(1ª y 2ª RFEF); `data_real.js` lleva los 172 clubes con fuerza/estadio/aforo.
+Ninguno se publica (ver `README_DATOS.md`).
 
 **Criterios de "revisado"**: plantilla con nombres reales verificables,
-edades, posiciones específicas de las 10, **posiciones secundarias reales
-(Transfermarkt)** en la columna 6 como array (`["LI","ED"]`), medias
-coherentes con su nivel y valores de mercado plausibles; sin duplicados
-entre primer equipo y filial.
+edades, posiciones específicas de las 10, posiciones secundarias reales
+(Transfermarkt) como array, medias coherentes y valores plausibles; sin
+duplicados entre primer equipo y filial.
 
 ## Pasada 1 (v1.3-v1.4) — COMPLETADA
+1ª División 20/20 plantillas reales con fichajes 26/27 verificados; Barça
+Atlético completo; 2ª División, 1ª RFEF y 2ª RFEF con datos de club reales
+pero plantillas procedurales. 31 filiales reales enlazados a su club padre
+con mecánicas completas.
 
-| Categoría | Estado | Detalle |
+## Pasada 2 (v2.0) — COMPLETADA
+Filial GLOBAL: los clubes de L1+L2 y 1ª RFEF tienen filial funcional
+(26 reales + procedurales de gestión). Subir/bajar/fijar funciona con TODOS
+los clubes; filiales nunca en la misma liga que su padre; sin duplicados.
+
+## Pasada 3 (importación Transfermarkt, 2026-12) — COMPLETADA
+La importación masiva de TM cerró las plantillas jugador a jugador:
+
+| Categoría | Clubes con plantilla real | Jugadores TM |
 |---|---|---|
-| 1ª División (20 clubes) | ✅ COMPLETA | 20/20 plantillas reales (~515 jugadores), fichajes 26/27 verificados (Joan García, Livaković, Adeyemi, Gordon...), 92 cesiones reales con etiquetas A:/D: |
-| Barcelona Atlètic | ✅ COMPLETA | 29 jugadores reales (Bisiwu, Gistau, Tunkara, Aller...) |
-| 2ª División (22) | ⬜ Parcial | Clubes con fuerza/presupuesto/estadio reales; plantilla procedural (nombres inventados). Falta: plantillas reales jugador a jugador |
-| 1ª RFEF (40) | ⬜ Parcial | Igual: datos de club reales, plantillas procedurales |
-| 2ª RFEF (90) | ⬜ Parcial | Igual |
-| Filiales reales (31) | ✅ Enlazados | Castilla, Atlético Madrileño/C, Bilbao Athletic, Mestalla, Sevilla Atlético, Betis Deportivo... con su club padre y mecánicas completas |
+| 1ª División | 20 | 1.108 (L1+L2 juntos, `plantillas27.js`) |
+| 2ª División | 22 | ↑ |
+| 1ª RFEF | 40 | 3.085 (R1+R2 juntos, `plantillas_r1r2.js`) |
+| 2ª RFEF | 89 | ↑ |
+| **Total** | **172** | **4.193** |
 
-## Pasada 2 (v2.0) — COMPLETADA (área datos)
-
-- ✅ Filial GLOBAL: los 40 clubes de L1+L2 y los 40 de 1ª RFEF tienen
-  filial funcional (26 reales + procedurales de gestión para quien no
-  tiene B real). Subir 1 partido / definitivo / bajar / fijar funciona
-  con TODOS los clubes, no solo el del usuario.
-- ✅ Filiales nunca en la misma liga que su padre (validado 2 temporadas).
-- ✅ Sin duplicados filial/primer equipo en todo el juego.
+Formato de fila con nacionalidad, fin de contrato y `tmId`; deduplicación por
+id; grupos 1ª RFEF corregidos (Ourense→I, Europa→II); las medias manuales se
+conservan cuando el jugador ya existía. Detalles y decisiones:
+`LEEME_DATOS.md`.
 
 ## Pendiente para próximas pasadas (en orden de valor)
 
-1. **2ª División real jugador a jugador** (22 clubes × ~20 jugadores):
-   la categoría con más protagonismo tras L1. Fuente: Wikipedia
-   "Segunda División 2026-27" + Transfermarkt.
-2. **1ª RFEF**: 40 clubes × ~18 jugadores. Grupos 1 y 2.
-3. **2ª RFEF**: 90 clubes × ~16 jugadores. Los grupos 1-5.
-4. **Filiales reales restantes**: plantillas jugador a jugador para
-   Castilla, Atlético Madrileño, Mestalla, Sevilla Atlético...
-
-*Para continuar una pasada futura exactamente donde se quedó: crear
-las plantillas en `plantillas27.js` siguiendo el formato
-`PLANTILLAS_L1` (`[nombre, edad, pos, media, valorM, cesion?]`),
-añadir la clave al export y cargarlas en `cargarPlantillasReales()`
-marcando `plantillaGenerada = false`. Después actualizar esta tabla.*
+1. **Refresco de la importación TM** en cada ventana de mercado
+   (`bash tools/actualizar_datos.sh`, ver `LEEME_DATOS.md` §7).
+2. **Filiales restantes jugador a jugador** (Castilla, Atlético Madrileño,
+   Mestalla, Sevilla Atlético…): TM no cubre todos los filiales; hoy son
+   procedurales de gestión salvo Barça Atlético.
+3. **Decisión de contratos**: activar o no `USAR_CONTRATOS_TM` (hoy `false`;
+   el vencimiento masivo real rompía el mercado, ver `LEEME_DATOS.md` §4).
+4. Revisión puntual de medias manuales tras cada importación (error típico
+   de la estimación ≈ 1,6 puntos).

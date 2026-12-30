@@ -1,61 +1,75 @@
-# Manager Fútbol España v1.2 (motor v4.1, FASE 1 aplicada)
+# Manager Fútbol España v1.2 (motor SUBBUTEO v4.1)
 
-Juego de gestión de fútbol español: 219 clubes reales (172 competiciones + 47
-filiales), 7.034 jugadores (plantillas reales 2026/27), 4 categorías
-(L1/L2/1ª-2ª RFEF), Copa del Rey, mercado, cantera, prensa, rumores,
-vestuario, entrenamientos individuales y motor SUBBUTEO v4.1 con replay.
+Juego de gestión de fútbol español: 219 clubes (172 con plantilla real de
+Transfermarkt + 47 filiales), 7.034 jugadores, 4 categorías (L1 / L2 /
+1ª-2ª RFEF), Copa del Rey, mercado, cantera, prensa, rumores, vestuario,
+entrenamientos individuales y motor de partido SUBBUTEO v4.1 con replay 2D.
+100 % JavaScript de navegador, sin dependencias.
 
-## Dos arquitecturas equivalentes (paridad demostrada con semilla)
-- **Para JUGAR**: `index.html` + monolíticos `*.js` (o el HTML autocontenido).
-- **Modular ES**: `es/` (módulos ≤10.240 B, 1 excepción documentada) cargada
-  por `index_modulos.html`. Paridad idéntica: `tools/test_paridad_seed.js`
-  (mundos idénticos con la misma semilla).
+## Los cuatro puntos de entrada
 
-## FASE 1 aplicada (reorganización por responsabilidad)
-`es/core/` y `es/futbol/` reorganizadas: 13 módulos nuevos, 70 símbolos
-(45 funciones + 25 constantes) movidos con cuerpos VERBATIM, 5 ficheros
-disueltos y 66 callers actualizados. Documentación: `docs/FASE1_PLAN.md`
-(respuestas a los 4 puntos del revisor), `docs/auditoria/FUNCIONES_F1.json`
-(conciliación símbolo a símbolo) y `docs/auditoria/CALLERS_F1.json`
-(fichero a fichero). Verificación: cuerpos idénticos 70/70, paridad lógica +
-semilla + grafo completo VERDES, batería completa en `docs/FASE1_PLAN.md` §5.
+| Punto de entrada | Qué carga | Requisito |
+|---|---|---|
+| `manager-futbol-espana.html` | Todo inline (código + datos) | Ninguno: doble clic y a jugar |
+| `index.html` | 14 `<script src>`: 10 monolitos + 4 ficheros de datos | Los datos reales en la raíz (privados) |
+| `index_modulos.html` | `es/` (módulos ES) por `<script type="module">` | `es/datos/` (privado) + servir por HTTP |
+
+## Arquitectura: cuatro copias del mismo código (deuda técnica conocida)
+
+| Copia | Qué es | ¿Se edita? |
+|---|---|---|
+| `*.js` raíz (10 monolitos: `engine`, `engine2`, `motor_partido`, `tactica`, `ui`, `prensa`, `rumores`, `negociacion`, `desarrollo`, `vestuario_mundo`) | Fuente clásica, orden de carga en `index.html` | **Sí** |
+| `es/` (106 módulos ES por familia) | Fuente modular, la que ejecuta el CI | **Sí** |
+| `src/` (fragmentos ≤10.240 B + `MANIFEST.json`) | Derivada de los monolitos: `cat(fragmentos) == monolito` | **No**: regenerar con `node tools/fragmentar_codigo.js` |
+| `manager-futbol-espana.html` | Autocontenido (código + datos embebidos) | Parche in situ o regenerar con `python3 tools/ensamblar_html.py` (con datos presentes) |
+
+**Regla de edición:** un cambio de lógica se aplica en **monolito + `es/`**
+(y en el HTML si toca interfaz), y después se regenera `src/` con
+`tools/fragmentar_codigo.js`. Nunca se editan los fragmentos a mano.
 
 ## Cómo jugar y probar
 
 Ver **README_JUEGO.md** (doble clic vs HTTP, validación pre-subida).
 
-## Estructura
-- `*.js` (raíz): monolíticos por orden de carga (tactica→datos→motor→…→ui)
-- `es/`: módulos ES por familia (core y futbol ya reorganizadas en F1)
-- `src/`: artefacto derivado (fragmentos del HTML autocontenido)
-- `docs/`: diseño, HISTORIAL_MIGRACIONES por fase, FASE 8 (informes),
-  FASE1_PLAN, auditoría completa (MAPA_MODULOS, CONCILIACION, GRAFO_OBJETIVO)
-- `tools/`: verificadores y tests — cadena completa: `bash tools/ci.sh`
+## Estructura del repositorio
 
-## Mapeo al plan CHATGPT acordado
-app→app/ · core(lógica)→core/ · tactica→futbol/ · motor→motor/ ·
-temporada→temporada/ · desarrollo→cantera/ · vestuario→mundo/ ·
-negociacion→fichajes/ · prensa→prensa/ · rumores→rumores/ · ui→interfaz/+
-persistencia/ · datos(data_real/plantillas/libres)→datos/
+- `*.js` raíz — 10 monolitos del juego.
+- `es/` — módulos ES por familia (`core`, `futbol`, `motor`, `temporada`,
+  `interfaz`, `cantera`, `mundo`, `fichajes`, `prensa`, `rumores`, `app`,
+  `persistencia`) + `es/datos/` (privado, no se distribuye).
+- `src/` — artefacto derivado de los monolitos (ver arriba).
+- `tools/` — CI (`ci.sh`), suites modulares de tests, pipeline de datos
+  (scraper + importador de Transfermarkt + golden), verificación de paquete
+  y archivo histórico de migraciones (`tools/migraciones/historico/`).
+- `docs/` — documentación **histórica** de las fases de migración y
+  auditorías (ver `docs/README.md`, índice clasificado).
+- Raíz: `PARA_IAS.md` (guía para IAs), `README_JUEGO.md`, `README_DATOS.md`,
+  `LEEME_DATOS.md` (pipeline de datos), `PENDIENTE_PROGRESS.md`.
 
-## Limitaciones conocidas
-- `es/datos/` (181 ficheros: plantillas reales de los 219 clubes) **no se
-  distribuye** en este repositorio por decisión del propietario (datos de
-  terceros pendientes de decisión de distribución). Es una exclusión
-  deliberada, no un olvido de subida.
-- Consecuencia: `index_modulos.html` (arquitectura ES) **no arranca** desde un
-  clon público sin esa capa, porque `es/app/iniciarAplicacion.js` importa
-  `../datos/index.js`. No es un defecto ni un test fallido: es una limitación
-  documentada del conjunto de datos distribuido.
-- Para jugar sin esa capa: `index.html` (doble clic, 14 monolíticos) o
-  `manager-futbol-espana.html` (autocontenido, motor v4.1).
-- La batería de `es/` (`tools/ci.sh`, `tools/verificar_paquete.sh`) exige
-  `es/datos/` presente en local; con él, todo verde.
-- `sha256sum -c CHECKSUMS.txt` en un clon público marcará `FAILED` los 181
-  ficheros de `es/datos/` (no distribuidos): comportamiento esperado; en
-  local con la capa presente da 457/457 OK.
-- `tools/auditoria/auditoria_equilibrio.js` y los scripts de medición viven en `tools/mediciones/`;
-  el calibrador legacy está DESACTIVADO con motor v4.1 (CALIB de fábrica de
-  23 claves; lo detecta y sale sin tocar nada).
-- `es/package.json` (`{"type":"module"}`) es lo que permite a Node ≥16 parsear
-  los módulos `es/` sin flags; `package.json` raíz añade `npm test`/`npm run ci`.
+## Datos reales
+
+Los datos de terceros (Transfermarkt/Wikipedia/LaLiga/RFEF) **no se publican
+como ficheros**: están en `.gitignore` (`data_real.js`, `plantillas27.js`,
+`plantillas_r1r2.js`, `libres_reales.js`, `es/datos/`, `src/datos/`).
+Detalles y pipeline completo en `README_DATOS.md` y `LEEME_DATOS.md`.
+El HTML autocontenido está trackeado desde `e848ea1` con una copia de los
+datos embebida (decisión pendiente de revisión, ver README_DATOS.md).
+
+## CI y tests
+
+```bash
+bash tools/ci.sh                                 # 18 pasos ES-only (requiere es/datos/ local)
+python3 tools/tests/test_fase0_golden.py          # 10 pruebas golden del importador (sin datos)
+node tools/verificarModulos.js                    # verificador estructural de es/
+bash tools/verificar_paquete.sh                   # validación pre-subida (local, con datos)
+```
+
+Limitación conocida: en un clon público sin `es/datos/`, los 18 pasos del CI
+fallan por imports rotos (los datos son privados). Es comportamiento esperado,
+no un defecto del código.
+
+## Versiones
+
+Juego v1.2 · motor SUBBUTEO v4.1 · CI ES-only (18 pasos, consolidado 2026-12).
+La fuente de verdad de la versión es `package.json` (pendiente: subirlo a
+1.2.0 para cuadrar con los títulos de los HTML).

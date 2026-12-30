@@ -1,59 +1,92 @@
-# Datos de Transfermarkt integrados — LÉEME
+# Pipeline de datos de Transfermarkt — LÉEME
 
-Zip pensado para descomprimirse **sobre la raíz de tu repo local** (`~/Dropbox/Manager_Futbol`).
-Contiene los datos reales (que NO se suben a GitHub: están en `.gitignore`) y las herramientas para regenerarlos.
+Cómo se extraen, transforman y regeneran los datos reales del juego
+(que NO se suben a GitHub: ver `README_DATOS.md`). Documento operativo
+vigente; sustituye a la antigua nota de entrega del zip `datos_relleno`.
 
-## Qué trae
-| Ruta | Contenido |
-|---|---|
-| `data_real.js` | igual que el tuyo, salvo 2 clubes movidos de grupo (ver «Cambios» abajo) |
-| `plantillas27.js` | `PLANTILLAS_L1` (20), `PLANTILLA_BARCA_ATLETIC`, `PLANTILLAS_L2` (22) — 1.108 jugadores de TM |
-| `plantillas_r1r2.js` | `PLANTILLAS_R1` (40) y `PLANTILLAS_R2` (89) — 3.085 jugadores de TM |
-| `libres_reales.js` | sin cambios (ninguno de los 50 libres figura ya en un club de TM) |
-| `es/datos/*` | módulos regenerados (197 ficheros .js, todos ≤ 10.240 B) |
-| `src/datos/*`, `src/core/data_real.*`, `src/core/extras_fila.00.js`, `src/MANIFEST.json` | fragmentos regenerados |
-| `manager-futbol-espana.html` | juego autocontenido ya ensamblado con todo (para probar al instante) |
-| `tools/importar_transfermarkt.py` | convierte las carpetas `salida-*` al formato del juego |
-| `tools/aplicar_extras_loader.py` | parche del cargador (nacionalidad, fin de contrato real, id TM, dedup por id) — idempotente |
-| `tools/fragmentar_datos.js` | parte los monolitos en `src/` (≤10 KiB) y actualiza el MANIFEST |
-| `tools/ensamblar_html.py` | genera el HTML autocontenido desde `index.html` |
-| `tools/actualizar_datos.sh` | pipeline completo para la próxima descarga de TM |
-| `tools/generadores/gen_fase2_datos.js` | generador canónico de módulos ES; la ruta antigua se conserva como lanzador de compatibilidad |
-| `tools/test_datosModulares.js`, `test_motor.js` | tests actualizados: 171 plantillas; fichajes del Barça según TM; límite de 5 cambios |
+## 1. Cadena completa
 
-## Formato de fila
+```
+tools/transfermarkt_scraper.py        # 1. scraping TM → salida-*/ (con caché reanudable)
+bash tools/actualizar_datos.sh RUTA [--posicion-curada]   # pasos 2-6 de una vez:
+  ├─ 2. python3 tools/importar_transfermarkt.py RUTA      # → data_real.js, plantillas27.js, plantillas_r1r2.js
+  ├─ 3. python3 tools/aplicar_extras_loader.py            # parche del cargador (idempotente)
+  ├─ 4. node tools/generadores/gen_fase2_datos.js         # regenera es/datos/
+  ├─ 5. node tools/fragmentar_datos.js                    # regenera src/datos/ + MANIFEST
+  └─ 6. python3 tools/ensamblar_html.py                   # ensambla manager-futbol-espana.html
+```
+
+`tools/actualizar_datos.sh` hace antes una copia de seguridad de los datos
+actuales en `_backup_datos/`. Para operaciones largas con bloqueo y control
+de estado existe `tools/coordinar_actualizacion.py` (+ `backup_actualizacion.py`
+y `restaurar_backup.py`).
+
+`tools/gen_fase2_datos.js` (raíz de `tools/`) es solo un lanzador de
+compatibilidad; la implementación única está en `tools/generadores/`.
+
+## 2. Scraper (`tools/transfermarkt_scraper.py`)
+
+- Extrae clubes y jugadores de Primera, Segunda, 1ª Federación y 2ª Federación
+  (y otras ligas: `--pais top5 --nivel 1`). Requisitos:
+  `pip install requests beautifulsoup4 lxml openpyxl`.
+- Reanudable: cada página baja a `./cache`; si se corta, se relanza igual.
+- Aviso: TM restringe el scraping automatizado; pausas largas, uso personal.
+- Salida JSON + CSV en `salida-*/` (ignorado por `.gitignore`).
+
+## 3. Formato de fila
+
 `[nombre, edad, pos, media, valorM, [posAlt], {n, ns, c, id}]`
-`n` nacionalidad · `ns` todas (solo si hay más de una) · `c` fin de contrato (AAAA-MM-DD) · `id` id del jugador en TM.
-En el juego cada jugador real tiene ahora `nacionalidad`, `nacionalidades`, `finContratoTM` y `tmId`.
+`n` nacionalidad · `ns` todas (solo si hay más de una) · `c` fin de contrato
+(AAAA-MM-DD) · `id` id del jugador en TM.
+En el juego cada jugador real tiene `nacionalidad`, `nacionalidades`,
+`finContratoTM` y `tmId`.
 
-## Cómo se ha decidido cada dato
-- **Nombre, edad, nacionalidad, valor de mercado, posición principal y secundarias, fin de contrato, id**: de Transfermarkt.
-- **Posiciones**: códigos del juego (POR, LD, DFC, LI, MCD, MC, MP, EI, ED, DC). Pivote→MCD, Mediocentro→MC, Mediapunta→MP, Interior izq./dcha.→EI/ED, Segundo delantero→DC. Genéricos (Delantero/Centrocampista/Defensa)→DC/MC/DFC.
-- **Valor de mercado**: M€. Si TM no lo tiene (339 jugadores, casi todos RFEF) se estima como la mitad de la mediana del club (mínimo 0,03 M€).
-- **Media (nivel 0-100)**: Transfermarkt no la tiene. En 1ª y 2ª se **conserva tu media afinada a mano** cuando el jugador ya estaba (435 en 1ª, 447 en 2ª); para el resto y para las RFEF se estima con
-  `media ≈ fuerza_del_club + desfase_categoría + k·(ln valor − ln valor_medio_top11) + 0,2·(edad−27)`,
-  ajustado para que la media de los 11 mejores sea la fuerza del club (+2,4 1ª, +3,7 2ª, −1,0/−1,1 RFEF), como ya estaba el juego.
-  Error típico contra tus medias manuales: ≈ 1,6 puntos.
-- **Contrato**: el vencimiento real de TM se guarda siempre en cada jugador (`finContratoTM`, p. ej. «2030-06-30»), pero por defecto **el contador de contrato del juego sigue siendo aleatorio** (`USAR_CONTRATOS_TM = false` en `engine.js` y `es/core/extrasFila.js`).
-  Motivo: lo probé con los vencimientos reales (el 65 % de los contratos vence el 30-jun-2027) y al cerrar la primera temporada quedaban 714 agentes libres, 14 clubes con menos de 18 jugadores y 23 sin dos porteros, y 60 días después aún 20 sin dos porteros; con contratos aleatorios, 0 y 0. El mercado del juego no repone bien un vencimiento masivo. Si quieres activarlo, pon el flag a `true` (y conviene reforzar el relleno de plantillas de la IA tras `finDeTemporada`).
-- **Cesiones**: TM lista al jugador en el club que lo tiene; las marcas `A:`/`D:` de antes ya no existen.
-- **Duplicados**: 16 juveniles aparecen en dos plantillas en TM; el cargador deduplica por id de TM (antes por nombre+edad, lo que podía quitar a homónimos distintos).
+## 4. Cómo se decide cada dato
 
-## Cambios respecto a tus datos anteriores
-- **1ª:** 523 jugadores (88 nuevos, 34 ya no están). **2ª:** 585 (138 nuevos, 51 ya no están).
-- **Plantillas completas:** ahora hay datos reales para los 172 clubes (antes 155: faltaban 2 de 1ª RFEF y 15 de 2ª RFEF).
-- **Posición principal distinta a la que tenías** en jugadores que ya estaban: 107 de 435 en 1ª y 178 de 447 en 2ª (TM etiqueta muchos «Mediocentro» donde tú tenías MCD/MP). Si prefieres conservar tu posición y que la de TM pase a secundaria: `python3 tools/importar_transfermarkt.py RUTA --posicion-curada`.
-- **Grupos 1ª RFEF:** según TM, **UD Ourense** juega en el Grupo I y **CE Europa** en el Grupo II (en tus datos estaban al revés).
-- **Fichajes proyectados:** Livaković y Adeyemi sí están en el Barça en TM; el nombre sale sin tilde («Livakovic»). ter Stegen no figura en ningún club de España en TM.
+- **Nombre, edad, nacionalidad, valor, posición principal y secundarias,
+  fin de contrato, id**: de Transfermarkt.
+- **Posiciones**: códigos del juego (POR, LD, DFC, LI, MCD, MC, MP, EI, ED, DC).
+  Pivote→MCD, Mediocentro→MC, Mediapunta→MP, Interior izq./dcha.→EI/ED,
+  Segundo delantero→DC. Genéricos→DC/MC/DFC.
+- **Valor de mercado**: M€; si TM no lo tiene, se estima como la mitad de la
+  mediana del club (mínimo 0,03 M€).
+- **Media (0-100)**: TM no la da. Se conserva la media afinada a mano cuando
+  el jugador ya estaba; para el resto se estima con
+  `media ≈ fuerza_del_club + desfase_categoría + k·(ln valor − ln valor_medio_top11) + 0,2·(edad−27)`.
+- **Contrato**: el vencimiento real se guarda siempre (`finContratoTM`), pero
+  el contador del juego sigue aleatorio (`USAR_CONTRATOS_TM = false` en
+  `engine.js` / `es/core/extrasFila.js`): un vencimiento masivo real (65 %
+  el 30-jun) colapsaba el mercado en pruebas (714 agentes libres, clubes sin
+  18 jugadores). Activarlo exige reforzar el relleno de plantillas de la IA.
+- **Cesiones**: TM lista al jugador en el club que lo tiene; no hay marcas A:/D:.
+- **Duplicados**: juveniles en dos plantillas se deduplican por `tmId`.
 
-## Cómo aplicarlo
+## 5. Posición curada
+
+Si prefieres conservar tu posición manual y pasar la de TM a secundaria:
+
+    python3 tools/importar_transfermarkt.py RUTA --posicion-curada
+
+## 6. Red de seguridad del importador (FASE 0 golden)
+
+`tools/importar_transfermarkt.py` está congelado como **versión auditada**
+(285 líneas, sha256 `fa1190be…`). Todo el sistema vive en `tools/tests/`
+(descrito en `README_FASE0.md` de esa carpeta):
+
+    python3 tools/tests/verificar_version_importador.py   # 0 = coincide
+    python3 tools/tests/test_fase0_golden.py              # 10 pruebas (datos sintéticos)
+    python3 tools/tests/mutaciones_sanity.py              # 26 mutaciones detectadas
+
+`tools/tests/referencia/importar_transfermarkt.auditado.py` es una copia
+exacta del importador auditado (intencionada: detecta cambios silenciosos).
+No regeneres los golden con una versión modificada sin aprobarlo antes.
+
+## 7. Aplicar una descarga nueva (resumen)
+
 ```
 cd ~/Dropbox/Manager_Futbol
-unzip -o /ruta/datos_relleno.zip
-python3 tools/aplicar_extras_loader.py     # parche del cargador (idempotente)
-bash tools/ci.sh                            # con tus datos presentes corre el CI completo
-git status                                  # no deben aparecer datos como "nuevos"
-git add -A && git commit -m "Cargador: nacionalidad, contrato e id de TM; test actualizados" && git push
+python3 tools/transfermarkt_scraper.py      # o la descarga que ya tengas
+bash tools/actualizar_datos.sh RUTA_salida
+bash tools/ci.sh                            # con datos presentes, 18 pasos
+git status                                  # los datos privados no deben aparecer como nuevos
 ```
-Si ya aplicaste el parche del cargador antes, no pasa nada: no duplica.
-Para la próxima descarga: `bash tools/actualizar_datos.sh RUTA_salida`.
